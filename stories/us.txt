@@ -8,9 +8,9 @@ US 1 | U.S. Route 1 in North Carolina
 The road through Sanford, Raleigh and Henderson, on a line that boosters called the Capital Highway before the state had a highway system.
 1909 Counties are talked into improving a Capital Highway from Washington to Atlanta by way of Raleigh.
 1926 It becomes US 1.
-1957 A two-lane bypass opens on the east side of Henderson about this time. It is a full freeway by 1993. [Vance]
 1963 A freeway opens from Apex around Raleigh to the north side. Part of it is the Beltline today. [Wake]
 1975 The road from Moncure reaches Sanford. [Lee,Chatham]
+1993 The Henderson bypass is a full freeway by this year. [Vance]
 1995 Freeway all the way from Sanford to Apex by the middle of the decade. [Lee,Chatham,Wake]
 2005 A bypass opens in June around Vass and Cameron. [Moore]
 
@@ -28,7 +28,6 @@ Runs from Laurinburg through Pinehurst, Sanford, Chapel Hill and Durham to Virgi
 1927 Numbered over NC 75, from Rockingham to Virginia by way of Durham.
 1935 US 220 takes over its south end, from Norman to Rockingham. [Richmond]
 1953 A bypass opens around Chapel Hill. [Orange]
-1957 A bypass opens west of Sanford by this year. [Lee]
 2025 Moved out of downtown Pittsboro in May. [Chatham]
 
 US 17 | U.S. Route 17 in North Carolina
@@ -82,7 +81,6 @@ US 23 | U.S. Route 23 in North Carolina
 Comes up from Georgia through Franklin, Sylva and Waynesville to Asheville, then north to Tennessee. Most of it is freeway now, and I-26 has taken over the north end.
 1930 On the map from Georgia to Asheville. [Macon,Jackson,Haywood,Buncombe]
 1952 Moved to the road north from Mars Hill, over NC 36. [Madison]
-1968 A freeway opens around Waynesville. [Haywood]
 1973 A freeway opens on the north side of Asheville. [Buncombe]
 1974 A bypass opens around Franklin. [Macon]
 2006 Moved onto the new I-26 in Madison County. [Madison]
@@ -100,7 +98,6 @@ The main road of the Piedmont before I-85, through Charlotte, Salisbury and Gree
 1927 Numbered from South Carolina to Kings Mountain. [Cleveland]
 1932 Extended through Charlotte and Greensboro, along with US 170. [Mecklenburg,Rowan,Guilford]
 1938 A bypass opens around Kannapolis and China Grove. [Cabarrus,Rowan]
-1952 Bypasses open at Lexington and Thomasville. [Davidson]
 1956 The bypass around the east side of Greensboro is finished as far as Summit Avenue. [Guilford]
 1973 A freeway opens around the east side of Reidsville. [Rockingham]
 1982 Freeway from Reidsville into Virginia by this year. [Rockingham,Caswell]
@@ -133,7 +130,6 @@ The state’s old main street, from the mountains through Greensboro, Durham and
 1911 The legislature names a Central Highway along most of this line.
 1926 Numbered US 70 from Asheville to Beaufort, over NC 10. [Buncombe,Carteret]
 1931 Extended to Atlantic, at the edge of Core Sound. [Carteret]
-1952 Bypasses open at Lexington, Thomasville and Durham. [Davidson,Durham]
 1959 More than 11 miles of freeway opens east of Greensboro in November. It is the start of I-85 there. [Guilford]
 1964 A new causeway opens over the Newport River between Morehead City and Beaufort. [Carteret]
 1979 The bypass around Dover and New Bern is finished. [Craven,Jones]
@@ -166,7 +162,6 @@ Goes from Wilmington through Burgaw, Wallace, Warsaw, Goldsboro and Wilson, besi
 1840 The railroad is finished from Wilmington to Weldon. The highway follows it 80 years later.
 1921 The route goes on the first state system as NC 40. [New Hanover,Pender,Duplin,Wayne,Wilson]
 1951 A bypass opens on the west side of Goldsboro. [Wayne]
-1960 A bypass opens around Mount Olive and Calypso. [Wayne,Duplin]
 1988 The Mount Olive bypass is extended north past Dudley in November. [Wayne]
 2003 The north end moves to a new freeway south of Wilson in February. [Wilson]
 
@@ -283,7 +278,6 @@ Runs from Rowland through Laurinburg, Pinehurst, Sanford, Chapel Hill, Durham an
 1927 Numbered from Durham north through Roxboro, over NC 13. [Durham,Person]
 1935 Extended south to South Carolina. [Robeson,Scotland,Moore,Lee]
 1953 A bypass opens around Chapel Hill. [Orange]
-1957 A bypass opens west of Sanford by this year. [Lee]
 1962 A bypass opens at Laurinburg by this year. [Scotland]
 
 US 521 | U.S. Route 521
@@ -302,6 +296,5 @@ US 701 | U.S. Route 701
 Runs from Tabor City through Whiteville, Elizabethtown and Clinton to Newton Grove and Four Oaks.
 1932 On the map through the southeast. [Columbus,Bladen,Sampson]
 1950 Moved to enter the state at Tabor City. [Columbus]
-1956 A bypass opens on the west side of Whiteville. [Columbus]
-1957 Bypasses open at Tabor City and Clarkton. [Columbus,Bladen]
+1957 A bypass opens at Tabor City. [Columbus]
 1973 Moved to the bypass on the west side of Clinton in March. [Sampson]

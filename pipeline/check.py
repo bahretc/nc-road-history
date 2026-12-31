@@ -72,8 +72,30 @@ def main():
         have = {n.replace(" Precinct", "") for n in alive(y + 1)}
         lost = set(co["pop"][str(y)]) - have
         assert not lost, (y, lost)
+    clues(r1, r2, read("clues.json"))
     stories({n for n in r1["route"]} | {n for w in r1["with"] for n in w.split(";") if n})
     print("all good")
+
+
+def clues(r1, r2, c):
+    """Every clue belongs to a road with no date on file, its years make sense, and most of those roads have one."""
+    n, miles, have = 0, 0, 0
+    for rows, how, size in ((undo(c["on"][0]), r1["h"], r1["m"]), (undo(c["on"][1]), [int(h) % 4 for h in r2["h"]], None)):
+        assert all(int(how[i]) > 1 for i in rows), "a clue on a road that has a date"
+        n += len(rows)
+        if size:
+            miles, have = sum(m for m, h in zip(size, how) if int(h) > 1) / 100, sum(size[i] for i in rows) / 100
+    for k in ("seen", "part", "missing", "bridge", "paved", "houses", "number"):
+        c[k] = undo(c[k])
+        assert len(c[k]) == n and all(not y or 1880 < y <= 2026 for y in c[k]), k
+    assert len(c["why"]) == n and all(not m or not s or m < s for m, s in zip(c["missing"], c["seen"])), "missing from a map after one that shows it"
+    assert all(1919 < p[2] <= p[10] and p[3] in ("done", "by", "way") and p[0] in COUNTIES and p[6] > 0 for p in c["projects"])
+    assert all(q < len(c["projects"]) for d in c["built"] for v in d.values() for q in v)
+    told = {n for r in r1["route"] for n in [r]} | {n for w in r1["with"] for n in w.split(";") if n}
+    assert all(set(r) <= told and k and max(k) < 100 and 1945 < y < 1975 and str(y) in (when or str(y)) and t.endswith(".") and item for r, k, y, when, t, issue, item in c["news"]), "news.csv: a route, county or year is wrong"
+    assert all(q < len(c["news"]) and c["why"][int(i)] == "g" for i, q in c["told"].items()) and c["why"].count("g") == len(c["told"])
+    assert have > .97 * miles, (have, miles)
+    print(f"{n:,} undated sections have a clue, {have:,.0f} of {miles:,.0f} miles of the numbered routes among them, {len(c['projects'])} state projects from the 1920s, and {len(c['news'])} reports from the state's magazine and newsletter")
 
 
 def stories(routes):

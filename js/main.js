@@ -273,7 +273,7 @@ async function arrive(h) { // the road in a link, once the roads are here
 }
 function about() {
   const d = D.main, sr = d.sr.added, all = d.m.reduce((a, b) => a + b, 0) / 100 + Object.values(sr).reduce((a, b) => a + b, 0), none = d.m.reduce((a, b, i) => a + (+d.h[i] > 1 ? b : 0), 0) / 100 + d.sr.undated;
-  $('#a-undated').textContent = `About ${Math.round(none / all * 100)}% of the ${num(Math.round(all / 100) * 100)} miles have no date on file, mostly older main roads. They are still drawn, from a stand-in year:`;
+  $('#a-undated').textContent = `About ${Math.round(none / all * 100)}% of the ${num(Math.round(all / 100) * 100)} miles have no date on file. Half of that is US and NC routes, because the file has almost no dates for them before 1960. The rest is secondary roads, nearly all in 29 counties in the mountains and the western Piedmont where the file is mostly blank. They are still drawn, from a stand-in year:`;
   let run = 0, low = 9, high = 0; for (let y = 0; y <= 2024; y++) { run += d.add[y].reduce((p, q) => p + q, 0) + (sr[y] || 0); const m = D.miles.get(y); if (y >= 1933 && m) { low = Math.min(low, run / m[3]); high = Math.max(high, run / m[3]); } }
   $('#a-close').textContent = `Added up, the roads drawn for any year since 1933 come to between ${Math.floor(low * 100)}% and ${Math.round(high * 100)}% of the miles NCDOT published for that year. The count runs low in the middle decades, because roads that have since left the state system aren’t in today’s file.`;
 }

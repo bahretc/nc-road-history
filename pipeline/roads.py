@@ -1,4 +1,5 @@
-"""State roads by the year on file with NCDOT -> data/roads1.json (I, US, NC), data/roads2.json (secondary), data/names.json
+"""State roads by the year on file with NCDOT -> data/roads1.json (I, US, NC), data/roads2.json (secondary), data/names.json,
+data/clues.json (what else shows the age of a road with no date)
 
 The year comes from AddDate in NCDOT's Road Characteristics file: "the construction date for the section of the road (or, if
 built already, the date when the road was added to the state maintenance system)". 12/31/1901 means unknown.
@@ -11,6 +12,9 @@ About 28% of the miles have no date. They are kept, marked, and drawn from a sta
   3. US routes: 1921, since they were laid over the first state highway system
   4. NC routes: the year the route number was first used, but no later than 1931
   5. secondary roads: 1931, when the state took over the county roads
+Where old maps, bridges, state records or houses show that such a road came later, clues.csv has a better year, and that one
+replaces 2 to 5. projects.csv has the state's road projects of the 1920s, and news.csv what the State Highway Commission's own
+magazine and newsletter reported from 1946 to 1968. EVIDENCE.md says how these files were made.
 """
 import collections
 import csv
@@ -121,6 +125,40 @@ def years(g):
     return y, how, note
 
 
+def covers(table, rid, mid):
+    """The row of a table of route_id, from_mp and to_mp that each spot falls in, or -1."""
+    t = table.reset_index(drop=True).reset_index().sort_values(["route_id", "from_mp"])
+    ids = {r: i for i, r in enumerate(sorted(set(t.route_id)))}
+    key = t.route_id.map(ids).to_numpy() * 1000.0 + t.from_mp.to_numpy()
+    r = np.array([ids.get(x, -1) for x in rid])
+    j = np.searchsorted(key, r * 1000.0 + mid + 1e-6, side="right") - 1
+    ok = (r >= 0) & (j >= 0) & (t.route_id.map(ids).to_numpy()[j] == r) & (t.to_mp.to_numpy()[j] >= mid - 1e-6)
+    return np.where(ok, t["index"].to_numpy()[j], -1)
+
+
+def clues(g, y, how):
+    """clues.csv, and its line for each piece of road with no date. Where a clue gives a better year, that year goes in."""
+    c = pd.read_csv(HERE / "clues.csv", dtype={"route_id": str, "note": str, "subdivision": str, "why": str})  # news: a line of news.csv
+    c[["note", "subdivision", "why"]] = c[["note", "subdivision", "why"]].fillna("")
+    c = c.fillna(0)
+    line = np.where(how > BOOK, covers(c, g.RouteID.to_numpy(), ((g.BeginMp1 + g.EndMp1) / 2).to_numpy()), -1)
+    early = c.route_id.str.startswith("1") & (c.year < 1958)  # a road can be older than its Interstate, but the map shows no Interstate before 1958
+    c.loc[early, ["year", "why"]] = 0, ""
+    better = (line >= 0) & (c.year.to_numpy()[line] > 0)
+    y[better], how[better] = c.year.to_numpy()[line[better]].astype(int), NEAR
+    print(f"{g.MPLength[line >= 0].sum():.0f} undated miles have a clue, and {g.MPLength[better].sum():.0f} take their year from it")
+    # still by rule of thumb, but in the state's reports of the 1920s: from the first year the state worked on it
+    p, r = pd.read_csv(HERE / "projects.csv"), pd.read_csv(HERE / "project_roads.csv", dtype={"route_id": str})
+    first = np.full(len(g), 9999)
+    for _, t in r.assign(year=r.id.map(p.set_index("id").year)).sort_values("year", ascending=False).groupby("id", sort=False):
+        at = covers(t, g.RouteID.to_numpy(), ((g.BeginMp1 + g.EndMp1) / 2).to_numpy()) >= 0
+        first[at] = np.minimum(first[at], t.year.iloc[0])
+    sooner = (how == RULE) & (first < y)
+    y[sooner], how[sooner] = first[sooner], NEAR
+    print(f"{g.MPLength[sooner].sum():.0f} more take the year of a state project of the 1920s")
+    return c, line
+
+
 def name(r):
     """'SR-1301' -> '1301' for secondary roads; 'I-95 BUS' -> 'I-95 Business' for the rest."""
     words = {"BUS": "Business", "ALT": "Alternate", "BYP": "Bypass", "CONN": "Connector", "CON": "Connector", "TRK": "Truck",
@@ -160,10 +198,10 @@ def runs(g):
         tot = np.bincount(start, ln)[start]
         miles[many] = (miles * ln / np.where(tot > 0, tot, 1))[many]
     del first
-    key = list(zip(rows.RouteID, rows.y, rows.how, rows.unpaved, rows.doc, rows.LocCntyCode, rows["with"]))
+    key = list(zip(rows.RouteID, rows.y, rows.how, rows.unpaved, rows.doc, rows.LocCntyCode, rows["with"], rows.clue))
     ends = np.array([(c[0], c[-1]) for c in (shapely.get_coordinates(p) for p in parts)])
     out, cur = [], None
-    streets = rows.StreetName.to_numpy()
+    streets, mile = rows.StreetName.to_numpy(), rows[["BeginMp1", "EndMp1"]].to_numpy()
     for i, p in enumerate(parts):
         c = shapely.get_coordinates(p)
         if cur and cur["key"] == key[i] and np.hypot(*(ends[i][0] - cur["end"])) < 40:
@@ -171,9 +209,10 @@ def runs(g):
         else:
             if cur:
                 out.append(cur)
-            cur = {"key": key[i], "xy": [c], "mi": 0.0, "st": collections.Counter(), "row": i}
+            cur = {"key": key[i], "xy": [c], "mi": 0.0, "st": collections.Counter(), "row": i, "mp": []}
         cur["end"] = c[-1]
         cur["mi"] += miles[i]
+        cur["mp"].append(((mile[i][0] + mile[i][1]) / 2, miles[i]))
         cur["st"][streets[i]] += miles[i]
     out.append(cur)
     return out, rows
@@ -181,7 +220,9 @@ def runs(g):
 
 def main():
     g = load()
-    g["y"], g["how"], note = years(g)
+    y, how, note = years(g)
+    clue, g["clue"] = clues(g, y, how)
+    g["y"], g["how"] = y, how
     g["unpaved"] = (g.SrfcType == "Unpaved").astype(int)
     g["doc"] = np.where(g.RouteClass.isin(["1", "2", "3"]) & g.AddDocID.notna() & (g.how == FILE), g.AddDocID, note)
     g["LocCntyCode"] = g.RouteID.str[-3:]
@@ -199,7 +240,7 @@ def main():
     for r, line, h in zip(all_runs, lines, order):
         row = rows.iloc[r["row"]]
         table.append(dict(cls=int(row.RouteClass), key=r["key"], mi=r["mi"], g=pack(shapely.get_coordinates(line)), h=h, st=r["st"],
-                          name=row.RouteName, num=int(row.RouteNumber)))
+                          name=row.RouteName, num=int(row.RouteNumber), rid=row.RouteID, mp=r["mp"]))
     table = [t for t in table if t["g"]]
     report(table)
 
@@ -247,6 +288,52 @@ def main():
         "k": steps([int(t["key"][5]) for t in back]),
         "m": [round(t["mi"] * 100) for t in back],
         "n": [wi[top(t)] for t in back]})
+    write("clues.json", shown(clue, main_, back))
+
+
+def shown(c, *groups):
+    """What the pop-up shows for a road with no date, and the state's projects of the 1920s, by the place of each piece in the
+    road files."""
+    col = lambda n: c[n].to_numpy()
+    out = {"on": [], "seen": [], "part": [], "missing": [], "bridge": [], "paved": [], "houses": [], "number": [], "why": "", "words": {}, "told": {}}
+    letter = {"": ".", "bridges": "b", "ordinance": "o", "history": "h", "number": "n", "houses": "l", "maps": "m", "map": "s", "after": "a", "minutes": "r", "news": "g"}
+    for k, group in enumerate(groups):
+        # p: the year is that of a project, and there may be no other clue
+        by_project = [t["key"][2] == NEAR and t["key"][1] <= 1926 and (t["key"][7] < 0 or not col("year")[t["key"][7]]) for t in group]
+        have = [(i, t["key"][7]) for i, t in enumerate(group) if t["key"][7] >= 0 or by_project[i]]
+        out["on"].append(steps([i for i, _ in have]))
+        for i, q in have:
+            for n in ("seen", "part", "missing", "bridge", "paved", "houses", "number"):
+                out[n].append(int(col(n)[q]) if q >= 0 else 0)
+            out["why"] += "p" if by_project[i] else letter[col("why")[q]]
+            if q >= 0 and col("news")[q]:
+                out["told"][len(out["why"]) - 1] = int(col("news")[q]) - 1
+            if q >= 0 and (col("note")[q] or col("subdivision")[q]):
+                out["words"][len(out["why"]) - 1] = [col("note")[q], col("subdivision")[q]]
+    for n in ("seen", "part", "missing", "bridge", "paved", "houses", "number"):
+        out[n] = steps(out[n])
+    n = pd.read_csv(HERE / "news.csv", keep_default_na=False)
+    out["news"] = [[r.routes.split(";"), [COUNTIES.index(x) for x in r.counties.split(";")], r.year, r.when, r.text, r.issue, r.item] for r in n.itertuples(index=False)]
+    # the 1920s projects: which pieces each one covers, if it covers a mile of the piece or 40% of it
+    p, r = pd.read_csv(HERE / "projects.csv", keep_default_na=False), pd.read_csv(HERE / "project_roads.csv", dtype={"route_id": str})
+    out["projects"] = [list(x) for x in p[["county", "project", "year", "status", "from", "to", "miles", "surface", "cost", "route", "report"]].itertuples(index=False)]
+    by = collections.defaultdict(list)
+    for x in r.itertuples():
+        by[x.route_id].append((x.from_mp, x.to_mp, x.id - 1))
+    out["built"] = []
+    for group in groups:
+        d = {}
+        for i, t in enumerate(group):
+            got = collections.Counter()
+            if t["key"][1] > TAKEOVER:  # a later road next to the old line is not what they built
+                continue
+            for a, b, n in by.get(t["rid"], ()):
+                got[n] = sum(m for at, m in t["mp"] if a <= at <= b)
+            hit = [n for n, m in got.items() if m >= min(1, .4 * t["mi"]) and m > 0]
+            if hit:
+                d[i] = hit
+        out["built"].append(d)
+    return out
 
 
 def report(table):

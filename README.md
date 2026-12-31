@@ -26,7 +26,7 @@ Then open http://localhost:8000. The live page is GitHub Pages serving the `main
 
 The year is NCDOT's `AddDate`: "The construction date for the section of the road (or, if built already, the date when the road was added to the state maintenance system)." Colors and route numbers are today's.
 
-About 28% of the miles have no date (`12/31/1901` in the file means unknown). Those are drawn from a stand-in year, marked as such when you tap them, and can be turned off:
+About 28% of the miles have no date (`12/31/1901` in the file means unknown). Those are marked as such when you tap them, and can be turned off. The pop-up lists what there is on their age: old maps, bridges, the state's own road news, ordinances, houses, the SR numbers next to it. Where that shows a road came later, it is drawn from the year the evidence points to. [EVIDENCE.md](EVIDENCE.md) has the method, the numbers and what could not be found. The rest are drawn from a stand-in year:
 
 | Kind of road | Drawn from |
 | --- | --- |
@@ -78,6 +78,7 @@ The first run downloads about 500 MB of public files into `pipeline/raw`, which 
 | `js/card.js` | The pop-up |
 | `js/tale.js` | The full story and its play button |
 | `js/stories.js` | Reads the story files, and writes stories for roads without one |
+| `js/clues.js` | What shows the age of a road with no date on file |
 | `js/shield.js` | Route signs |
 | `js/core.js` | What the other scripts share: the year, the layers, the data |
 | `js/map.js` | Camera, touch and mouse, land, names, route markers |
@@ -86,6 +87,7 @@ The first run downloads about 500 MB of public files into `pipeline/raw`, which 
 | `stories/` | The route histories and what else was going on, in plain text |
 | `data/` | What the page loads. All but `dates.json` comes from the pipeline |
 | `pipeline/` | Downloads, processing and checks |
+| `EVIDENCE.md` | How the roads with no date were looked into |
 
 The map is drawn in NAD83 / North Carolina state plane, US survey feet (EPSG 2264). Lines are thinned to within 45 feet of NCDOT's.
 
@@ -94,6 +96,10 @@ The map is drawn in NAD83 / North Carolina state plane, US survey feet (EPSG 226
 - **Roads, towns, project numbers and year-end miles:** NCDOT GIS Unit, [Road Characteristics](https://connect.ncdot.gov/resources/gis/pages/gis-data-layers.aspx) (October 2026) and the [2024 Highway and Road Mileage report](https://connect.ncdot.gov/resources/State-Mapping/Documents/highwayroadmileage_2024.pdf).
 - **First use of route numbers and some opening dates:** Wikipedia, CC BY-SA 4.0. The pages are listed in `pipeline/fetch.py` and `pipeline/overrides.csv`.
 - **Route histories and other events:** Wikipedia, CC BY-SA 4.0. Each story and event names its article.
+- **Road news and reports:** State Highway Commission of North Carolina, *North Carolina Highways & Public Works* (1945 to 1948), *North Carolina Roadways* (1950 to 1973) and the biennial reports of 1922, 1924 and 1926, put online by the State Library of North Carolina at the [Internet Archive](https://archive.org/details/statelibrarynorthcarolina). `pipeline/news.csv` names the issue for each item.
+- **Old maps:** US Geological Survey, [Historical Topographic Map Collection](https://www.usgs.gov/programs/national-geospatial-program/historical-topographic-maps-preserving-past), with the Army Map Service's maps of the 1950s in it.
+- **State ordinances and road board minutes:** NCDOT's route change files, 1961 on, and the Board of Transportation, 2024 to 2026.
+- **Building years:** county tax records in 30 counties, by way of [NC OneMap](https://www.nconemap.gov/).
 - **Place names:** US Geological Survey and US Census Bureau, by way of [old-maps](https://github.com/bahretc/old-maps).
 - **Street addresses:** [NC OneMap](https://www.nconemap.gov/), AddressNC. The page asks it as you type an address. Nothing else you do on the page is sent anywhere.
 - **County lines:** *Atlas of Historical County Boundaries*, ed. by John H. Long. Chicago: [The Newberry Library](https://publications.newberry.org/ahcb). CC0.

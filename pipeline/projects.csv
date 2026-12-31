@@ -1,0 +1,241 @@
+id,county,project,year,status,from,to,miles,surface,cost,route,report
+1,Alamance,Project 502,1922,way,Graham,the Randolph County line,17.1,topsoil,,,1922
+2,Alexander,Project 600,1922,way,Taylorsville,the Iredell County line,9.3,graded,,,1922
+3,Alexander,Project 18,1924,by,Taylorsville,the Iredell County line,9.3,topsoil,,,1924
+4,Anson,Project 608,1924,by,Wadesboro,Polkton,7.8,asphalt,330302,20,1924
+5,Ashe,Project 712,1925,done,the Alleghany County line,Jefferson,11.1,gravel,,69,1926
+6,Ashe,Project 714,1925,done,West Jefferson,Baldwin,5.3,gravel,61400,69,1926
+7,Beaufort,Project 43-F,1920,done,Washington,Chocowinity,2.2,,,30,1924
+8,Beaufort,Project 100,1924,way,Washington,the Martin County line,10.6,concrete,,30,1924
+9,Bertie,Project 107,1923,done,Windsor,Aulander,19.3,,,20,1926
+10,Bertie,Project 107-A,1924,done,Windsor,Aulander,19.4,topsoil,141657,30,1926
+11,Bertie,Project 109,1926,way,Windsor,Chowan River,14.5,graded,,342,1926
+12,Bladen,Federal Aid Project 120,1922,done,Elizabethtown,the Cumberland County line,23.7,sand-clay,105688,,1922
+13,Bladen,Project 300,1922,way,Elizabethtown,the Columbus County line,12.0,sand-clay,,,1922
+14,Bladen,,1923,done,Elizabethtown,the Columbus County line,12.0,,,22,1924
+15,Bladen,,1923,done,Clarkton,the Robeson County line,13.2,sand-clay,101000,211,1924
+16,Bladen,Project 302,1926,way,Elizabethtown,White Lake,8.0,sand-clay,,23,1926
+17,Bladen,Project 305,1926,way,Clarkton,the Cumberland County line,33.0,,,21,1926
+18,Brunswick,Project 312,1923,done,Leland,the Columbus County line,9.8,concrete,360000,20,1924
+19,Buncombe,Project 901,1924,done,Minehole Gap,the Henderson County line,7.5,concrete,326108,20,1926
+20,Buncombe,Project 902,1924,done,Hominy,the Haywood County line,5.0,concrete,205400,10,1926
+21,Burke,Project 811,1923,done,Morganton,Glen Alpine,5.2,concrete,,,1924
+22,Burke,Project 814,1923,done,Morganton,the Caldwell County line,8.7,sand-clay,32420,,1924
+23,Burke,Project 812-A,1924,done,Glen Alpine,Bridgewater,4.9,graded,,,1926
+24,Burke,Project 818F,1925,done,the Catawba County line,Icard,5.2,graded,41426,,1926
+25,Burke,Project 809,1926,way,Valdese,Morganton,8.4,concrete,,,1926
+26,Burke,Project 817,1926,done,Morganton,Icard,11.8,graded,85706,,1926
+27,Cabarrus,Project 616,1924,by,the Mecklenburg County line,the Stanly County line,8.6,topsoil,130784,,1924
+28,Cabarrus,Project 617,1926,way,Concord,the Stanly County line,12.1,graded,,74,1926
+29,Caldwell,,1921,done,Lenoir,the Burke County line,7.4,graded,,18,1922
+30,Caldwell,Project 721,1926,way,Lenoir,the Wilkes County line,13.7,topsoil,,18,1926
+31,Camden,Project 112,1926,done,South Mills,the Virginia line,7.7,concrete,234234,341,1926
+32,Carteret,Project 200,1924,done,Morehead City,the Craven County line,13.7,graded,110030,101,1924
+33,Carteret,Project 200-B,1924,done,the Craven County line,Morehead City,13.7,asphalt,249253,101,1926
+34,Carteret,Project 201,1924,done,the Craven County line,Beaufort,13.2,graded,102817,10,1926
+35,Caswell,Federal Aid Project 112,1922,done,the Virginia line,Yanceyville,11.9,topsoil,,14,1922
+36,Caswell,Project 511,1924,by,Yanceyville,the Alamance County line,14.8,topsoil,111258,62,1924
+37,Caswell,Project 512,1924,by,Yanceyville,the Rockingham County line,11.7,topsoil,56879,65,1924
+38,Caswell,Project 513,1925,done,Yanceyville,the Orange County line,16.4,topsoil,103067,14,1926
+39,Caswell,Project 514,1926,way,the Virginia line,Yanceyville,11.8,concrete,,14,1926
+40,Catawba,Project 622,1924,by,Newton,the Burke County line,11.1,asphalt,336060,10,1924
+41,Catawba,Project 629,1924,by,Newton,the Lincoln County line,7.5,concrete,288718,16,1924
+42,Chatham,Federal Aid Project 99-A,1922,way,the Orange County line,Pittsboro,12.6,topsoil,,75,1922
+43,Chatham,Federal Aid Project 99-B,1922,way,Pittsboro,the Randolph County line,21.8,topsoil,,75,1922
+44,Chatham,Project 403,1924,done,Moncure,the Wake County line,7.0,gravel,82500,50,1924
+45,Chatham,Project 404A,1924,done,Pittsboro,Deep River,11.1,graded,68744,53,1926
+46,Cherokee,Project 910,1922,done,the Macon County line,Valleytown,7.6,gravel,108219,10,1922
+47,Cherokee,Project 911,1924,by,Murphy,the Georgia line,10.3,graded,84060,10,1924
+48,Cherokee,Project 913,1924,way,Murphy,the Georgia line,10.3,macadam,,,1924
+49,Cherokee,Project 912,1925,done,Andrews,Murphy,17.0,,80480,10,1926
+50,Clay,Project 920,1923,done,Hayesville,the South Carolina line,4.9,gravel,59720,287,1924
+51,Columbus,,1922,by,Lumber River,Chadbourn,11.7,,,,1922
+52,Columbus,Federal Aid Project 75,1922,by,Chadbourn,Whiteville,7.0,sand-clay,67000,20,1922
+53,Columbus,Project 325,1923,done,Whiteville,Lake Waccamaw,11.2,sand-clay,137000,20,1924
+54,Columbus,Project 326,1923,done,Freeman,Lake Waccamaw,13.6,sand-clay,78500,,1924
+55,Columbus,Project 327,1923,done,Freeman,the Brunswick County line,5.2,sand-clay,62000,20,1924
+56,Columbus,Project 330,1925,done,Lake Waccamaw,Whiteville,11.2,asphalt,353269,20,1926
+57,Craven,Project 209,1922,done,Bridgeton,the Pamlico County line,2.6,concrete,,302,1922
+58,Craven,Project 210,1923,done,the Lenoir County line,Fort Barnwell,8.4,asphalt,277642,,1924
+59,Craven,Project 211,1923,done,Trent River,Croatan,9.9,asphalt,249581,,1924
+60,Craven,Project 213,1925,done,Fort Barnwell,Jasper,10.4,asphalt,,10,1926
+61,Craven,Project 212,1926,way,Croatan,the Carteret County line,10.8,graded,,10,1926
+62,Craven,Project 215,1926,done,Croatan,the Carteret County line,10.8,concrete,287389,10,1926
+63,Cumberland,Federal Aid Project 8,1922,by,Fayetteville,the Sampson County line,13.5,gravel,,,1922
+64,Cumberland,Project 340,1922,by,Fayetteville,the Hoke County line,11.7,concrete,381000,24,1924
+65,Cumberland,Project 342,1924,done,Fayetteville,Littlerockfish Creek,5.9,concrete/asphalt,184000,21,1924
+66,Cumberland,Project 350,1926,way,Fayetteville,the Sampson County line,14.0,asphalt,,24,1926
+67,Currituck,Project 117,1926,by,the Camden County line,Sligo,6.4,graded,44300,34,1926
+68,Davidson,Project 525,1923,done,Lexington,the Rowan County line,10.2,asphalt,363294,10,1924
+69,Davidson,Project 526,1923,done,Thomasville,the Guilford County line,3.8,concrete,,10,1924
+70,Davidson,Project 528,1924,done,Thomasville,Lexington,11.2,concrete,,10,1924
+71,Davidson,Project 523,1926,by,Lexington,the Forsyth County line,11.7,graded,,66,1926
+72,Duplin,Federal Aid Project 103,1921,done,the Sampson County line,Kenansville,11.3,sand-clay,,,1922
+73,Duplin,Project 218,1923,done,Mount Olive,Warsaw,16.1,graded,84050,40,1924
+74,Duplin,Project 219,1924,done,the Lenoir County line,Kenansville,15.3,graded,151632,11,1926
+75,Duplin,Project 220,1924,done,the Wayne County line,Warsaw,14.1,asphalt,361163,,1926
+76,Duplin,Project 219-B,1926,way,the Lenoir County line,Kenansville,15.3,asphalt,,11,1926
+77,Edgecombe,Project 125,1923,done,Rocky Mount,Tarboro,15.1,,396756,90,1924
+78,Edgecombe,Project 126-F,1924,way,Tarboro,the Pitt County line,7.7,concrete,,90,1924
+79,Edgecombe,,1925,done,Tarboro,the Pitt County line,7.7,concrete,267880,90,1926
+80,Edgecombe,Project 127,1926,done,Tarboro,the Halifax County line,12.2,concrete,,12,1926
+81,Edgecombe,Project 161,1926,done,the Wilson County line,Rocky Mount,6.5,concrete,214616,40,1926
+82,Forsyth,Project 741,1924,done,Hanes,Yadkin River,8.9,graded,,65,1924
+83,Forsyth,Project 742,1924,done,Reynolda,Yadkin River,10.6,concrete,,60,1924
+84,Franklin,Federal Aid Project 422,1925,done,Franklinton,the Vance County line,4.3,graded,21712,,1926
+85,Franklin,Project 421,1925,done,Franklinton,the Wake County line,8.2,graded,52276,50,1926
+86,Gaston,Project 37,1921,done,Gastonia,the Mecklenburg County line,10.4,macadam,,20,1924
+87,Gaston,Project 630-A,1922,by,Gastonia,Dallas,3.2,asphalt,96482,16,1924
+88,Gaston,Project 630-B,1924,by,Dallas,the Lincoln County line,8.2,asphalt,262043,16,1924
+89,Gaston,Project 632,1924,by,Gastonia,the Cleveland County line,9.5,graded,277979,,1924
+90,Gates,Project 132,1924,done,Gatesville,Sunbury,9.7,topsoil,63590,30,1924
+91,Gates,Project 131-B,1926,done,Roduco,Gatesville,5.4,concrete,132953,,1926
+92,Graham,Project 930,1923,done,the Macon County line,Robbinsville,12.9,gravel,202190,108,1924
+93,Graham,Project 930-B,1926,done,Topton,Robbinsville,13.0,,100000,108,1926
+94,Granville,Project 428,1923,done,Lewis,Stovall,4.2,concrete,131443,,1924
+95,Granville,Federal Aid Project 429,1924,done,Stovall,the Virginia line,6.9,concrete,,,1924
+96,Granville,Project 432,1925,done,Oxford,Tar River,6.5,graded,44169,,1926
+97,Granville,Project 433,1925,done,Tar River,the Durham County line,13.8,graded,40974,75,1926
+98,Greene,Project 227,1923,done,the Lenoir County line,Snow Hill,6.8,asphalt,214130,12,1924
+99,Halifax,Project 137,1923,done,Weldon,Roanoke Rapids,4.2,concrete/macadam,208922,40,1924
+100,Halifax,Project 135,1926,done,the Nash County line,Halifax,18.2,concrete,448630,40,1926
+101,Harnett,,1922,done,the Wake County line,the Cumberland County line,21.9,,,,1922
+102,Harnett,Project 437,1924,done,Lillington,Erwin,10.7,gravel,99841,60,1924
+103,Harnett,Project 438,1924,done,Erwin,Dunn,3.8,concrete,158517,,1924
+104,Harnett,Project 440,1925,done,Lillington,Mamers,7.7,graded,32015,60,1926
+105,Harnett,Project 436,1926,done,Dunn,the Johnston County line,4.7,concrete,147146,22,1926
+106,Haywood,Federal Aid Project 16,1922,way,the Buncombe County line,Waynesville,14.3,gravel/shale,,10,1922
+107,Haywood,Federal Aid Project 66,1922,done,Waynesville,the Jackson County line,6.2,gravel,97235,10,1924
+108,Haywood,Federal Aid Project 944,1924,way,Canton,Waynesville,11.7,asphalt,,10,1924
+109,Henderson,Project 836-A,1924,done,Hendersonville,the Buncombe County line,9.5,graded,177650,,1926
+110,Henderson,Project 836-B,1924,done,Hendersonville,the Buncombe County line,9.5,concrete,290806,,1926
+111,Henderson,Project 837-B,1924,way,Hendersonville,Tuxedo,5.8,asphalt/macadam,,,1924
+112,Henderson,Project 831F,1925,done,Hendersonville,Horse Shoe,5.5,concrete,166531,,1926
+113,Henderson,Project 838,1926,way,Tuxedo,the South Carolina line,4.7,graded,,,1926
+114,Hertford,Project 147,1924,done,Aulander,Winton,17.0,topsoil,120756,30,1924
+115,Hertford,Project 147-B,1925,done,Ahoskie,Chowan River,8.9,concrete,256891,30,1926
+116,Hertford,Project 149,1925,done,Murfreesboro,the Virginia line,10.1,topsoil/sand-clay,112105,485,1926
+117,Hoke,Project 545,1923,done,Raeford,the Scotland County line,9.1,sand-clay,61948,24,1924
+118,Hoke,Project 544,1924,by,Raeford,the Robeson County line,10.3,sand-clay,,70,1924
+119,Hoke,Project 547,1926,way,the Moore County line,Raeford,13.7,topsoil,,70,1926
+120,Hyde,Project 151,1924,done,Swan Quarter,Scranton,10.9,graded,71254,91,1924
+121,Iredell,Project 639,1924,by,Shepherds,Statesville,10.4,asphalt,403047,26,1924
+122,Iredell,Project 640,1924,way,Statesville,the Alexander County line,9.6,macadam,,75,1924
+123,Iredell,Project 641,1924,way,Statesville,Turnersburg,10.0,asphalt,,26,1924
+124,Jackson,Project 954,1923,done,Sylva,Dillsboro,1.9,concrete,,10,1924
+125,Johnston,Project 236,1924,done,the Wake County line,Smithfield,14.8,asphalt,,10,1926
+126,Johnston,Project 235,1926,done,Smithfield,the Wayne County line,13.0,graded,118015,10,1926
+127,Johnston,Project 240,1926,way,Smithfield,the Harnett County line,15.5,graded,,22,1926
+128,Johnston,Project 242,1926,way,Smithfield,the Wayne County line,13.0,concrete,,10,1926
+129,Jones,Project 244,1926,way,Trenton,the Lenoir County line,11.6,graded,,,1926
+130,Lee,Project 448,1926,way,Sanford,Deep River,6.2,sand-clay,,60,1926
+131,Lincoln,Project 647,1924,by,Lincolnton,the Catawba County line,7.1,concrete,249038,16,1924
+132,Lincoln,Project 648-A,1924,way,Lincolnton,the Gaston County line,5.0,graded,,16,1924
+133,Lincoln,Project 648,1926,way,Lincolnton,the Gaston County line,5.0,asphalt,,27,1926
+134,Macon,Project 962,1925,done,Franklin,the Georgia line,13.6,macadam/concrete,,285,1926
+135,Macon,,1926,way,Franklin,the Swain County line,14.0,,,286,1926
+136,Martin,Project 154,1923,done,Williamston,the Beaufort County line,11.3,,370838,30,1924
+137,Martin,Project 157-A,1924,done,Williamston,Hamilton,12.4,topsoil,96745,125,1924
+138,Martin,Project 156,1925,done,Williamston,the Washington County line,17.5,topsoil,198936,90,1926
+139,Mecklenburg,Project 656,1924,by,Charlotte,the Gaston County line,10.4,macadam/topsoil,,27,1924
+140,Mecklenburg,Project 657,1924,by,Charlotte,the state line,13.8,topsoil,,26,1924
+141,Mecklenburg,Project 660,1926,way,Charlotte,the Gaston County line,9.3,graded,,20,1926
+142,Mitchell,Project 857,1925,done,Gillespie Gap,Spruce Pine,5.5,graded,32854,,1926
+143,Montgomery,Federal Aid Project 33,1921,done,Mount Gilead,Wadeville,3.7,topsoil,,,1922
+144,Montgomery,Federal Aid Project 80-B,1922,way,Troy,the Moore County line,11.1,,,,1922
+145,Montgomery,Project 558,1926,by,Wadeville,Troy,5.9,,,74,1926
+146,Moore,Project 566,1922,way,Aberdeen,the Richmond County line,7.1,topsoil,,,1922
+147,Moore,,1924,way,Pinehurst,Carthage,12.0,graded,,702,1924
+148,Moore,Project 567,1924,by,Aberdeen,the Hoke County line,2.9,sand-clay,8809,,1924
+149,Moore,Project 564,1926,done,Pinehurst,the Hoke County line,10.0,asphalt,201487,70,1926
+150,Moore,Project 565,1926,by,Southern Pines,Vass,8.0,asphalt,164174,50,1926
+151,Moore,Project 568,1926,by,Pinehurst,Carthage,12.0,sand-clay,134427,702,1926
+152,Moore,Project 574,1926,way,West End,the Richmond County line,7.6,sand-clay,,512,1926
+153,Nash,Project 7,1922,done,Rocky Mount,Nashville,8.7,topsoil,,40,1924
+154,Nash,Project 67-F,1924,by,Nashville,Rocky Mount,8.8,concrete,,90,1924
+155,Northampton,Project 168,1925,done,Jackson,the Hertford County line,16.3,topsoil,158251,305,1926
+156,Onslow,Project 364-A,1923,done,the Pender County line,Dixon,9.9,concrete,54000,,1924
+157,Onslow,Project 364-B,1924,done,Dixon,Jacksonville,12.8,topsoil,108000,,1924
+158,Orange,Project 455,1922,way,Chapel Hill,the Chatham County line,4.2,,,75,1922
+159,Orange,Project 456,1922,by,Hillsborough,Mebane,9.9,graded,,,1922
+160,Orange,Project 457B,1925,done,the Durham County line,Hillsborough,7.3,concrete,235195,10,1926
+161,Orange,Project 513,1925,done,the Caswell County line,Hillsborough,12.8,topsoil,103067,14,1926
+162,Pamlico,Federal Aid Project 90,1921,done,the Craven County line,Bayboro,12.0,graded,,302,1922
+163,Pamlico,Project 263,1923,done,the Craven County line,Bayboro,12.1,asphalt,275411,302,1924
+164,Pamlico,Project 266,1925,done,Bayboro,Vandemere,7.2,graded,61353,304,1926
+165,Pamlico,Project 265,1926,done,Bayboro,Oriental,10.7,graded,145511,302,1926
+166,Pamlico,Project 267,1926,way,Bayboro,Oriental,10.7,concrete,,302,1926
+167,Pamlico,Project 267,1926,way,Bayboro,Vandemere,7.2,concrete,,304,1926
+168,Pender,Project 375,1922,done,the New Hanover County line,the Onslow County line,15.6,,,30,1924
+169,Pender,,1925,done,Burgaw Creek,Rockfish Creek,11.9,asphalt,267881,40,1926
+170,Perquimans,Project 181,1925,done,Hertford,the Pasquotank County line,10.0,concrete,115509,342,1926
+171,Person,Project 463,1922,way,Roxboro,the Durham County line,11.8,concrete,,13,1922
+172,Person,Project 464,1925,done,Roxboro,the Granville County line,11.6,topsoil,87573,,1926
+173,Pitt,Project 186,1922,done,Greenville,Ayden,9.6,concrete,240852,11,1924
+174,Pitt,Project 183-A,1923,done,Bethel,Greenville,13.5,concrete,354711,11,1924
+175,Pitt,Project 184,1923,done,Ayden,the Lenoir County line,7.1,concrete,200480,,1924
+176,Pitt,Project 185,1923,done,Greenville,the Beaufort County line,14.3,topsoil,30422,91,1924
+177,Pitt,Project 185-C,1924,done,Greenville,the Beaufort County line,14.3,concrete,,91,1926
+178,Pitt,Project 189,1924,done,Farmville,the Greene County line,2.0,,,12,1926
+179,Pitt,Project 187,1925,done,the Edgecombe County line,Bethel,1.8,concrete,,90,1926
+180,Randolph,Project 578,1926,by,Randleman,Asheboro,7.8,concrete,296532,70,1926
+181,Randolph,Project 579,1926,way,Asheboro,Seagrove,11.1,graded,,70,1926
+182,Randolph,Project 584,1926,way,Asheboro,the Davidson County line,15.4,sand-clay,,75,1926
+183,Richmond,Federal Aid Project 129,1922,done,the Moore County line,Hamlet,17.2,sand-clay,,50,1924
+184,Richmond,Project 665,1923,done,Rockingham,Hamlet,5.8,asphalt,,29,1924
+185,Richmond,Project 662-A,1924,way,Rockingham,Peedee River,6.2,graded,,20,1924
+186,Richmond,Project 666,1924,way,Hamlet,the Scotland County line,4.7,concrete,,20,1924
+187,Richmond,Project 661,1926,way,Rockingham,the South Carolina line,9.8,graded,,50,1926
+188,Richmond,Project 662,1926,way,Hamlet,the Scotland County line,6.2,concrete,,20,1926
+189,Robeson,Project 396,1925,done,Lumberton,Saint Pauls,13.5,graded,50281,22,1926
+190,Rockingham,Federal Aid Project 38,1922,way,Reidsville,the Caswell County line,10.9,topsoil,,70,1922
+191,Rockingham,Project 590,1924,by,Madison,Mayodan,2.2,concrete,,897,1924
+192,Rockingham,Project 591,1926,way,Mayodan,the Virginia line,11.3,graded,,77,1926
+193,Rockingham,Project 592,1926,by,the Guilford County line,Reidsville,8.3,concrete,328262,70,1926
+194,Rockingham,Project 594,1926,done,Madison,the Stokes County line,4.5,concrete,123056,77,1926
+195,Rowan,Project 114,1921,done,Spencer,Yadkin River,2.5,asphalt,,10,1924
+196,Rowan,Project 57,1924,done,Salisbury,Yadkin River,6.0,topsoil/asphalt,,80,1924
+197,Rutherford,Project 882,1924,done,Forest City,the South Carolina line,15.8,topsoil/macadam,178783,,1926
+198,Sampson,Project 279,1926,way,Clinton,the Duplin County line,9.7,graded,,24,1926
+199,Scotland,,1922,way,Laurinburg,Maxton,5.7,concrete,,,1922
+200,Scotland,Project 677,1924,done,Laurinburg,the Richmond County line,11.1,concrete,,20,1924
+201,Stanly,Federal Aid Project 42,1920,done,Albemarle,Norwood,11.7,topsoil,,,1924
+202,Stanly,Federal Aid Project 74-A,1920,done,Albemarle,Peedee River,7.0,topsoil,106180,74,1924
+203,Stanly,,1924,way,Albemarle,the Cabarrus County line,12.0,asphalt,,27,1924
+204,Stokes,Project 753,1924,way,Danbury,Fulp,12.6,topsoil/gravel,,89,1924
+205,Stokes,Project 755,1926,way,Walnut Cove,the Rockingham County line,7.0,graded,,77,1926
+206,Surry,Federal Aid Project 91,1921,done,Mount Airy,the Stokes County line,10.7,topsoil,120367,,1922
+207,Surry,Project 763,1924,way,Mount Airy,Pilot Mountain,10.5,graded,,66,1924
+208,Surry,Project 92,1922,by,Dobson,Mount Airy,10.8,topsoil,,,1924
+209,Surry,Project 763-A,1925,done,Mount Airy,Pilot Mountain,10.5,graded,171700,66,1926
+210,Surry,Project 762,1926,way,Mount Airy,the Virginia line,4.1,gravel,,66,1926
+211,Transylvania,Federal Aid Project 69,1923,done,the Henderson County line,Brevard,9.2,macadam,262790,28,1924
+212,Transylvania,Project 990,1925,done,Brevard,Rosman,8.8,macadam,201101,28,1926
+213,Tyrrell,Project 192,1924,done,Columbia,the Washington County line,6.9,topsoil,,90,1924
+214,Union,Federal Aid Project 39,1921,done,Monroe,Marshville,12.9,topsoil,74338,,1924
+215,Union,Project 697-A,1924,way,Wingate,the Anson County line,9.5,concrete,,,1924
+216,Wake,Project 482,1922,done,Garner,the Johnston County line,7.0,,,10,1922
+217,Wake,Federal Aid Project 487A,1926,way,Raleigh,Neuse River,6.6,graded,,90,1926
+218,Wake,Federal Aid Project 487B,1926,way,the end of Project 487A,Wendell,9.9,graded,,,1926
+219,Wake,Project 488B,1926,done,Wendell,the Franklin County line,8.2,asphalt,222636,90,1926
+220,Warren,Project 492,1923,done,Liberia,Warrenton,4.7,macadam,111856,,1924
+221,Warren,Federal Aid Project 494,1924,done,the Vance County line,Norlina,6.2,asphalt,219142,,1924
+222,Warren,Project 493,1924,done,Warrenton,Norlina,4.0,macadam,75071,,1924
+223,Warren,Project 491,1926,way,Warrenton,Macon,4.9,graded,,,1926
+224,Warren,Project 496,1926,way,Macon,Littleton,10.2,graded,,,1926
+225,Watauga,Project 783,1923,done,Boone,the Wilkes County line,15.6,macadam/gravel,135000,60,1924
+226,Wayne,Federal Aid Project 12,1920,done,Goldsboro,the Johnston County line,8.6,,,10,1922
+227,Wayne,Project 280,1923,done,Goldsboro,the Lenoir County line,10.1,asphalt,290766,10,1924
+228,Wayne,Project 282,1924,done,Goldsboro,the Duplin County line,14.7,asphalt,373678,,1924
+229,Wayne,Project 283,1926,done,Goldsboro,the Johnston County line,9.4,asphalt,354321,10,1926
+230,Wayne,Project 284,1926,by,Goldsboro,the Wilson County line,13.8,asphalt,,40,1926
+231,Wilkes,Federal Aid Project 17,1922,way,Purlear,the Watauga County line,17.6,graded,,60,1922
+232,Wilkes,Project 783,1923,done,the Watauga County line,North Wilkesboro,17.6,gravel,60000,60,1924
+233,Wilkes,Project 784,1924,done,Moravian Falls,the Alexander County line,5.0,topsoil,88200,67,1924
+234,Wilkes,Project 781-B,1925,done,Reddies River,Millers Creek,4.7,gravel,48800,68,1926
+235,Wilson,Project 199,1926,by,Wilson,the Nash County line,10.2,graded,63000,91,1926
+236,Yadkin,Federal Aid Project 20,1922,by,Yadkinville,Brooks Crossroads,6.4,topsoil,18744,,1922
+237,Yadkin,Project 790,1924,done,Elkin,Brooks Crossroads,10.2,concrete,329000,26,1924
+238,Yadkin,Project 792,1925,done,Yadkinville,Brooks Crossroads,6.3,topsoil,71800,60,1926
+239,Yancey,Project 888,1925,done,Southtoe River,Swiss,14.2,gravel,297436,,1926
+240,Yancey,Project 892,1926,way,the end of Project 888,Ramseytown,14.0,graded,,,1926

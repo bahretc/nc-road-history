@@ -8,6 +8,7 @@ import functools
 import http.server
 import os
 import pathlib
+import re
 import threading
 
 from playwright.sync_api import sync_playwright
@@ -19,6 +20,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPOT = """name => { const d = __map.D.main, m = __map.map, ids = d.routes.get(name).filter(i => d.route[d.r[i]] === name).sort((a, b) => d.m[b] - d.m[a]);
   for (const i of ids) { const p = d.net.points(i), j = (p.length >> 2) * 2, x = p[j], y = p[j + 1]; if (__map.under(x, y, 5, 2027)[0]?.i !== i) continue;
     m.fly({ x, y, k: 1 / 200 }, 0); const s = document.querySelector('#stage').getBoundingClientRect(), q = m.toScreen(x, y); return [s.left + q[0], s.top + q[1]]; } }"""
+
+
+YEAR = r"(About |By |After )?\d{4}s?( to \d{4})?"
+# a section with no date on file whose year comes from the state's own magazine
+UNDATED = """async () => { const C = await import('./js/clues.js'), S = await import('./js/stories.js'), K = await import('./js/card.js'), c = await C.clues(), r = S.route('US 321'), i = r.ids.find(i => C.clue(c, r, i)?.why === 'g'), p = r.net.points(i), j = (p.length >> 2) * 2; K.pick({ main: i }, [p[j], p[j + 1]]); }"""
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -72,7 +78,7 @@ def main():
             # press a road of each kind, read its story, and come back
             for route in ("I-40", "US 74", "NC 11", "US 70 Business"):
                 press(page.evaluate(SPOT, route)); page.wait_for_function(f"document.querySelector('#card:not([hidden]) h2')?.textContent === {route!r}", timeout=10000)
-                assert text("#card .then b").rstrip("s").isdigit() and page.locator("#card .also li").count(), text("#card")
+                assert re.fullmatch(YEAR, text("#card .then b")) and page.locator("#card .also li").count(), text("#card")
                 page.click("#card .main"); page.wait_for_selector("main.story #s-list li"); page.wait_for_timeout(300)
                 n = page.locator("#s-list > li").count(); last = page.locator("#s-list > li").nth(n - 1)
                 last.locator("button").click(); page.wait_for_timeout(300)
@@ -80,6 +86,10 @@ def main():
                 assert "-r" in page.evaluate("location.hash") and page.evaluate("location.hash").endswith("-t"), "the story is not in the link"
                 page.click("#s-back"); page.wait_for_selector("main:not(.story)"); page.wait_for_timeout(300); assert sign() == "2026", sign()
                 page.wait_for_function(f"document.querySelector('#card:not([hidden]) h2')?.textContent === {route!r}", timeout=5000); page.click("#card > .x")
+            # a road with no date on file shows what there is on its age, and its story links to the state's magazine
+            page.evaluate(UNDATED); page.wait_for_selector("#card .proof li:nth-child(2) a[href*='archive.org']", timeout=10000)
+            assert "No date on file" in text("#card .proof h3") and re.fullmatch(YEAR, text("#card .then b")), text("#card")
+            page.click("#card .main"); page.wait_for_selector("#s-list .from a[href*='archive.org']"); page.click("#s-back"); page.wait_for_selector("main:not(.story)"); page.wait_for_timeout(300); page.click("#card > .x")
             page.click("#t-table")
             assert "1,465 miles" in text("#sum"), text("#sum")
             page.click("#table .pick button:nth-child(3)"); page.fill("#tq", "NC 540"); assert "2024" in text("#table tbody"), text("#table tbody")

@@ -4,6 +4,7 @@ import { Net } from './gl.js';
 import { toLonLat } from './geo.js';
 import { shield } from './shield.js';
 import { stories, route, secondary, summary, eventFor, meanwhile, mainOf, lengthOf, span } from './stories.js';
+import { clues, clue, facts, because, projects } from './clues.js';
 
 const CLASS = { i: 0, us: 1, nc: 2, sr: 3 };
 let turn = 0, spot = null, side = '', size = [340, 200];
@@ -27,16 +28,18 @@ export function opening(t) { // the first sentence, or two short ones
   const parts = t.split(/(?<=[.!?][”"]?) (?=[A-Z“])/); let s = ''; for (const p of parts) { s += (s && ' ') + p; if (!ABBR.test(s) && s.length > 60) break; } return s;
 }
 export const tidy = t => t.replace(/\b(I|US|NC|SR)([- ])(?=\d)/g, (_, a, b) => b === '-' ? `${a}-\u2060` : `${a}\u00a0`); // keeps “I-85” and “NC 12” on one line
-function whence(road, i) { // where a section's own year comes from
-  const h = road.net.how[i], y = road.net.year[i];
-  if (road.kind === 'sr') return h === 3 ? 'This section has no date on file. It is drawn from 1931, when the state took over the county roads.' : y === TAKEOVER ? 'On file from the end of 1930, just before the takeover.' : '';
+function whence(road, i, c) { // where a section's own year comes from; c is what else shows its age
+  const h = road.net.how[i], y = road.net.year[i], none = c ? '' : 'This section has no date on file. ';
+  if (c?.why !== '.' && because(c || {}, y) !== undefined) return because(c, y);
+  if (road.kind === 'sr') return h > 1 ? c ? 'It was most likely one of the county roads the state took over in 1931, so it is drawn from then.' : `${none}It is drawn from 1931, when the state took over the county roads.` : y === TAKEOVER ? 'On file from the end of 1930, just before the takeover.' : '';
   const d = D.main, doc = d.doc[d.d[i]];
   if (h === 0) return `NCDOT’s file dates this section ${y}${doc ? `, project ${doc}` : ''}.`;
   if (h === 1) return 'That is a published opening date. NCDOT’s file has none here, or one that is years off.';
-  if (h === 2) return `This section has no date on file. It is drawn from ${y}, like the nearest dated freeway on the route.`;
-  return `This section has no date on file. It is drawn from ${y}, ${road.kind === 'us' ? 'when the state highway system began' : y < TAKEOVER ? 'when the number was first used' : 'when the state took over the county roads'}.`;
+  if (h === 2) return `${none}It is drawn from ${y}, like the nearest dated freeway on the route.`;
+  return `${none}It is drawn from ${y}, ${road.kind === 'us' ? 'when the state highway system began' : y < TAKEOVER ? 'when the number was first used' : 'when the state took over the county roads'}.`;
 }
 const oldMaps = (x, y, yr) => { const [lo, la] = toLonLat(x, y), q = `${la.toFixed(5)},${lo.toFixed(5)}`; return el('a', { href: `https://bahretc.github.io/old-maps/#${q},15,${Math.max(1895, yr)},${q}`, target: '_blank', rel: 'noopener', textContent: 'Old maps here' }); };
+export const source = s => el('a', { href: s.href, target: '_blank', rel: 'noopener', textContent: s.t });
 const button = (text, go, props = {}) => { const b = el('button', { type: 'button', textContent: text, ...props }); b.addEventListener('click', go); return b; };
 const countyButton = (name, x, y) => button(`${name} County`, () => { const u = unitAt(x, y, S.time) || unitAt(x, y); if (u) pick({ unit: u, T: S.time }, [x, y]); }, { className: 'as-link' });
 export const chip = (name, go, label = name) => { const b = el('button', { type: 'button', className: 'chip' }, shield(name, 1.15)); b.setAttribute('aria-label', label); b.addEventListener('click', go); return b; };
@@ -98,17 +101,18 @@ async function road(what, at, my) {
     r = secondary(n, n.num[i], n.k[i]);
   }
   if (!r) return; light(r); app.map.painter.dropNet('part'); if (i >= 0) mark(r.net, [i]); S.pick = { road: r, i, spot: at }; app.link();
-  const st = await stories().catch(() => null); if (my !== turn) return;
+  const [st, cl] = await Promise.all([stories().catch(() => null), clues().catch(() => null)]); if (my !== turn) return;
   const s = st ? summary(r, st) : { lead: '', ev: [] }, k = i < 0 ? -1 : r.kind === 'sr' ? r.k : d.k[i] - 1, y = i < 0 || r.net.how[i] > 1 ? 0 : r.net.year[i], mid = i < 0 ? null : r.net.points(i), c = mid && [mid[(mid.length >> 2) * 2], mid[(mid.length >> 2) * 2 + 1]];
   // the year to show, and what happened to the road then
-  let e = i < 0 ? s.ev[0] : eventFor(r, s, i);
-  if (r.kind === 'sr') e = y > TAKEOVER ? { y, t: 'Built here, or handed over to the state.' } : { y: TAKEOVER, t: 'The state takes over the county roads, about 47,000 miles of them, and this is one.' };
+  const c1 = i >= 0 && r.net.how[i] > 1 ? clue(cl, r, i) : null, built = i >= 0 ? projects(cl, r, i) : [], proof = facts(c1, r, built);
+  let e = i < 0 ? s.ev[0] : eventFor(r, s, i, c1, built);
+  if (r.kind === 'sr' && !e) e = y > TAKEOVER ? { y, t: 'Built here, or handed over to the state.' } : { y: TAKEOVER, t: `The state takes over the county roads, about 47,000 miles of them, and this ${y ? 'is' : 'was most likely'} one.` };
   e ||= { y: i < 0 ? TAKEOVER : r.net.year[i], t: 'The first year it is drawn on this map.' };
   const len = i < 0 ? 0 : r.kind === 'sr' ? D.back.mi?.[i] ?? 0 : d.m[i] / 100, also = st ? meanwhile(st, e.y) : [], ys = span(r), up = mainOf(r), counties = r.kind === 'sr' ? 1 : new Set(r.ids.map(q => d.k[q])).size;
   const sub = p('sub'); if (r.street) sub.append(`${r.street}, `); if (k >= 0) sub.append(countyButton(COUNTIES[k], ...(at || c)), ...(len ? [`, ${mi(len)} in this section`] : [])); else sub.append(`${mi(lengthOf(r))} in ${counties > 1 ? `${counties} counties` : `${COUNTIES[r.kind === 'sr' ? r.k : d.k[r.ids[0]] - 1]} County`}`);
   const chips = el('div', { className: 'chips' }), others = new Set([up, ...(i >= 0 && r.kind !== 'sr' ? [d.route[d.r[i]], ...d.shared[i]] : []), ...(what.also || [])].filter(n => n && n !== r.name));
   if (others.size) chips.append(el('span', { textContent: 'Also here' }), ...[...others].slice(0, 5).map(n => typeof n === 'string' ? chip(n, () => pick({ ...(i >= 0 && r.kind !== 'sr' && (d.route[d.r[i]] === n || d.shared[i].includes(n)) ? { main: i, as: n } : nearest(n, at || c)), T: what.T }, at)) : chip(n.n, () => pick({ back: n.i, T: what.T }, at), n.n)));
-  const note = i >= 0 ? whence(r, i) : ys ? `Dates on file run from ${ys[0]} to ${ys[1]}. Tap a section for its own.` : 'None of it has a date on file.';
+  const note = i >= 0 ? whence(r, i, c1) : ys ? `Dates on file run from ${ys[0]} to ${ys[1]}. Tap a section for its own.` : 'None of it has a date on file.';
   const play = el('button', { type: 'button', innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M7 4.5v15l13-7.5z"/></svg>' }, 'Watch it get built'); play.addEventListener('click', () => app.tale(r, { play: true }));
   const links = []; if (c) links.push(button('Zoom to it', () => app.map.fit(boxOf(r.net, [i]), 700), { className: 'as-link' }), oldMaps(...(at || c), e.y)); if (r.kind !== 'sr') links.push(button('Sections', () => app.table(true, CLASS[r.kind] + 1, r.name), { className: 'as-link' }));
   show(r.name, [
@@ -116,7 +120,8 @@ async function road(what, at, my) {
     el('div', { className: 'then' }, el('b', { textContent: e.when || e.y }), p('', tidy(e.t))),
     also.length ? el('div', { className: 'also' }, el('h3', { textContent: also[0].y === e.y ? `Also in ${e.y}` : `Also in ${also[0].y}` }), alsoList(also)) : null,
     el('div', { className: 'row' }, button('Full story', () => app.tale(r, { from: e }), { className: 'main' }), play),
-    p('note', tidy(note)), chips.childNodes.length ? chips : null, p('foot', ...links)
+    proof.length ? el('div', { className: 'proof' }, el('h3', { textContent: c1 ? 'No date on file. What shows its age' : 'In the state’s own reports' }), el('ol', {}, ...proof.map(([, y, t, src]) => el('li', {}, el('b', { textContent: y }), el('span', {}, tidy(t), ...(src ? [' ', source(src)] : [])))))) : null,
+    note && p('note', tidy(note)), chips.childNodes.length ? chips : null, p('foot', ...links)
   ], { at, badge: shield(r.name, 1.9), told: `${r.name}. ${sub.textContent}. ${s.lead ? opening(s.lead) : ''} ${e.when || e.y}. ${e.t} ${also.map(m => m.t).join(' ')}` });
 }
 function nearest(name, at) { const r = route(name); if (!r) return {}; const ids = new Set(r.ids), h = at && r.net.within(...at, 60000, i => ids.has(i))[0]; return h ? { main: h.i, as: name } : { road: r }; }

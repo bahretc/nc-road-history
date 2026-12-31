@@ -1,8 +1,9 @@
 // The full story of a road: a timeline beside the map. Reading down it, or pressing play, runs the year and moves the map along.
-import { $, el, S, D, app, DESK, CALM, END, hear, say, boxOf } from './core.js';
+import { $, el, S, D, app, DESK, CALM, END, hear, say, boxOf, loaded } from './core.js';
 import { shield } from './shield.js';
 import { stories, full, route, meanwhile, placeOf, mainOf, eventFor, yearsFrom } from './stories.js';
-import { light, pick, tidy, alsoList, chip } from './card.js';
+import { light, pick, tidy, alsoList, chip, source } from './card.js';
+import { clue, projects, REPORTS } from './clues.js';
 
 const box = $('#side'), main = $('main'), PLAY = 'M7 4.5v15l13-7.5z', PAUSE = 'M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z';
 let T = null, frame = 0, closed = 0; // T: { road, ev, rows, at, playing, was, card }
@@ -17,13 +18,15 @@ export async function tale(road, { from = null, play = false, push = true, upTo 
   light(road, true, yearsFrom(road, s));
   const used = new Set(), rows = s.ev.map((e, i) => {
     const b = el('button', { type: 'button' }, el('b', { textContent: e.when }), el('span', { textContent: tidy(e.t) })), li = el('li', {}, b), also = meanwhile(st, e.y, 1, used, i % 2 === 1);
-    if (from && e.y === from.y && e.t === from.t) b.append(el('small', { textContent: 'The part you tapped' }));
-    b.addEventListener('click', () => { stop(); go(i); }); if (also.length) { const u = alsoList(also); u.className = 'also'; if (also[0].y !== e.y) u.firstChild.prepend(`${also[0].y}: `); li.append(u); } return li;
+    if (from && e.y === from.y && (e.t === from.t || (from.key && e.key === from.key))) b.append(el('small', { textContent: 'The part you tapped' }));
+    b.addEventListener('click', () => { stop(); go(i); }); if (e.src) li.append(el('p', { className: 'from' }, 'From ', source(e.src))); if (also.length) { const u = alsoList(also); u.className = 'also'; if (also[0].y !== e.y) u.firstChild.prepend(`${also[0].y}: `); li.append(u); } return li;
   });
   const kin = new Set([mainOf(road)]); if (road.kind !== 'sr') { const d = D.main; for (const i of road.ids) for (const n of [d.route[d.r[i]], ...d.shared[i]]) if (n !== road.name) kin.add(n); }
   const others = [...kin].filter(Boolean).slice(0, 8), from_ = el('p', { className: 'src' });
   if (s.src) from_.append('Most of this comes from ', el('a', { href: s.src, target: '_blank', rel: 'noopener', textContent: `Wikipedia’s article on ${road.name}` }), ', checked against NCDOT’s road file. The gray lines link to their own articles.');
   else from_.append(road.kind === 'sr' ? 'Put together from NCDOT’s road file, the National Bridge Inventory and the census. The gray lines link to Wikipedia.' : 'Put together from NCDOT’s road file. The gray lines link to Wikipedia.');
+  if (s.ev.some(e => e.src)) from_.append(' North Carolina Roadways, and the newsletter before it, were the State Highway Commission’s own. The State Library of North Carolina put them online.');
+  if (s.ev.some(e => !e.src && /^The state (finishes|has finished|is building|is grading) /.test(e.t))) from_.append(' The 1920s projects are from the State Highway Commission’s reports of ', ...Object.entries(REPORTS).flatMap(([y, id], i) => [['', ', ', ' and '][i], el('a', { href: `https://archive.org/details/${id}`, target: '_blank', rel: 'noopener', textContent: y })]), '.');
   $('#s-name').replaceChildren(shield(road.name, 1.5), el('span', { textContent: road.name })); $('#s-lead').textContent = tidy(`${road.street ? `${road.street}. ` : ''}${s.lead}`);
   $('#s-list').replaceChildren(...rows); $('#s-end').replaceChildren(...(others.length ? [el('div', { className: 'chips' }, el('span', { textContent: 'Shares road with' }), ...others.map(n => chip(n, () => tale(route(n)))))] : []), from_);
   T = { road, ev: s.ev, rows, at: -1, playing: false, was, card, quiet: 0 };
@@ -72,4 +75,4 @@ export const toggle = () => { if (T) T.playing ? stop() : start(); };
 $('#s-play').addEventListener('click', toggle); $('#s-back').addEventListener('click', shut);
 for (const [q, e] of [['#side', 'wheel'], ['#side', 'touchmove'], ['#names', 'pointerdown'], ['#names', 'wheel']]) $(q).addEventListener(e, () => { if (T?.playing) stop(); }, { passive: true }); // your hand on it stops the play
 export { shut };
-export function jump(i) { if (!T) return; const e = eventFor(T.road, T, i), far = q => Math.abs(q.y - e.y) + (q.at.some(k => e.at.includes(k)) ? 0 : 30); stop(); go(T.ev.includes(e) ? T.ev.indexOf(e) : T.ev.reduce((a, q, j) => far(q) < far(T.ev[a]) ? j : a, 0)); } // a tap on the road, on the map, goes to that part of its story
+export function jump(i) { if (!T) return; const cl = loaded('clues.json'), e = eventFor(T.road, T, i, T.road.net.how[i] > 1 ? clue(cl, T.road, i) : null, projects(cl, T.road, i)) || T.ev[0], far = q => Math.abs(q.y - e.y) + (q.at.some(k => e.at.includes(k)) ? 0 : 30); stop(); go(T.ev.includes(e) ? T.ev.indexOf(e) : T.ev.reduce((a, q, j) => far(q) < far(T.ev[a]) ? j : a, 0)); } // a tap on the road, on the map, goes to that part of its story
