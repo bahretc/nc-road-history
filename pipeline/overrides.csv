@@ -1,0 +1,33 @@
+route_id,from_mp,to_mp,year,note,source
+10800485060,0,1.23,1999,"I-85 to US 29, May 1999",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,1.23,2.88,1999,"US 29 to NC 49, August 13, 1999",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,2.88,10.73,2003,"NC 49 to NC 27 (Albemarle Rd), September 3, 2003",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,10.73,16.13,2003,"NC 27 to Lawyers Rd, November 19, 2003",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,16.13,18.19,2000,"Idlewild Rd to Lawyers Rd, June 2000",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,18.19,20.44,1999,"US 74 to Idlewild Rd, December 1999",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,20.44,26.38,1997,"NC 16 to US 74, September 15, 1997",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,26.38,29.00,1997,"Rea Rd to NC 16, August 15, 1997",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,29.00,33.38,1994,"NC 51 to Rea Rd, December 9, 1994",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,33.38,34.60,1990,"US 521 to NC 51, November 1, 1990",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,34.60,37.08,1994,"US 521 to I-77, October 24, 1994",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,37.08,39.75,1997,"I-77 to Arrowood Rd, July and August 1997",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,39.75,46.96,2004,"Arrowood Rd to I-85, October 19, 2004",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,46.96,49.71,2006,"I-85 to NC 27 (Mount Holly Rd), December 15, 2006",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,49.71,52.39,2007,"NC 27 to NC 16 (Brookshire Blvd), May 9, 2007",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,52.39,59.78,2008,"NC 16 to NC 115, December 4, 2008",https://en.wikipedia.org/wiki/Interstate_485
+10800485060,59.78,65.70,2015,"I-77 to I-85, June 5, 2015",https://en.wikipedia.org/wiki/Interstate_485
+10000026011,18.70,29.20,1969,"I-40 to NC 280, 1969",https://en.wikipedia.org/wiki/Interstate_26_in_North_Carolina
+10000042096,8.54,18.71,2016,"Goldsboro Bypass, east end; NCDOT dates the rest of project R-2554BB & C to 2016",NCDOT Road Characteristics
+10000042054,1.01,2.87,2016,"Goldsboro Bypass, east end; NCDOT dates the rest of project R-2554BB & C to 2016",NCDOT Road Characteristics
+10000073077,0,7.31,2025,"Rockingham Bypass, January 28, 2025",https://en.wikipedia.org/wiki/Interstate_73_in_North_Carolina
+10000073076,7.86,18.95,1968,"US 220 west of Asheboro, 1967 to 1968",https://en.wikipedia.org/wiki/U.S._Route_220_in_North_Carolina
+10000073076,18.95,26.75,1975,"US 220 around Randleman and Level Cross, sometime in the 1970s",https://en.wikipedia.org/wiki/U.S._Route_220_in_North_Carolina
+10000073076,26.75,28.80,1983,"US 220 from Level Cross to I-85, 1981 to 1983",https://en.wikipedia.org/wiki/U.S._Route_220_in_North_Carolina
+10000073041,0,6.46,1983,"US 220 from Level Cross to I-85, 1981 to 1983",https://en.wikipedia.org/wiki/U.S._Route_220_in_North_Carolina
+10000073041,7.43,14.33,2008,"Greensboro Urban Loop, southwest side, February 2008",https://en.wikipedia.org/wiki/Interstate_73_in_North_Carolina
+10000073041,29.36,31.40,2017,"US 220 rebuilt as I-73, December 2017",https://en.wikipedia.org/wiki/Interstate_73_in_North_Carolina
+10000073079,0,2.40,2017,"US 220 rebuilt as I-73, December 2017",https://en.wikipedia.org/wiki/Interstate_73_in_North_Carolina
+10000074078,0,3.47,2008,"Maxton to NC 41 near Lumberton, September 26, 2008",https://en.wikipedia.org/wiki/Interstate_74_in_North_Carolina
+10000087092,0,2.15,1984,"Raleigh Beltline, Poole Rd to I-40, April 1984",https://en.wikipedia.org/wiki/Interstate_440_(North_Carolina)
+10000087092,2.15,2.70,1976,"Raleigh Beltline, New Bern Ave to Poole Rd, 1976",https://en.wikipedia.org/wiki/Interstate_440_(North_Carolina)
+30000540092,0,17.20,2024,"Complete 540 Phase 1, September 25, 2024",https://www.ncdot.gov/news/press-releases/Pages/2024/2024-09-25-triangle-expressway-extension-open.aspx

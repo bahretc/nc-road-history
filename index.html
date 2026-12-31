@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NC road history</title>
+<meta name="claude:search" content="An interactive map of North Carolina that shows the state road system by the year each road was built or joined it, from 1921 to today, with county lines, railroads, towns, homes and bridges by year. Drag the year slider or press play, tap a road for its number, county and date, turn layers on and off, compare a year with today, or sort the table of road sections. It looks and works like a GIS viewer with a time slider.">
+<meta name="description" content="North Carolina's state roads by the year each one was built or joined the system, on a map you can run through time.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17191b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="font/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+ <header id="head">
+  <h1>North Carolina roads</h1>
+  <output id="sign" for="bar" aria-hidden="true">2026</output>
+  <p id="caption">Every road on the state system, drawn in the year it was built or joined.</p>
+ </header>
+
+ <div id="stage">
+  <canvas id="land"></canvas><canvas id="roads"></canvas>
+  <canvas id="names" tabindex="0" role="application" aria-roledescription="map" aria-label="Map of North Carolina" aria-describedby="keys"></canvas>
+  <p id="keys" class="sr">Arrow keys move the map. Plus and minus zoom. Zero shows the whole state. Enter describes the road in the middle.</p>
+  <form id="find" role="search">
+   <input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Find a road, town or county" aria-label="Find a road, town or county" role="combobox" aria-expanded="false" aria-controls="hits">
+   <ul id="hits" role="listbox" aria-label="Found" hidden></ul>
+  </form>
+  <div id="split" hidden><b class="l"></b><b class="r"></b><button type="button" role="slider" aria-label="Divider between the two years" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></button></div>
+  <div id="zoom">
+   <button id="zin" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+   <button id="zout" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+   <button id="whole" type="button" aria-label="Whole state"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14l4-3 5-3 11-1-2 4-4 2-3 3-3-2-3 1-3-1z"/></svg></button>
+  </div>
+  <div id="status"><div id="scale"><i></i><span></span></div><p id="coords"></p></div>
+  <p id="busy" role="status"></p>
+  <section id="card" aria-label="What you tapped" tabindex="-1" hidden>
+   <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+   <h2></h2><p class="sub"></p><p class="when"></p><div class="row"></div>
+  </section>
+ </div>
+
+ <section id="time" aria-label="Year">
+  <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M7 4.5v15l13-7.5z"/></svg></button>
+  <div id="track">
+   <div id="bar" role="slider" tabindex="0" aria-label="Year" aria-valuemin="1665" aria-valuemax="2026" aria-valuenow="2026"><svg aria-hidden="true"></svg><div id="grip"><i></i></div></div>
+   <div id="ticks" aria-hidden="true"></div>
+  </div>
+  <button id="speed" type="button" aria-label="Speed, normal">1×</button>
+  <dl id="stats"></dl>
+ </section>
+
+ <nav id="tools" aria-label="Tools">
+  <button id="t-layers" type="button" aria-expanded="false" aria-controls="side">Layers</button><button id="t-dates" type="button" aria-expanded="false" aria-controls="side">Key dates</button><button id="t-table" type="button" aria-expanded="false" aria-controls="table">Table</button><button id="t-compare" type="button" aria-pressed="false">Compare</button><button id="t-about" type="button" aria-haspopup="dialog">About</button>
+ </nav>
+
+ <aside id="side" aria-label="Layers and key dates">
+  <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <section id="layers"><h2>Layers</h2></section>
+  <section id="dates"><h2>Key dates</h2><ol></ol></section>
+ </aside>
+
+ <section id="table" aria-label="Table of road sections" hidden>
+  <header><h2>Road sections</h2>
+   <div class="pick" role="group" aria-label="Kind of road"><button type="button" data-c="1" aria-pressed="true">Interstate</button><button type="button" data-c="2" aria-pressed="false">US</button><button type="button" data-c="3" aria-pressed="false">NC</button></div>
+   <input id="tq" type="search" placeholder="Filter" aria-label="Filter by route, county, year or project" autocomplete="off" spellcheck="false">
+   <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="scroll"><table><thead><tr><th><button type="button" data-s="r">Route</button></th><th><button type="button" data-s="k">County</button></th><th class="n"><button type="button" data-s="y">Year</button></th><th class="n"><button type="button" data-s="m">Miles</button></th><th class="doc"><button type="button" data-s="d">Project or note</button></th></tr></thead><tbody></tbody></table><button id="more" type="button" hidden>Show more</button></div>
+  <p id="sum"></p>
+ </section>
+</main>
+
+<dialog id="about" aria-labelledby="ah">
+ <header><h2 id="ah">About this map</h2><button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+ <div class="body">
+  <h3>What the years mean</h3>
+  <p>NCDOT keeps a date for most pieces of the state road system: the year it was built, or, if it already existed, the year the state took it over. A road shows up here at that date and stays orange for its first 5 years. Colors are today’s, so I-587 is drawn as an Interstate from 1987, when it opened as US 264.</p>
+  <p id="a-undated"></p>
+  <ul>
+   <li><b>Interstates and freeways</b> use a published opening year, or the nearest dated freeway on the same route.</li>
+   <li><b>US routes</b> are drawn from 1921, when the state highway system began.</li>
+   <li><b>NC routes</b> are drawn from the year the number was first used, and no later than 1931.</li>
+   <li><b>Secondary roads</b> are drawn from 1931, when the state took over the county roads.</li>
+  </ul>
+  <p>Tap a road to see which one applies, or turn those roads off under Layers. I-485 uses published opening dates throughout, because the dates on file for it are up to 14 years off.</p>
+  <h3>How close it is</h3>
+  <p id="a-close"></p>
+  <p>The chart over the slider and the state road figures are NCDOT’s own year-end miles, not a count of what is drawn. That table starts counting the county roads in 1933, so 1931 and 1932 are filled in from the 1933 figure.</p>
+  <h3>Not shown</h3>
+  <p>City streets that the state doesn’t maintain, roads that were abandoned or handed over to towns, and where a road ran before it was moved. Railroads stop at 1911, the last year in that data. Homes and bridges are the ones standing today, so older ones that were replaced are missing.</p>
+  <h3>Where things come from</h3>
+  <ul>
+   <li><b>Roads, towns and year-end miles:</b> <a href="https://connect.ncdot.gov/resources/gis/pages/gis-data-layers.aspx">NCDOT GIS Unit</a>, Road Characteristics file of October 2026, and the <a href="https://connect.ncdot.gov/resources/State-Mapping/Documents/highwayroadmileage_2024.pdf">2024 Highway and Road Mileage report</a>.</li>
+   <li><b>First use of route numbers and some opening dates:</b> Wikipedia (<a href="https://en.wikipedia.org/wiki/List_of_state_highways_in_North_Carolina">NC</a>, <a href="https://en.wikipedia.org/wiki/List_of_U.S._Highways_in_North_Carolina">US</a>, <a href="https://en.wikipedia.org/wiki/Interstate_485">I-485</a>, <a href="https://en.wikipedia.org/wiki/Interstate_73_in_North_Carolina">I-73</a>, <a href="https://en.wikipedia.org/wiki/Interstate_74_in_North_Carolina">I-74</a>, <a href="https://en.wikipedia.org/wiki/Interstate_26_in_North_Carolina">I-26</a>, <a href="https://en.wikipedia.org/wiki/Interstate_440_(North_Carolina)">I-440</a>, <a href="https://en.wikipedia.org/wiki/U.S._Route_220_in_North_Carolina">US 220</a>), CC BY-SA 4.0.</li>
+   <li><b>County lines:</b> <a href="https://publications.newberry.org/ahcb">Atlas of Historical County Boundaries</a>, ed. John H. Long, the Newberry Library.</li>
+   <li><b>Railroads:</b> Jeremy Atack, <a href="https://my.vanderbilt.edu/jeremyatack/data-downloads/">Historical GIS database of U.S. Railroads</a> for 1826 to 1911 (May 2016, revised October 2023). A line appears at the first map or timetable that shows it running.</li>
+   <li><b>People and homes:</b> US Census Bureau. Counties 1790 to 2020; homes by the decade they were built from the 2020 to 2024 American Community Survey, one dot for every 40 homes, placed at random inside its block group.</li>
+   <li><b>Town populations:</b> US Census Bureau and Erik Steiner, Spatial History Project, <a href="https://github.com/cestastanford/historical-us-city-populations">Center for Spatial and Textual Analysis</a>, Stanford University.</li>
+   <li><b>Bridges:</b> Federal Highway Administration, <a href="https://www.fhwa.dot.gov/bridge/nbi.cfm">National Bridge Inventory</a>, 2025.</li>
+   <li><b>Reservoirs:</b> US Geological Survey and US Army Corps of Engineers. Each appears in the year its dam was finished.</li>
+   <li><b>Relief:</b> USGS elevation by way of <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles on AWS</a>.</li>
+   <li><b>Lettering:</b> Overpass, SIL Open Font License.</li>
+  </ul>
+  <p>The map is drawn on the North Carolina state plane grid, NAD83, in US survey feet (EPSG 2264). Lines are thinned to within 45 feet, so don’t measure from it.</p>
+ </div>
+</dialog>
+<p id="hear" class="sr" aria-live="polite"></p>
+<noscript>This map needs JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+"""Download every source file into pipeline/raw (about 500 MB). Files already there are kept.
+
+    python pipeline/fetch.py
+
+Everything is public and needs no key. NCDOT republishes its road file about four times a year at the
+same address, so delete pipeline/raw/NCRouteCharacteristics.gdb.zip to pick up a newer one.
+"""
+import json
+import math
+import pathlib
+import subprocess
+import sys
+import time
+import zipfile
+
+RAW = pathlib.Path(__file__).parent / "raw"
+
+FILES = {
+    # NCDOT GIS Unit
+    "NCRouteCharacteristics.gdb.zip": "https://xfer.services.ncdot.gov/gisdot/DistDOTData/NCRouteCharacteristics.gdb.zip",
+    "CountyBoundaryShoreline.gdb.zip": "https://xfer.services.ncdot.gov/gisdot/DistDOTData-Current/State/shpe/CountyBoundaryShoreline.gdb.zip",
+    "MunicipalBoundary.gdb.zip": "https://xfer.services.ncdot.gov/gisdot/DistDOTData-Current/State/shpe/MunicipalBoundary.gdb.zip",
+    # NCDOT, Highway and Road Mileage report: state system miles at the end of each year since 1921
+    "mileage2024.pdf": "https://connect.ncdot.gov/resources/State-Mapping/Documents/highwayroadmileage_2024.pdf",
+    # FHWA National Bridge Inventory
+    "nbi_nc_2025.txt": "https://www.fhwa.dot.gov/bridge/nbi/2025/delimited/NC25.txt",
+    # Newberry Library, Atlas of Historical County Boundaries
+    "ahcb_nc.zip": "https://digital.newberry.org/ahcb/downloads/gis/NC_AtlasHCB.zip",
+    # Jeremy Atack, railroads 1826-1911
+    "atack_rr.zip": "https://cdn.vanderbilt.edu/t2-my/my-prd/wp-content/uploads/sites/133/2024/09/RR1826-1911Modified103123.zip",
+    # Census: counties 1790-1990 (Forstall), 1900-1990 as a table (NBER copy), 2000 and 2010, 2020
+    "forstall.pdf": "https://www2.census.gov/library/publications/decennial/1990/population-of-states-and-counties-us-1790-1990/population-of-states-and-counties-of-the-united-states-1790-1990.pdf",
+    "nber_cencounts.csv": "https://data.nber.org/census/population/cencounts/cencounts.csv",
+    "co-est00int.csv": "https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/county/co-est00int-tot.csv",
+    "nc2020.pl.zip": "https://www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/North_Carolina/nc2020.pl.zip",
+    # Census: homes by the decade they were built, by block group (ACS 2020-2024, table B25034)
+    "acs_b25034.dat": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25034.dat",
+    "cb_bg.zip": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_37_bg_500k.zip",
+    "cb_state.zip": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_500k.zip",
+    # Town populations 1790-2010 (US Census Bureau and Erik Steiner, Stanford CESTA)
+    "citypop.csv": "https://raw.githubusercontent.com/cestastanford/historical-us-city-populations/master/data/1790-2010_MASTER.csv",
+    # The year each route number was first used
+    "wiki_nc.html": "https://en.wikipedia.org/wiki/List_of_state_highways_in_North_Carolina",
+    "wiki_us.html": "https://en.wikipedia.org/wiki/List_of_U.S._Highways_in_North_Carolina",
+}
+
+UNZIP = {
+    "NCRouteCharacteristics.gdb.zip": "rc",
+    "CountyBoundaryShoreline.gdb.zip": "CountyBoundaryShoreline",
+    "MunicipalBoundary.gdb.zip": "MunicipalBoundary",
+    "ahcb_nc.zip": "ahcb",
+    "atack_rr.zip": "atack",
+    "cb_bg.zip": "cb",
+    "cb_state.zip": "cb",
+}
+
+DEM_ZOOM, DEM_BOX = 9, (-84.9, 33.3, -75.0, 37.2)
+
+
+def get(url, path):
+    if path.exists() and path.stat().st_size > 200:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(path.suffix + ".part")
+    r = subprocess.run(["curl", "-sSfL", "--max-time", "1800", "-o", str(part), url])
+    if r.returncode:
+        sys.exit(f"could not download {url}")
+    part.rename(path)
+    return True
+
+
+def tile(lon, lat, z):
+    n = 2 ** z
+    return int((lon + 180) / 360 * n), int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)
+
+
+def main():
+    for name, url in FILES.items():
+        new = get(url, RAW / name)
+        print("got " if new else "have", name, flush=True)
+        if new and "wikipedia" in url:
+            time.sleep(5)
+    for name, folder in UNZIP.items():
+        out = RAW / folder
+        if not out.exists() or name == "cb_state.zip":
+            with zipfile.ZipFile(RAW / name) as z:
+                z.extractall(out)
+    lakes = "https://raw.githubusercontent.com/bahretc/old-maps/main/lakes/"
+    get(lakes + "index.json", RAW / "lakes" / "index.json")
+    for i, _, _, w, s, e, n in json.loads((RAW / "lakes" / "index.json").read_text()):
+        if e > -84.4 and w < -75.3 and n > 33.8 and s < 36.75:
+            get(lakes + f"{i}.json", RAW / "lakes" / f"{i}.json")
+    x0, y0 = tile(DEM_BOX[0], DEM_BOX[3], DEM_ZOOM)
+    x1, y1 = tile(DEM_BOX[2], DEM_BOX[1], DEM_ZOOM)
+    for x in range(x0, x1 + 1):
+        for y in range(y0, y1 + 1):
+            get(f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{DEM_ZOOM}/{x}/{y}.png", RAW / "dem" / f"{DEM_ZOOM}_{x}_{y}.png")
+    print("elevation tiles ready")
+
+
+if __name__ == "__main__":
+    main()

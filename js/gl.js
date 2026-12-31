@@ -1,0 +1,215 @@
+// Draws the roads, homes and bridges with WebGL 2. Every piece carries its year, so moving through time only changes one number.
+import { unpack } from './geo.js';
+
+const STRIDE = 24, CHUNK = 2048;
+
+// A set of roads: their points, and the short straight pieces the graphics card draws, in two levels of detail.
+export class Net {
+  constructor({ lines, year, cls, how }) {
+    const n = this.n = lines.length;
+    let chars = 0;
+    for (const s of lines) chars += s.length;
+    const xy = new Float32Array(chars), off = this.off = new Uint32Array(n + 1);
+    this.year = Uint16Array.from(year); this.cls = Uint8Array.from(cls); this.how = Uint8Array.from(how);
+    this.box = new Float32Array(n * 4);
+    let at = 0;
+    for (let i = 0; i < n; i++) {
+      const from = at;
+      at = unpack(lines[i], 20, xy, at);
+      off[i + 1] = at / 2;
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (let j = from; j < at; j += 2) { const x = xy[j], y = xy[j + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      this.box.set([x0, y0, x1, y1], i * 4);
+    }
+    this.xy = xy.slice(0, at);
+    this.near = this.#pieces(0);
+    this.far = this.#pieces(1100);
+  }
+
+  // skip points closer than `gap` feet to the last one kept; the ends always stay
+  #pieces(gap) {
+    const { n, off, xy, year, cls, how } = this, max = off[n], buf = new ArrayBuffer(max * STRIDE);
+    const f = new Float32Array(buf), h = new Uint16Array(buf), b = new Uint8Array(buf), road = new Uint32Array(max), g2 = gap * gap;
+    let k = 0;
+    for (let i = 0; i < n; i++) {
+      const s = off[i], e = off[i + 1] - 1;
+      let whole = 0, done = 0, px = xy[s * 2], py = xy[s * 2 + 1];
+      for (let j = s + 1; j <= e; j++) whole += Math.hypot(xy[j * 2] - xy[j * 2 - 2], xy[j * 2 + 1] - xy[j * 2 - 1]);
+      let run = 0;
+      for (let j = s + 1; j <= e; j++) {
+        const x = xy[j * 2], y = xy[j * 2 + 1];
+        run += Math.hypot(x - xy[j * 2 - 2], y - xy[j * 2 - 1]);
+        if (j < e && (x - px) ** 2 + (y - py) ** 2 < g2) continue;
+        const o = k * 6, o2 = k * 12, o4 = k * 24;
+        f[o] = px; f[o + 1] = py; f[o + 2] = x; f[o + 3] = y;
+        h[o2 + 8] = year[i]; b[o4 + 18] = Math.round(done / whole * 255); b[o4 + 19] = Math.round(run / whole * 255);
+        b[o4 + 20] = cls[i]; b[o4 + 21] = how[i];
+        road[k++] = i; done = run; px = x; py = y;
+      }
+    }
+    const boxes = [];
+    for (let c = 0; c < k; c += CHUNK) {
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (let j = c; j < Math.min(k, c + CHUNK); j++) { const o = j * 6; x0 = Math.min(x0, f[o], f[o + 2]); x1 = Math.max(x1, f[o], f[o + 2]); y0 = Math.min(y0, f[o + 1], f[o + 3]); y1 = Math.max(y1, f[o + 1], f[o + 3]); }
+      boxes.push([x0, y0, x1, y1]);
+    }
+    return { n: k, f: f.slice(0, k * 6), bytes: buf.slice(0, k * STRIDE), road: road.slice(0, k), boxes };
+  }
+
+  // the road nearest a spot, among those `ok` lets through
+  nearest(x, y, reach, ok) {
+    const { f, road, boxes, n } = this.near;
+    let best = reach * reach, hit = -1;
+    boxes.forEach((b, c) => {
+      if (x < b[0] - reach || x > b[2] + reach || y < b[1] - reach || y > b[3] + reach) return;
+      for (let j = c * CHUNK, end = Math.min(n, j + CHUNK); j < end; j++) {
+        const o = j * 6, ax = f[o], ay = f[o + 1], dx = f[o + 2] - ax, dy = f[o + 3] - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+        const d = (ax + u * dx - x) ** 2 + (ay + u * dy - y) ** 2;
+        if (d < best && ok(road[j])) { best = d; hit = road[j]; }
+      }
+    });
+    return hit < 0 ? null : { i: hit, d: Math.sqrt(best) };
+  }
+
+  points(i) { return this.xy.subarray(this.off[i] * 2, this.off[i + 1] * 2); }
+}
+
+const ROAD_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec4 a_seg; layout(location=1) in float a_year; layout(location=2) in vec2 a_t; layout(location=3) in vec2 a_kind;
+uniform vec2 u_cam, u_size; uniform float u_k, u_time, u_wide, u_dated, u_grow; uniform float u_w[5]; uniform vec4 u_c[5]; uniform vec4 u_new, u_edge;
+out vec2 v_p; flat out float v_len; flat out float v_w; flat out float v_go; flat out vec2 v_tt; flat out vec4 v_col;
+void main() {
+  float age = u_time - a_year; int c = int(a_kind.x);
+  vec4 col = u_c[c];
+  if (age <= 0. || col.a == 0. || (u_dated > .5 && a_kind.y > 1.5)) { gl_Position = vec4(2., 2., 2., 1.); return; }
+  vec2 a = (a_seg.xy - u_cam) * u_k, b = (a_seg.zw - u_cam) * u_k, d = b - a;
+  float len = length(d); vec2 dir = len > 1e-4 ? d / len : vec2(1., 0.), nor = vec2(-dir.y, dir.x);
+  float fresh = 1. - smoothstep(5., 5.5, age);
+  float w = u_w[c] * .5 * (1. + .35 * fresh) + u_wide, ext = w + 1.;
+  float side = (gl_VertexID & 1) == 0 ? -1. : 1.; bool end = gl_VertexID > 1;
+  vec2 p = (end ? b + dir * ext : a - dir * ext) + nor * side * ext;
+  v_p = vec2(end ? len + ext : -ext, side * ext); v_len = len; v_w = w; v_tt = a_t;
+  v_go = u_grow > .5 ? min(age, 1.) : 1.;
+  v_col = u_wide > 0. ? u_edge : vec4(mix(col.rgb, u_new.rgb, fresh), mix(col.a, max(col.a, .9), fresh));
+  gl_Position = vec4(p / (u_size * .5), 0., 1.);
+}`;
+const ROAD_FS = `#version 300 es
+precision highp float;
+in vec2 v_p; flat in float v_len; flat in float v_w; flat in float v_go; flat in vec2 v_tt; flat in vec4 v_col; uniform float u_dpr; out vec4 o;
+void main() {
+  float x = clamp(v_p.x, 0., v_len), d = length(vec2(v_p.x - x, v_p.y));
+  if (v_go < 1. && mix(v_tt.x, v_tt.y, v_len > 0. ? x / v_len : 0.) > v_go) discard;
+  float soft = .5 / u_dpr, a = clamp((v_w + soft - d) / (2. * soft), 0., 1.) * min(1., v_w * 2. * u_dpr);
+  if (a <= .004) discard;
+  o = vec4(v_col.rgb, 1.) * v_col.a * a;
+}`;
+const DOT_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 a_at; layout(location=1) in float a_year;
+uniform vec2 u_cam, u_size; uniform float u_k, u_time, u_px, u_dpr; uniform vec4 u_col, u_new;
+flat out vec4 v_col; flat out float v_px;
+void main() {
+  float age = u_time - a_year;
+  if (age <= 0.) { gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 1.; return; }
+  float fresh = 1. - smoothstep(5., 5.5, age); vec2 p = (a_at - u_cam) * u_k;
+  gl_Position = vec4(p / (u_size * .5), 0., 1.); v_px = u_px * u_dpr * (1. + .5 * fresh); gl_PointSize = v_px + 1.; v_col = mix(u_col, u_new, fresh);
+}`;
+const DOT_FS = `#version 300 es
+precision highp float;
+flat in vec4 v_col; flat in float v_px; uniform float u_square; out vec4 o;
+void main() {
+  vec2 q = (gl_PointCoord - .5) * (v_px + 1.);
+  float d = u_square > .5 ? max(abs(q.x), abs(q.y)) : length(q), a = clamp(v_px * .5 + .5 - d, 0., 1.);
+  if (a <= 0.) discard;
+  float rim = u_square > .5 && v_px > 6. ? step(v_px * .5 - 1.6, d) : 0.;
+  o = vec4(mix(v_col.rgb, vec3(1.), rim), 1.) * v_col.a * a;
+}`;
+
+export class Painter {
+  constructor(canvas) {
+    this.canvas = canvas; this.nets = new Map(); this.dots = new Map();
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.gl = null; });
+    canvas.addEventListener('webglcontextrestored', () => { this.start(); this.nets.forEach((v, k) => this.addNet(k, v.net)); this.dots.forEach((v, k) => this.addDots(k, v.xy, v.year)); this.onback?.(); });
+    this.start();
+  }
+
+  start() {
+    const gl = this.gl = this.canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' });
+    if (!gl) return;
+    const make = (vs, fs) => {
+      const p = gl.createProgram();
+      for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+        const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+        gl.attachShader(p, s);
+      }
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+      const u = {};
+      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const a = gl.getActiveUniform(p, i), n = a.name.replace('[0]', ''); u[n] = gl.getUniformLocation(p, a.name); }
+      return { p, u };
+    };
+    this.road = make(ROAD_VS, ROAD_FS); this.dot = make(DOT_VS, DOT_FS);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  }
+
+  addNet(key, net) {
+    const gl = this.gl, lod = d => {
+      const buf = gl.createBuffer(), vao = gl.createVertexArray();
+      gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, d.bytes, gl.STATIC_DRAW);
+      for (let i = 0; i < 4; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); }
+      return { buf, vao, n: d.n, boxes: d.boxes };
+    };
+    if (gl) this.nets.set(key, { net, near: lod(net.near), far: lod(net.far) });
+  }
+
+  addDots(key, xy, year) {
+    const gl = this.gl; if (!gl) return;
+    const n = year.length, buf = new ArrayBuffer(n * 12), f = new Float32Array(buf), h = new Uint16Array(buf);
+    for (let i = 0; i < n; i++) { f[i * 3] = xy[i * 2]; f[i * 3 + 1] = xy[i * 2 + 1]; h[i * 6 + 4] = year[i]; }
+    const b = gl.createBuffer(), vao = gl.createVertexArray();
+    gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 12, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.UNSIGNED_SHORT, false, 12, 8);
+    this.dots.set(key, { xy, year, vao, n });
+  }
+
+  size(w, h, dpr) { const c = this.canvas, W = Math.round(w * dpr), H = Math.round(h * dpr); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } this.w = w; this.h = h; this.dpr = dpr; }
+  clear() { const gl = this.gl; if (!gl) return; gl.viewport(0, 0, this.canvas.width, this.canvas.height); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
+  // draw only between two x positions, for the side by side view
+  slice(x0, x1) { const gl = this.gl; if (!gl) return; if (x0 <= 0 && x1 >= this.w) return gl.disable(gl.SCISSOR_TEST); gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.round(x0 * this.dpr), 0, Math.max(0, Math.round((x1 - x0) * this.dpr)), this.canvas.height); }
+
+  #common(u, cam, time) {
+    const gl = this.gl;
+    gl.uniform2f(u.u_cam, cam.x, cam.y); gl.uniform2f(u.u_size, this.w, this.h); gl.uniform1f(u.u_k, cam.k); gl.uniform1f(u.u_time, time); gl.uniform1f(u.u_dpr, this.dpr);
+  }
+
+  // style: { w: [5 widths], c: [5 colors], fresh, edge, dated, grow }, one entry each for I, US, NC, paved SR and unpaved SR.
+  // wide > 0 draws a halo that much wider than the road, in the edge color
+  roads(cam, time, key, style, wide = 0) {
+    const gl = this.gl, N = this.nets.get(key); if (!gl || !N) return;
+    const { p, u } = this.road, d = 1 / cam.k > 420 ? N.far : N.near;
+    gl.useProgram(p); this.#common(u, cam, time);
+    gl.uniform1fv(u.u_w, style.w); gl.uniform4fv(u.u_c, style.c.flat()); gl.uniform4fv(u.u_new, style.fresh); gl.uniform4fv(u.u_edge, style.edge);
+    gl.uniform1f(u.u_wide, wide); gl.uniform1f(u.u_dated, style.dated ? 1 : 0); gl.uniform1f(u.u_grow, style.grow ? 1 : 0);
+    gl.bindVertexArray(d.vao); gl.bindBuffer(gl.ARRAY_BUFFER, d.buf);
+    const hw = this.w / 2 / cam.k + 200, hh = this.h / 2 / cam.k + 200, see = b => b[2] > cam.x - hw && b[0] < cam.x + hw && b[3] > cam.y - hh && b[1] < cam.y + hh;
+    for (let c = 0; c < d.boxes.length;) {
+      if (!see(d.boxes[c])) { c++; continue; }
+      const from = c; while (c < d.boxes.length && see(d.boxes[c])) c++;
+      const at = from * CHUNK * STRIDE;
+      gl.vertexAttribPointer(0, 4, gl.FLOAT, false, STRIDE, at); gl.vertexAttribPointer(1, 1, gl.UNSIGNED_SHORT, false, STRIDE, at + 16);
+      gl.vertexAttribPointer(2, 2, gl.UNSIGNED_BYTE, true, STRIDE, at + 18); gl.vertexAttribPointer(3, 2, gl.UNSIGNED_BYTE, false, STRIDE, at + 20);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.min(d.n, c * CHUNK) - from * CHUNK);
+    }
+  }
+
+  points(cam, time, key, { px, col, fresh, square }) {
+    const gl = this.gl, D = this.dots.get(key); if (!gl || !D) return;
+    const { p, u } = this.dot;
+    gl.useProgram(p); this.#common(u, cam, time);
+    gl.uniform1f(u.u_px, px); gl.uniform4fv(u.u_col, col); gl.uniform4fv(u.u_new, fresh); gl.uniform1f(u.u_square, square ? 1 : 0);
+    gl.bindVertexArray(D.vao); gl.drawArrays(gl.POINTS, 0, D.n);
+  }
+}

@@ -1,0 +1,9 @@
+# source downloads (about 500 MB) and scratch files; pipeline/fetch.py gets them again
+pipeline/raw
+pipeline/raw/
+pipeline/tmp/
+pipeline/venv/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/

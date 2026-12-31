@@ -1,0 +1,238 @@
+// The map itself: where you are looking, touch and mouse, and the three layers of canvas (land, roads, names).
+import { toPlane, line, pathOf } from './geo.js';
+import { Painter } from './gl.js';
+
+const STATE = { x: 1734000, y: 536000, w: 2700000, h: 1040000 }, LIMIT = { x0: 100000, x1: 3400000, y0: -250000, y1: 1350000 };
+const NEAREST = 1 / 10; // px per foot at full zoom; NCDOT's lines are thinned to 45 ft here
+const CLASSES = { i: 0, us: 1, nc: 2, sr: 3 };
+export const DENSITY = [[15, '#efe3f2'], [30, '#dfc7e6'], [60, '#cba6d6'], [120, '#b382c4'], [250, '#985fae'], [500, '#7b4194'], [1000, '#5f2878'], [1e9, '#431559']];
+const WORDS = [ // [text, lon, lat, sea, show from this many feet a pixel down to that many]
+  ['Atlantic Ocean', -76.15, 34.05, 1, 9000, 700], ['Pamlico Sound', -75.98, 35.3, 1, 2600, 90], ['Albemarle Sound', -76.12, 36.07, 1, 1700, 90], ['Virginia', -78.9, 37.12, 0, 9000, 500],
+  ['South Carolina', -80.75, 34.35, 0, 9000, 500], ['Tennessee', -83.9, 36.05, 0, 9000, 500], ['Georgia', -83.75, 34.45, 0, 9000, 500], ['Kentucky', -84.2, 37.6, 0, 9000, 2000], ['West Virginia', -80.9, 38.4, 0, 9000, 2000]
+].map(([t, lo, la, ...r]) => [t, ...toPlane(lo, la), ...r]);
+const hex = (c, a = 1) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).concat(a);
+const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+const CALM = matchMedia('(prefers-reduced-motion: reduce)');
+
+export function createMap(stage, S, D, on) {
+  const [land, roads, names] = ['land', 'roads', 'names'].map(id => stage.querySelector('#' + id)), L = land.getContext('2d'), T = names.getContext('2d'), P = new Painter(roads);
+  const cam = { x: STATE.x, y: STATE.y, k: 1e-4 };
+  let w = 0, h = 0, dpr = 1, dirty = 3, landKey = '', C = {}, relief = null, raw = null, flight = 0, moved = false;
+  P.onback = () => ask();
+
+  // --- colors come from style.css, so the panel and the map always agree ---
+  function colors() {
+    const s = getComputedStyle(document.documentElement);
+    for (const n of ['paper', 'ink', 'soft', 'sea', 'seaink', 'land', 'away', 'county', 'state', 'i', 'us', 'nc', 'sr', 'dirt', 'new', 'rail', 'home', 'bridge', 'town', 'plan', 'mark']) C[n] = s.getPropertyValue('--' + n).trim();
+    C.dark = s.colorScheme === 'dark'; tint(); landKey = ''; chips.clear(); ask();
+  }
+  const tint = () => {
+    if (!raw) return;
+    const { img, m } = raw, c = relief || Object.assign(document.createElement('canvas'), { width: m.w, height: m.h }), x = c.getContext('2d', { willReadFrequently: true });
+    x.globalCompositeOperation = 'copy'; x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, m.w, m.h), a = d.data, base = hex(C.land).map(v => v * 255), lut = [];
+    for (let v = 0; v < 256; v++) { const t = (v - 128) / 128; lut.push([0, 1, 2].map(i => t < 0 ? base[i] * (1 + t * (C.dark ? .95 : .62)) : mix(base[i], 255, t * (C.dark ? .16 : .8)))); }
+    for (let i = 0; i < a.length; i += 4) { const l = lut[a[i]]; a[i] = l[0]; a[i + 1] = l[1]; a[i + 2] = l[2]; }
+    x.putImageData(d, 0, 0); relief = c;
+  };
+
+  // --- shapes, kept ready in state plane feet ---
+  const shape = { nc: pathOf(D.base.nc.map(g => line(g)), true), away: pathOf(Object.values(D.base.states).flat().map(g => line(g)), true) };
+  D.base.lakes.forEach(k => { k.path = pathOf(k.g.map(g => line(g)), true); });
+  D.rail.forEach(r => { r.xy = line(r.g); }); D.rail.sort((a, b) => a.y - b.y);
+  const railYears = [...new Set(D.rail.map(r => r.y))], cuts = [...new Set(D.counties.arcs.flatMap(a => a.t.flat()))].sort((a, b) => a - b);
+  D.counties.arcs.forEach(a => { a.xy = line(a.g); });
+  const since = (list, t) => { let i = 0; while (i < list.length && list[i] < t) i++; return i; };
+  const plan = pathOf(D.main.plan.map(p => line(p.g)));
+  let lines = { i: -1 }, tracks = { i: -1 };
+  const countyLines = t => { const i = since(cuts, t); if (lines.i !== i) lines = { i, path: pathOf(D.counties.arcs.filter(a => a.t.some(([s, e]) => s < t && e >= t)).map(a => a.xy)) }; return lines.path; };
+  const railLines = t => { const i = since(railYears, t); if (tracks.i !== i) tracks = { i, path: pathOf(D.rail.filter(r => r.y < t).map(r => r.xy)) }; return tracks.path; };
+  const alive = t => D.counties.units.filter(u => u.s < t && u.e >= t);
+  const census = t => clamp(Math.floor((t - .001) / 10) * 10, 0, 2020);
+  const people = (u, t) => { const y = census(t); return y < 1790 ? null : D.counties.pop[y][u.n] ?? null; };
+
+  // --- where you are looking ---
+  const feet = () => 1 / cam.k, toScreen = (x, y) => [(x - cam.x) * cam.k + w / 2, h / 2 - (y - cam.y) * cam.k], toWorld = (x, y) => [cam.x + (x - w / 2) / cam.k, cam.y - (y - h / 2) / cam.k];
+  const least = () => Math.min(w / STATE.w, h / STATE.h) * .8;
+  function hold() { cam.k = clamp(cam.k, least(), NEAREST); cam.x = clamp(cam.x, LIMIT.x0, LIMIT.x1); cam.y = clamp(cam.y, LIMIT.y0, LIMIT.y1); }
+  function ask(n = 1) { dirty |= n; on.wake(); }
+  function look() { hold(); landKey = ''; ask(); on.moved?.(); }
+  function zoomAt(sx, sy, f) { const [x, y] = toWorld(sx, sy); cam.k = clamp(cam.k * f, least(), NEAREST); cam.x = x - (sx - w / 2) / cam.k; cam.y = y + (sy - h / 2) / cam.k; look(); }
+  function fly(to, ms = 700) {
+    cancelAnimationFrame(flight); moved = true;
+    const from = { ...cam }, end = { x: to.x, y: to.y, k: clamp(to.k, least(), NEAREST) };
+    if (CALM.matches || !ms) { Object.assign(cam, end); return look(); }
+    const t0 = performance.now(), step = now => {
+      const t = Math.min(1, (now - t0) / ms), e = ease(t), k = from.k * (end.k / from.k) ** e, u = Math.abs(end.k / from.k - 1) < .01 ? e : (1 / k - 1 / from.k) / (1 / end.k - 1 / from.k);
+      cam.k = k; cam.x = mix(from.x, end.x, u); cam.y = mix(from.y, end.y, u); look();
+      if (t < 1) flight = requestAnimationFrame(step);
+    };
+    flight = requestAnimationFrame(step);
+  }
+  const fit = ([x0, y0, x1, y1], ms, most = NEAREST / 2) => fly({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: Math.min(most, (w - 60) / Math.max(1, x1 - x0), (h - 150) / Math.max(1, y1 - y0)) }, ms);
+  const home = ms => { fly({ x: STATE.x, y: STATE.y, k: Math.min(w / STATE.w, h / STATE.h) * .97 }, ms); moved = false; };
+
+  // --- fingers, mouse, keys ---
+  const down = new Map(); let start = null, trail = [], lastTap = 0, tapWait = 0;
+  const spot = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  names.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    names.setPointerCapture(e.pointerId); cancelAnimationFrame(flight);
+    const p = spot(e); down.set(e.pointerId, p); if (down.size === 1) { start = { ...p, t: e.timeStamp, far: false }; trail = []; } else if (start) start.far = true;
+  });
+  names.addEventListener('pointermove', e => {
+    const p = spot(e), was = down.get(e.pointerId);
+    if (!was) { if (e.pointerType === 'mouse') on.hover?.(...toWorld(p.x, p.y)); return; }
+    if (down.size === 1) {
+      if (!start.far && Math.hypot(p.x - start.x, p.y - start.y) < 7) return;
+      if (!start.far) { start.far = true; was.x = p.x; was.y = p.y; names.classList.add('drag'); }
+      cam.x -= (p.x - was.x) / cam.k; cam.y += (p.y - was.y) / cam.k; trail.push({ ...p, t: e.timeStamp }); if (trail.length > 8) trail.shift();
+      down.set(e.pointerId, p); moved = true; look();
+    } else {
+      const other = [...down].find(([id]) => id !== e.pointerId)[1], d0 = Math.hypot(was.x - other.x, was.y - other.y), d1 = Math.hypot(p.x - other.x, p.y - other.y), m0 = [(was.x + other.x) / 2, (was.y + other.y) / 2], m1 = [(p.x + other.x) / 2, (p.y + other.y) / 2];
+      cam.x -= (m1[0] - m0[0]) / cam.k; cam.y += (m1[1] - m0[1]) / cam.k; down.set(e.pointerId, p); moved = true; if (d0 > 8) zoomAt(m1[0], m1[1], d1 / d0); else look();
+    }
+  });
+  const lift = e => {
+    if (!down.delete(e.pointerId)) return;
+    names.classList.remove('drag');
+    if (down.size || !start) return;
+    const p = spot(e);
+    if (!start.far && e.type === 'pointerup') {
+      const twice = e.timeStamp - lastTap < 300; lastTap = twice ? 0 : e.timeStamp; clearTimeout(tapWait);
+      if (twice) { const [x, y] = toWorld(p.x, p.y), k = cam.k * 2.2; fly({ k, x: x - (p.x - w / 2) / Math.min(k, NEAREST), y: y + (p.y - h / 2) / Math.min(k, NEAREST) }, 300); }
+      else tapWait = setTimeout(() => on.tap(...toWorld(p.x, p.y), e.pointerType === 'mouse' ? 9 : 20), 230);
+      return;
+    }
+    const a = trail[0], b = trail.at(-1); // let go while moving: glide to a stop
+    if (CALM.matches || !a || e.timeStamp - b.t > 60 || b.t - a.t < 8) return;
+    let vx = (b.x - a.x) / (b.t - a.t), vy = (b.y - a.y) / (b.t - a.t), t0 = performance.now();
+    const glide = now => { const dt = Math.min(40, now - t0), f = .995 ** dt; t0 = now; cam.x -= vx * dt / cam.k; cam.y += vy * dt / cam.k; vx *= f; vy *= f; look(); if (Math.hypot(vx, vy) > .02) flight = requestAnimationFrame(glide); };
+    flight = requestAnimationFrame(glide);
+  };
+  names.addEventListener('pointerup', lift); names.addEventListener('pointercancel', lift);
+  names.addEventListener('wheel', e => { e.preventDefault(); cancelAnimationFrame(flight); moved = true; const p = spot(e), px = e.deltaY * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 400 : 1); zoomAt(p.x, p.y, Math.exp(-clamp(px, -240, 240) * (e.ctrlKey ? .01 : .0018))); }, { passive: false });
+  names.addEventListener('keydown', e => {
+    const s = 90 / cam.k, go = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, s], ArrowDown: [0, -s] }[e.key];
+    if (go) fly({ x: cam.x + go[0], y: cam.y + go[1], k: cam.k }, 160); else if (e.key === '+' || e.key === '=') zoomBy(1.6); else if (e.key === '-') zoomBy(1 / 1.6); else if (e.key === '0') home(400); else if (e.key === 'Enter') on.tap(cam.x, cam.y, 30); else return;
+    e.preventDefault();
+  });
+  const zoomBy = f => fly({ x: cam.x, y: cam.y, k: cam.k * f }, 260);
+
+  // --- drawing ---
+  const world = (c, d) => c.setTransform(cam.k * d, 0, 0, -cam.k * d, (w / 2 - cam.x * cam.k) * d, (h / 2 + cam.y * cam.k) * d);
+  const split = () => S.compare ? [[0, S.split * w, S.time], [S.split * w, w, S.end]] : [[0, w, S.time]];
+
+  function drawLand() {
+    const d = Math.min(dpr, 2), ft = feet(), halves = split();
+    const key = halves.map(([a, b, t]) => [a | 0, b | 0, since(cuts, t), since(railYears, t), D.base.lakes.filter(k => k.y < t).length, S.on.people ? census(t) : 0, t >= S.end]).join() + [w, h, cam.x, cam.y, cam.k, d, JSON.stringify(S.on), !!relief];
+    if (key === landKey) return; landKey = key;
+    if (land.width !== Math.round(w * d) || land.height !== Math.round(h * d)) { land.width = Math.round(w * d); land.height = Math.round(h * d); }
+    L.setTransform(d, 0, 0, d, 0, 0); L.fillStyle = C.sea; L.fillRect(0, 0, w, h); L.lineJoin = 'round';
+    world(L, d); L.fillStyle = C.away; L.fill(shape.away); L.strokeStyle = C.state; L.globalAlpha = .45; L.lineWidth = .8 * ft; L.stroke(shape.away); L.globalAlpha = 1;
+    for (const [x0, x1, t] of halves) {
+      L.save(); L.setTransform(d, 0, 0, d, 0, 0); L.beginPath(); L.rect(x0, 0, x1 - x0, h); L.clip(); world(L, d);
+      L.save(); L.clip(shape.nc, 'evenodd');
+      L.setTransform(d, 0, 0, d, 0, 0); L.fillStyle = C.land; L.fillRect(x0, 0, x1 - x0, h);
+      if (relief && S.on.relief) { const m = raw.m, [rx, ry] = toScreen(m.x, m.y); L.imageSmoothingQuality = 'medium'; L.drawImage(relief, rx, ry, m.w * m.step * cam.k, m.h * m.step * cam.k); }
+      world(L, d);
+      if (S.on.people) { L.globalAlpha = .78; for (const u of alive(t)) { const n = people(u, t); if (n === null) continue; u.path ||= pathOf(u.g.map(g => line(g)), true); L.fillStyle = DENSITY.find(c => n / u.a < c[0])[1]; L.fill(u.path); } L.globalAlpha = 1; }
+      L.fillStyle = C.sea; for (const k of D.base.lakes) if (k.y < t) L.fill(k.path);
+      if (S.on.counties) { L.strokeStyle = C.county; L.lineWidth = (ft > 1500 ? .8 : 1.1) * ft; L.stroke(countyLines(t)); }
+      L.restore();
+      L.strokeStyle = C.state; L.lineWidth = 1.2 * ft; L.stroke(shape.nc);
+      if (S.on.rail) {
+        L.strokeStyle = C.rail; L.globalAlpha = t > 1921 ? .55 : 1; L.lineWidth = (ft > 1500 ? 1 : 1.3) * ft; L.stroke(railLines(t));
+        if (ft < 2600) { L.lineWidth = 5 * ft; L.setLineDash([1.1 * ft, 6 * ft]); L.stroke(railLines(t)); L.setLineDash([]); }
+        L.globalAlpha = 1;
+      }
+      if (S.on.plan && t >= S.end) { L.strokeStyle = C.plan; L.lineWidth = 2.4 * ft; L.setLineDash([7 * ft, 5 * ft]); L.stroke(plan); L.setLineDash([]); }
+      L.restore();
+    }
+  }
+
+  const at = () => clamp((Math.log2(6800) - Math.log2(feet())) / (Math.log2(6800) - Math.log2(12)), 0, 1);
+  function drawRoads() {
+    P.size(w, h, dpr); P.clear();
+    const z = at() ** 1.25, far = feet() > 420, W = [mix(1.9, 9, z), mix(1.15, 7, z), mix(.8, 5.5, z), mix(.42, 3.6, z), mix(.42, 3.6, z)], a = mix(.62, 1, clamp(z * 2.4, 0, 1));
+    const style = { w: W, c: [hex(C.i, S.on.i ? 1 : 0), hex(C.us, S.on.us ? 1 : 0), hex(C.nc, S.on.nc ? .95 : 0), hex(C.sr, S.on.sr ? a : 0), hex(C.dirt, S.on.sr ? a : 0)], fresh: hex(C.new), edge: hex(C.land, .75), dated: !S.on.undated, grow: S.playing };
+    for (const [x0, x1, t] of split()) {
+      P.slice(x0, x1);
+      if (S.on.homes) P.points(cam, t, 'homes', { px: clamp(1.1 + (1 - feet() / 6800) * 1.1 + z * 2, 1, 4), col: hex(C.home, far ? .55 : .7), fresh: hex(C.home, .95) });
+      if (S.on.sr) P.roads(cam, t, 'back', style);
+      P.roads(cam, t, 'main', style, mix(.9, 1.5, z)); P.roads(cam, t, 'main', style);
+      if (S.on.bridges) P.points(cam, t, 'bridges', { px: mix(1.8, 11, z), col: hex(C.bridge, .9), fresh: hex(C.new), square: true });
+    }
+  }
+
+  // route markers, drawn once each and stamped
+  const chips = new Map();
+  function chip(name) {
+    if (chips.has(name)) return chips.get(name);
+    const [kind, ...r] = name.replace('I-', 'I ').split(' '), n = r[0], wide = n.length > 2, H = 21, B = kind === 'I' ? (wide ? 25 : 21) : kind === 'US' ? (wide ? 25 : 21) : wide ? 29 : 23, V = kind === 'NC' ? B * .86 : H;
+    const c = document.createElement('canvas'), d = Math.max(2, dpr), x = c.getContext('2d'); c.width = (B + 4) * d; c.height = (V + 4) * d; x.scale(d, d); x.translate(2, 2); x.lineWidth = 1.2; x.lineJoin = 'round';
+    if (kind === 'NC') { x.beginPath(); x.moveTo(B / 2, 0); x.lineTo(B, V / 2); x.lineTo(B / 2, V); x.lineTo(0, V / 2); x.closePath(); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#14171a'; x.stroke(); }
+    else {
+      x.beginPath(); x.moveTo(B / 2, 1.6); x.quadraticCurveTo(B * .7, 2.6, B * .83, .4); x.quadraticCurveTo(B * 1.09, H * .36, B * .93, H * .64); x.quadraticCurveTo(B * .82, H * .87, B / 2, H); x.quadraticCurveTo(B * .18, H * .87, B * .07, H * .64); x.quadraticCurveTo(-B * .09, H * .36, B * .17, .4); x.quadraticCurveTo(B * .3, 2.6, B / 2, 1.6); x.closePath();
+      if (kind === 'I') { x.fillStyle = '#0b4ea2'; x.fill(); x.save(); x.clip(); x.fillStyle = '#b3202c'; x.fillRect(-2, -2, B + 4, H * .33); x.fillStyle = '#fff'; x.fillRect(-2, H * .3, B + 4, 1.1); x.restore(); x.strokeStyle = '#fff'; x.stroke(); }
+      else { x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#14171a'; x.stroke(); }
+    }
+    x.fillStyle = kind === 'I' ? '#fff' : '#14171a'; x.font = `750 ${kind === 'NC' ? (wide ? 10 : 11) : wide ? 10.5 : 12}px Overpass, Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, B / 2, (kind === 'I' ? H * .62 : V / 2) + 1);
+    const o = { c, w: B + 4, h: V + 4 }; chips.set(name, o); return o;
+  }
+
+  const size = (n, ft) => ft < 260 ? 3 : Math.max(1.5, Math.sqrt(n) / 88 * clamp(1.75 - ft / 7000, .8, 1.6));
+  function drawNames() {
+    const d = dpr, ft = feet();
+    if (names.width !== Math.round(w * d) || names.height !== Math.round(h * d)) { names.width = Math.round(w * d); names.height = Math.round(h * d); }
+    T.setTransform(1, 0, 0, 1, 0, 0); T.clearRect(0, 0, names.width, names.height); T.setTransform(d, 0, 0, d, 0, 0); T.lineJoin = 'round'; T.textBaseline = 'middle';
+    for (const [x0, x1, t] of split()) {
+      T.save(); T.beginPath(); T.rect(x0, 0, x1 - x0, h); T.clip();
+      const taken = [], free = (a, b, c, e, pad = 0) => { for (const q of taken) if (a - pad < q[2] && c + pad > q[0] && b - pad < q[3] && e + pad > q[1]) return false; return true; };
+      const text = (s, x, y, font, fill, halo = C.land, width = 3) => { T.font = font; T.strokeStyle = halo; T.lineWidth = width; T.strokeText(s, x, y); T.fillStyle = fill; T.fillText(s, x, y); };
+      T.textAlign = 'center';
+      for (const [s, x, y, sea, a, b] of WORDS) if (ft < a && ft > b) { const [px, py] = toScreen(x, y); if (px < x0 - 80 || px > x1 + 80 || py < -20 || py > h + 20) continue; T.font = `${sea ? 500 : 600} ${sea ? 14 : 15}px Overpass, Arial, sans-serif`; T.fillStyle = sea ? C.seaink : C.soft; T.globalAlpha = sea ? .95 : .7; T.fillText(s, px, py); T.globalAlpha = 1; const q = T.measureText(s).width / 2; taken.push([px - q, py - 9, px + q, py + 9]); }
+      if (S.pick?.xy) { T.beginPath(); for (const xy of S.pick.xy) for (let i = 0; i < xy.length; i += 2) { const [px, py] = toScreen(xy[i], xy[i + 1]); i ? T.lineTo(px, py) : T.moveTo(px, py); } T.lineCap = 'round'; T.globalAlpha = .55; T.strokeStyle = C.mark; T.lineWidth = Math.max(9, mix(1.9, 9, at() ** 1.25) + 8); T.stroke(); T.globalAlpha = 1; }
+      // towns first, biggest first; then route markers and county names where there is room
+      if (S.on.towns) {
+        const y = t - 1, dec = Math.min(2020, Math.floor(y / 10) * 10), seen = [];
+        for (const k of D.towns) {
+          if (!(k.from <= y)) continue;
+          const [px, py] = toScreen(k.at[0], k.at[1]); if (px < x0 - 40 || px > x1 + 40 || py < -40 || py > h + 40) continue;
+          seen.push({ k, px, py, n: k.count(Math.min(y, 2020)), rank: k.count(dec) });
+        }
+        seen.sort((a, b) => b.rank - a.rank); T.strokeStyle = C.dark ? '#0d1113' : '#14171a';
+        for (const s of seen) { s.r = size(s.n, ft); T.beginPath(); T.arc(s.px, s.py, s.r, 0, 7); T.globalAlpha = .82; T.fillStyle = C.town; T.fill(); T.globalAlpha = 1; T.lineWidth = s.r > 2 ? 1 : .6; T.stroke(); }
+        for (const s of seen.slice(0, 260)) {
+          if (ft > 900 && s.rank * 60 < seen[0].rank) break;
+          const f = s.rank > 150000 ? '750 15px' : s.rank > 40000 ? '700 14px' : '600 13px'; T.font = f + ' Overpass, Arial, sans-serif'; s.k.wide ||= {}; const tw = s.k.wide[f] ||= T.measureText(s.k.n).width, pad = ft > 900 ? 5 : 2;
+          for (const side of [1, -1]) { const a = side > 0 ? s.px + s.r + 4 : s.px - s.r - 4 - tw, b = [a, s.py - 8, a + tw, s.py + 8]; if (b[2] < x0 || b[0] > x1 || !free(...b, pad)) continue; T.textAlign = 'left'; text(s.k.n, a, s.py + 1, T.font, C.ink); taken.push(b, [s.px - s.r, s.py - s.r, s.px + s.r, s.py + s.r]); break; }
+        }
+      }
+      const kinds = ft > 2600 ? 0 : ft > 700 ? 1 : 2, near = new Map();
+      for (const m of D.main.marks) {
+        if (m.c > kinds || !S.on[['i', 'us', 'nc'][m.c]] || m.y >= t || (m.h > 1 && !S.on.undated) || m.len < (ft > 700 ? 16 : 26) * ft) continue;
+        const [px, py] = toScreen(m.x, m.y0); if (px < x0 + 8 || px > x1 - 8 || py < 8 || py > h - 8) continue;
+        const list = near.get(m.n) || []; if (list.some(q => Math.hypot(q[0] - px, q[1] - py) < 210)) continue;
+        const c = chip(m.n), b = [px - c.w / 2, py - c.h / 2, px + c.w / 2, py + c.h / 2]; if (!free(...b, 3)) continue;
+        T.drawImage(c.c, b[0], b[1], c.w, c.h); taken.push(b); list.push([px, py]); near.set(m.n, list);
+      }
+      if (S.on.counties && ft < 1500) { T.textAlign = 'center'; for (const u of alive(t)) { const [px, py] = toScreen(...u.at); if (px < x0 || px > x1 || py < 0 || py > h) continue; T.font = '600 13px Overpass, Arial, sans-serif'; const q = T.measureText(u.n).width / 2, b = [px - q, py - 8, px + q, py + 8]; if (!free(...b, 2)) continue; T.globalAlpha = .85; text(u.n, px, py, T.font, C.soft); T.globalAlpha = 1; taken.push(b); } }
+      if (S.pick?.at) { const [px, py] = toScreen(...S.pick.at); T.beginPath(); T.arc(px, py, 7, 0, 7); T.fillStyle = C.mark; T.fill(); T.lineWidth = 2.5; T.strokeStyle = '#14171a'; T.stroke(); }
+      T.restore();
+    }
+    if (S.compare) { T.fillStyle = C.ink; T.fillRect(S.split * w - 1.5, 0, 3, h); }
+  }
+
+  function resize() { const r = stage.getBoundingClientRect(); if (!r.width || !r.height) return; const first = !w, k = w ? cam.k * Math.min(r.width / STATE.w, r.height / STATE.h) / Math.min(w / STATE.w, h / STATE.h) : 0; w = r.width; h = r.height; dpr = Math.min(3, Math.max(1, devicePixelRatio || 1)); if (first || !moved) home(0); else { cam.k = k; hold(); } landKey = ''; ask(); }
+  new ResizeObserver(resize).observe(stage); resize();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', colors); new MutationObserver(colors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  return {
+    cam, ask, fly, fit, home, zoomBy, colors, feet, toScreen, toWorld, alive, people, census, painter: P,
+    get size() { return [w, h]; }, get moved() { return moved; }, set moved(v) { moved = v; },
+    relief(img, m) { raw = { img, m }; tint(); landKey = ''; ask(); },
+    draw() { if (!w || !dirty) return; dirty = 0; drawLand(); drawRoads(); drawNames(); },
+  };
+}
