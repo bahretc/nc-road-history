@@ -6,6 +6,7 @@ const STRIDE = 24, CHUNK = 2048;
 const level = ft => ft > 1800 ? 'state' : ft > 420 ? 'far' : 'near'; // which level of detail, by feet per pixel
 
 // A set of roads: their points, and the short straight pieces the graphics card draws, in three levels of detail.
+// Lines come packed as text, or as points copied from another set.
 export class Net {
   constructor({ lines, year, cls, how }) {
     const n = this.n = lines.length;
@@ -17,7 +18,7 @@ export class Net {
     let at = 0;
     for (let i = 0; i < n; i++) {
       const from = at;
-      at = unpack(lines[i], 20, xy, at);
+      if (typeof lines[i] === 'string') at = unpack(lines[i], 20, xy, at); else { xy.set(lines[i], at); at += lines[i].length; }
       off[i + 1] = at / 2;
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
       for (let j = from; j < at; j += 2) { const x = xy[j], y = xy[j + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
@@ -60,19 +61,18 @@ export class Net {
     return { n: k, f: new Float32Array(bytes), bytes, road: gap ? null : road.slice(0, k), boxes };
   }
 
-  // the road nearest a spot, among those `ok` lets through
-  nearest(x, y, reach, ok) {
-    const { f, road, boxes, n } = this.near;
-    let best = reach * reach, hit = -1;
+  // every road within reach of a spot, nearest first: [{ i, d, x, y }], with the closest point on it
+  within(x, y, reach, ok) {
+    const { f, road, boxes, n } = this.near, best = new Map();
     boxes.forEach((b, c) => {
       if (x < b[0] - reach || x > b[2] + reach || y < b[1] - reach || y > b[3] + reach) return;
       for (let j = c * CHUNK, end = Math.min(n, j + CHUNK); j < end; j++) {
         const o = j * 6, ax = f[o], ay = f[o + 1], dx = f[o + 2] - ax, dy = f[o + 3] - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-        const d = (ax + u * dx - x) ** 2 + (ay + u * dy - y) ** 2;
-        if (d < best && ok(road[j])) { best = d; hit = road[j]; }
+        const px = ax + u * dx, py = ay + u * dy, d = Math.hypot(px - x, py - y), i = road[j], was = best.get(i);
+        if (d < reach && (was ? d < was.d : ok(i))) best.set(i, { i, d, x: px, y: py });
       }
     });
-    return hit < 0 ? null : { i: hit, d: Math.sqrt(best) };
+    return [...best.values()].sort((a, b) => a.d - b.d);
   }
 
   points(i) { return this.xy.subarray(this.off[i] * 2, this.off[i + 1] * 2); }
@@ -89,7 +89,7 @@ void main() {
   if (age <= 0. || col.a == 0. || (u_dated > .5 && a_kind.y > 1.5)) { gl_Position = vec4(2., 2., 2., 1.); return; }
   vec2 a = (a_seg.xy - u_cam) * u_k, b = (a_seg.zw - u_cam) * u_k, d = b - a;
   float len = length(d); vec2 dir = len > 1e-4 ? d / len : vec2(1., 0.), nor = vec2(-dir.y, dir.x);
-  float fresh = 1. - smoothstep(5., 5.5, age);
+  float fresh = u_new.a < .5 ? 0. : 1. - smoothstep(5., 5.5, age);
   float w = u_w[c] * .5 * (1. + .35 * fresh) + u_wide, ext = w + .5 / u_dpr;
   float side = (gl_VertexID & 1) == 0 ? -1. : 1.; bool end = gl_VertexID > 1;
   vec2 p = (end ? b + dir * ext : a - dir * ext) + nor * side * ext;
@@ -170,6 +170,8 @@ export class Painter {
     if (gl) this.nets.set(key, { net, near: lod(net.near), far: lod(net.far), state: lod(net.state) });
   }
 
+  dropNet(key) { const N = this.nets.get(key), gl = this.gl; this.nets.delete(key); if (N && gl) for (const d of [N.near, N.far, N.state]) { gl.deleteBuffer(d.buf); gl.deleteVertexArray(d.vao); } }
+
   addDots(key, xy, year) {
     const gl = this.gl; if (!gl) return;
     const n = year.length, buf = new ArrayBuffer(n * 12), f = new Float32Array(buf), h = new Uint16Array(buf);
@@ -192,7 +194,7 @@ export class Painter {
   }
 
   // style: { w: [5 widths], c: [5 colors], fresh, edge, dated, grow }, one entry each for I, US, NC, paved SR and unpaved SR.
-  // wide > 0 draws a halo that much wider than the road, in the edge color
+  // wide > 0 draws a halo that much wider than the road, in the edge color; a see-through `fresh` leaves new roads in their usual color
   roads(cam, time, key, style, wide = 0) {
     const gl = this.gl, N = this.nets.get(key); if (!gl || !N) return;
     const { p, u } = this.road, d = N[level(1 / cam.k)];
@@ -225,6 +227,7 @@ const css = ([r, g, b, a]) => `rgba(${r * 255},${g * 255},${b * 255},${a})`, NEW
 export class Flat {
   constructor(canvas) { this.canvas = canvas; this.pen = canvas.getContext('2d'); this.nets = new Map(); this.dots = new Map(); this.from = 0; this.to = 1e9; }
   addNet(key, net) { this.nets.set(key, net); }
+  dropNet(key) { this.nets.delete(key); }
   addDots(key, xy, year) { this.dots.set(key, { xy, year, n: year.length }); }
   size(w, h, dpr) { fit(this, w, h, dpr); }
   clear() { this.pen.setTransform(1, 0, 0, 1, 0, 0); this.pen.clearRect(0, 0, this.canvas.width, this.canvas.height); }
@@ -240,7 +243,7 @@ export class Flat {
       for (let j = c * CHUNK, end = Math.min(n, j + CHUNK); j < end; j++) {
         const age = time - h[j * 12 + 8], kind = b[j * 24 + 20], o = j * 6;
         if (age <= 0 || !style.c[kind][3] || (style.dated && b[j * 24 + 21] > 1)) continue;
-        const path = paths[kind * 2 + (age < NEW)] ||= new Path2D();
+        const path = paths[kind * 2 + (age < NEW && style.fresh[3] >= .5)] ||= new Path2D();
         path.moveTo(f[o] * k + ox, oy - f[o + 1] * k); path.lineTo(f[o + 2] * k + ox, oy - f[o + 3] * k);
       }
     });

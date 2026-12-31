@@ -1,0 +1,307 @@
+# US routes. The map page reads this file as it is, so an edit here shows up on the site as soon as it is saved to main.
+#
+# A blank line goes between routes. Each one starts with its number, a bar, and the Wikipedia article most of it came from.
+# The next line is the summary at the top of the pop-up. After that, one line for each event: a year, what happened, and in
+# brackets the counties to show. No brackets means the whole route. A decade works too, like 1950s.
+
+US 1 | U.S. Route 1 in North Carolina
+The road through Sanford, Raleigh and Henderson, on a line that boosters called the Capital Highway before the state had a highway system.
+1909 Counties are talked into improving a Capital Highway from Washington to Atlanta by way of Raleigh.
+1926 It becomes US 1.
+1957 A two-lane bypass opens on the east side of Henderson about this time. It is a full freeway by 1993. [Vance]
+1963 A freeway opens from Apex around Raleigh to the north side. Part of it is the Beltline today. [Wake]
+1975 The road from Moncure reaches Sanford. [Lee,Chatham]
+1995 Freeway all the way from Sanford to Apex by the middle of the decade. [Lee,Chatham,Wake]
+2005 A bypass opens in June around Vass and Cameron. [Moore]
+
+US 13 | U.S. Route 13 in North Carolina
+Goes from Fayetteville through Goldsboro, Greenville, Williamston and Ahoskie to Virginia.
+1952 Comes in from Virginia as far as Windsor, taking over NC 97. [Hertford,Bertie]
+1956 Extended to Goldsboro about this time, mostly on roads that already had other numbers. [Bertie,Martin,Pitt,Greene,Wayne]
+1960 Extended to I-95 near Fayetteville by this year. [Sampson,Cumberland]
+1974 A bypass opens around Winton. [Hertford]
+2002 A freeway opens to Williamston, shared with US 64. [Martin]
+2004 A bypass opens around Bethel. [Pitt]
+
+US 15 | U.S. Route 15 in North Carolina
+Runs from Laurinburg through Pinehurst, Sanford, Chapel Hill and Durham to Virginia.
+1927 Numbered over NC 75, from Rockingham to Virginia by way of Durham.
+1935 US 220 takes over its south end, from Norman to Rockingham. [Richmond]
+1953 A bypass opens around Chapel Hill. [Orange]
+1957 A bypass opens west of Sanford by this year. [Lee]
+2025 Moved out of downtown Pittsboro in May. [Chatham]
+
+US 17 | U.S. Route 17 in North Carolina
+The coast road, from Calabash through Wilmington, Jacksonville, New Bern, Washington and Elizabeth City to Virginia. The state has been widening it to four lanes a piece at a time for decades.
+1927 Numbered as a route across the eastern part of the state.
+1928 The S-shaped swing bridge opens at Hertford. [Perquimans]
+1964 Governor Terry Sanford backs an Interstate from Fayetteville to Norfolk by way of US 17. It is never built.
+1969 The Cape Fear Memorial Bridge is built at Wilmington. [New Hanover,Brunswick]
+1977 A bypass opens around Edenton about this time. [Chowan]
+1999 The Neuse River Bridge opens at New Bern in the fall, nearly 2 miles long. It ends the waits at the old swing bridge. [Craven]
+2007 The Jacksonville Bypass opens about this time. [Onslow]
+2010 The Washington Bypass opens with a bridge almost 3 miles long over the Tar River. [Beaufort]
+2011 Moved to a new freeway on the west side of New Bern. The old way in is US 17 Business now. [Craven]
+2016 The part from Williamston to Virginia is picked to become I-87 some day. [Martin,Bertie,Chowan,Perquimans,Pasquotank]
+2019 The bypass around Maysville and Pollocksville opens in November, eight months early. [Jones,Onslow]
+2022 A new swing bridge opens at Hertford, shaped like the old one. [Perquimans]
+
+US 19 | U.S. Route 19 in North Carolina
+The old road through the far west, by Murphy, Bryson City, Cherokee, Maggie Valley and Asheville. The US 74 expressway took over most of its long-distance traffic.
+1927 Numbered from the Georgia line to Tennessee, over much of old NC 10.
+1930 Split north of Asheville into US 19E and US 19W. [Yancey]
+1947 Moved off the Qualla Boundary for a year, then moved back through Cherokee and Maggie Valley. [Swain,Haywood]
+1961 A freeway opens west of Weaverville. [Buncombe]
+1975 The freeway reaches Mars Hill. [Madison,Buncombe]
+1979 Bypasses open around Andrews and Murphy at about this time. [Cherokee]
+2012 Widened to four lanes from I-26 toward Burnsville. [Madison,Yancey]
+
+US 19 East | U.S. Route 19E
+The branch of US 19 through Burnsville, Spruce Pine and Newland to Elk Park and Tennessee.
+1927 On the map as part of US 19. [Yancey,Mitchell,Avery]
+1930 Numbered US 19E when US 19 is split. [Yancey,Mitchell,Avery]
+1984 Moved to a straighter road in Yancey County. [Yancey]
+2012 Widened to Jacks Creek Road, just west of Burnsville, in November. [Yancey]
+2020 The last widened piece, west of Spruce Pine, is finished in October. [Mitchell,Yancey]
+
+US 19 West | U.S. Route 19W
+The narrow branch of US 19 over Spivey Gap to Tennessee.
+1923 On the map as NC 692. [Yancey]
+1930 Numbered US 19W when US 19 is split. [Yancey]
+1952 US 23 moves to another road over the mountains and leaves this one alone. [Yancey]
+2024 Hurricane Helene washes out several long pieces of it in September. [Yancey]
+
+US 21 | U.S. Route 21
+Runs beside I-77 from Charlotte through Statesville and Elkin, then climbs to Roaring Gap and Sparta.
+1926 Numbered from Cleveland, Ohio, to South Carolina. People call it the Lakes to Florida Highway.
+1966 A bypass opens around Jonesville and Elkin. [Yadkin,Surry]
+1969 South of Charlotte it moves over to the line of I-77. [Mecklenburg]
+1987 The last of its moves onto I-77 in Charlotte. [Mecklenburg]
+
+US 23 | U.S. Route 23 in North Carolina
+Comes up from Georgia through Franklin, Sylva and Waynesville to Asheville, then north to Tennessee. Most of it is freeway now, and I-26 has taken over the north end.
+1930 On the map from Georgia to Asheville. [Macon,Jackson,Haywood,Buncombe]
+1952 Moved to the road north from Mars Hill, over NC 36. [Madison]
+1968 A freeway opens around Waynesville. [Haywood]
+1973 A freeway opens on the north side of Asheville. [Buncombe]
+1974 A bypass opens around Franklin. [Macon]
+2006 Moved onto the new I-26 in Madison County. [Madison]
+
+US 25 | U.S. Route 25 in North Carolina
+Follows the old Dixie Highway from South Carolina through Hendersonville and Asheville to Hot Springs.
+1926 Numbered over the Dixie Highway. [Henderson,Buncombe,Madison]
+1960 A bypass opens around Marshall. [Madison]
+1974 An expressway opens from Zirconia to the South Carolina line. [Henderson]
+1981 Moved to a new four-lane road from Weaverville, up the hill from the river. The river road becomes NC 251. [Buncombe,Madison]
+2003 Moved onto I-26 to go around Flat Rock and Hendersonville. [Henderson]
+
+US 29 | U.S. Route 29 in North Carolina
+The main road of the Piedmont before I-85, through Charlotte, Salisbury and Greensboro to Danville.
+1927 Numbered from South Carolina to Kings Mountain. [Cleveland]
+1932 Extended through Charlotte and Greensboro, along with US 170. [Mecklenburg,Rowan,Guilford]
+1938 A bypass opens around Kannapolis and China Grove. [Cabarrus,Rowan]
+1952 Bypasses open at Lexington and Thomasville. [Davidson]
+1956 The bypass around the east side of Greensboro is finished as far as Summit Avenue. [Guilford]
+1973 A freeway opens around the east side of Reidsville. [Rockingham]
+1982 Freeway from Reidsville into Virginia by this year. [Rockingham,Caswell]
+
+US 52 | U.S. Route 52 in North Carolina
+Runs up the middle of the Piedmont through Albemarle, Salisbury, Winston-Salem and Mount Airy.
+1934 On the map, over the old NC 80, US 121 and NC 66. [Stanly,Rowan,Davidson,Forsyth,Surry]
+1964 A freeway is open from Winston-Salem to Pilot Mountain by this year. [Forsyth,Stokes,Surry]
+1980 The freeway reaches Midway, in Davidson County. [Davidson]
+1993 The freeway reaches Welcome by this year. [Davidson]
+1995 Freeway all the way from Lexington to Mount Airy by this year. [Davidson,Forsyth,Surry]
+2018 The part from Lexington to Winston-Salem is signed as I-285. [Davidson,Forsyth]
+
+US 64 | U.S. Route 64 in North Carolina
+The longest numbered road in the state, more than 600 miles from the mountains past Murphy to the beach at Whalebone Junction.
+1932 On the map from the Tennessee line to Fort Landing on the Alligator River, over NC 28, NC 10 and NC 90.
+1942 Moved near Hayesville because Chatuge Lake is about to cover the old road. [Clay]
+1955 The state starts building a bridge over Croatan Sound, from Manns Harbor to Roanoke Island. [Dare]
+1960 The Lindsay Warren Bridge is built over the Alligator River, almost 3 miles long. [Tyrrell,Dare]
+1975 The first piece of freeway east of Raleigh opens past Eagle Rock. [Wake]
+1984 Moved to the south half of the Raleigh Beltline when that side is finished. [Wake]
+1997 Almost 30 miles of freeway opens from Princeville to Williamston. [Edgecombe,Martin]
+2002 The Virginia Dare Bridge opens over Croatan Sound. At 5.2 miles it is the longest in the state. [Dare]
+2003 A freeway opens between Plymouth and Columbia. [Washington,Tyrrell]
+2006 The Knightdale Bypass is open and carries US 64 to the Beltline. [Wake]
+2020 The Asheboro bypass opens in December. [Randolph]
+
+US 70 | U.S. Route 70 in North Carolina
+The state’s old main street, from the mountains through Greensboro, Durham and Raleigh to New Bern and the coast at Atlantic. East of Raleigh it is turning into I-42.
+1911 The legislature names a Central Highway along most of this line.
+1926 Numbered US 70 from Asheville to Beaufort, over NC 10. [Buncombe,Carteret]
+1931 Extended to Atlantic, at the edge of Core Sound. [Carteret]
+1952 Bypasses open at Lexington, Thomasville and Durham. [Davidson,Durham]
+1959 More than 11 miles of freeway opens east of Greensboro in November. It is the start of I-85 there. [Guilford]
+1964 A new causeway opens over the Newport River between Morehead City and Beaufort. [Carteret]
+1979 The bypass around Dover and New Bern is finished. [Craven,Jones]
+1989 Taken out of downtown Raleigh and put on the Beltline. [Wake]
+2008 The Clayton Bypass opens in June, a year early. Work had waited years because of an endangered mussel. [Johnston]
+2016 The Goldsboro Bypass is finished in May. [Wayne]
+2025 The Havelock Bypass opens on December 19, about 10 miles long. [Craven]
+
+US 74 | U.S. Route 74
+The southern route across the state, from the mountains through Charlotte to Wilmington and Wrightsville Beach.
+1926 Numbered from Asheville to Chadbourn. [Buncombe,Columbus]
+1934 Extended to Wilmington, and two years later to Wrightsville Beach. [New Hanover,Brunswick]
+1949 The first part of Independence Boulevard opens in Charlotte. It is the city’s first expressway, and it goes through the middle of Independence Park. [Mecklenburg]
+1970 A freeway opens around Spindale, Forest City and Ellenboro. [Rutherford,Cleveland]
+1985 A bypass opens north of Kings Mountain about this time. [Cleveland]
+1986 Extended west from Asheville to Chattanooga, over the Great Smoky Mountains Expressway. [Haywood,Jackson,Swain]
+2002 A new freeway opens around Rockingham and Hamlet about this time. [Richmond]
+2007 A freeway opens from Maxton to I-95, shared with I-74. [Robeson]
+2018 The Monroe Expressway, a toll road, opens in November. [Union]
+
+US 76 | U.S. Route 76 in North Carolina
+Shares most of its way with US 74, from Chadbourn through Wilmington to Wrightsville Beach.
+1916 The road from Chadbourn to Wilmington is already a main route. [Columbus,Brunswick]
+1926 All of it is an improved road by this year, as NC 20. [Columbus,Brunswick,New Hanover]
+1935 Numbered US 76. [Columbus,Brunswick,New Hanover]
+1969 The Cape Fear Memorial Bridge is built at Wilmington. [New Hanover]
+
+US 117 | U.S. Route 117
+Goes from Wilmington through Burgaw, Wallace, Warsaw, Goldsboro and Wilson, beside the old Wilmington and Weldon Railroad.
+1840 The railroad is finished from Wilmington to Weldon. The highway follows it 80 years later.
+1921 The route goes on the first state system as NC 40. [New Hanover,Pender,Duplin,Wayne,Wilson]
+1951 A bypass opens on the west side of Goldsboro. [Wayne]
+1960 A bypass opens around Mount Olive and Calypso. [Wayne,Duplin]
+1988 The Mount Olive bypass is extended north past Dudley in November. [Wayne]
+2003 The north end moves to a new freeway south of Wilson in February. [Wilson]
+
+US 129 | U.S. Route 129 in North Carolina
+The crooked road through Robbinsville to Deals Gap, where it runs into the Tail of the Dragon.
+1934 On the map, over NC 108 from Topton through Robbinsville. [Graham,Cherokee]
+1979 Bypasses open at Murphy and Andrews. [Cherokee]
+2020 Six miles near Robbinsville is named for the singer Ronnie Milsap, who was born there. [Graham]
+
+US 158 | U.S. Route 158
+The long way across the top of the state, from Mocksville through Winston-Salem, Roxboro, Henderson and Elizabeth City to Nags Head. No other US route is this long inside one state.
+1930 A private toll bridge made of wood opens over Currituck Sound in September and brings cars to Kitty Hawk. [Currituck,Dare]
+1932 Numbered US 158 from Mocksville east. [Davie,Forsyth]
+1935 The state buys the Currituck Sound bridge and takes off the toll. [Currituck,Dare]
+1959 An expressway opens through Winston-Salem. It later becomes part of I-40. [Forsyth]
+1966 A concrete bridge replaces the wooden one over Currituck Sound. [Currituck,Dare]
+1995 A second bridge opens over the sound, so each direction has its own. [Currituck,Dare]
+
+US 176 | U.S. Route 176
+Comes up from South Carolina through Tryon and Saluda to Hendersonville. I-26 took over its through traffic.
+1934 It takes over old NC 19 from the South Carolina line to Tryon. [Polk]
+1976 I-26 opens past Saluda and leaves US 176 to local traffic. [Polk,Henderson]
+
+US 178 | U.S. Route 178
+A narrow, steep 7 miles from the South Carolina line to Rosman. The lanes are 9 feet wide.
+1932 On the map from Rosman to South Carolina. [Transylvania]
+
+US 220 | U.S. Route 220 in North Carolina
+The line from Rockingham through Asheboro and Greensboro to Virginia. Most of it is I-73 and I-74 now.
+1935 Extended south from Virginia, over US 311, US 411 and other routes. [Rockingham,Guilford,Randolph,Montgomery,Richmond]
+1970s Freeway opens a piece at a time around Randleman and Level Cross. [Randolph]
+1983 The freeway reaches I-85 in Greensboro by this year. [Guilford,Randolph]
+1997 A freeway opens in May from Ether to NC 134. It is the first piece signed as I-73 and I-74. [Montgomery,Randolph]
+
+US 221 | U.S. Route 221 in North Carolina
+Follows the Blue Ridge from Rutherfordton through Marion, Linville, Blowing Rock and Boone to Jefferson.
+1930 On the map from Ingalls to Twin Oaks. [Avery,Watauga,Ashe,Alleghany]
+1981 A new road opens from Baldwin to Jefferson. [Ashe]
+1991 A bypass opens on the west side of Marion. [McDowell]
+2005 A four-lane road opens from Boone to Deep Gap. [Watauga]
+2022 Work starts on a bypass of Rutherfordton in February. [Rutherford]
+
+US 258 | U.S. Route 258
+Goes from Jacksonville through Kinston, Snow Hill, Tarboro and Scotland Neck to Virginia.
+1932 On the map, over NC 12 and other routes. [Lenoir,Greene,Edgecombe,Halifax]
+1935 It has the road to itself after NC 12 is cut back to Kinston. [Lenoir,Greene,Edgecombe]
+
+US 264 | U.S. Route 264
+Runs from Raleigh through Wilson, Greenville and Washington to Swan Quarter, then along the edge of Pamlico Sound to Manns Harbor.
+1932 On the map from Zebulon to Engelhard. [Wake,Wilson,Pitt,Beaufort,Hyde]
+1935 Paved from Swan Quarter to Engelhard. [Hyde]
+1951 Extended from Engelhard to Manns Harbor by this year. [Hyde,Dare]
+1979 The road past Bailey and Middlesex is rebuilt as a freeway. [Nash,Wilson]
+1987 The first 20 miles of freeway between Wilson and Greenville opens. [Wilson,Pitt]
+1990 It goes around the north side of Farmville by this year. [Pitt]
+2004 Moved to a new freeway on the south side of Wilson. [Wilson]
+2022 The freeway from Wilson to Greenville becomes I-587 in June. US 264 goes back to the old road beside it. [Wilson,Greene,Pitt]
+
+US 276 | U.S. Route 276
+Climbs from South Carolina through Brevard, over the Blue Ridge Parkway and past Sliding Rock to Waynesville and I-40.
+1932 On the map to Brevard. [Transylvania]
+1939 Extended over the mountains to Waynesville on the old Pisgah Motor Road about this time. [Transylvania,Haywood]
+1968 A four-lane road opens from Dellwood to Cove Creek. It fills in for a gap in I-40 until 1974. [Haywood]
+
+US 301 | U.S. Route 301 in North Carolina
+The road to Florida before I-95, through Lumberton, Fayetteville, Wilson and Rocky Mount.
+1926 Numbered US 217, over NC 22.
+1932 Renumbered US 301. [Robeson,Cumberland,Johnston,Wilson,Nash,Halifax]
+1950s A bypass opens on the east side of Fayetteville early in the decade. [Cumberland]
+1956 Ward Boulevard opens around the east side of Wilson by this year. [Wilson]
+1958 Four lanes at Lumberton, at Fayetteville, and from Kenly to Rocky Mount by this year. [Robeson,Cumberland,Wilson,Nash]
+1961 I-95 is laid over it on the Lumberton bypass. [Robeson]
+
+US 311 | U.S. Route 311
+Runs from the Winston-Salem area through Madison and Eden to Danville.
+1927 On the map from West End through Asheboro, High Point and Winston-Salem to Virginia.
+1980s A freeway opens in southeast Forsyth County. It is part of I-74 today. [Forsyth]
+2004 The East Belt around High Point is finished in November. That is also I-74 now. [Guilford,Randolph]
+2012 Extended through Eden to Danville. [Rockingham,Caswell]
+
+US 321 | U.S. Route 321
+Runs from Gastonia through Lincolnton, Hickory, Lenoir and Blowing Rock to Boone and Tennessee.
+1930 On the map from Hickory to Boone. [Caldwell,Watauga,Catawba]
+1934 Takes over NC 16 south of Conover, through Lincolnton to Gastonia. [Catawba,Lincoln,Gaston]
+1999 The freeway from Gastonia to Hickory is finished. [Catawba,Lincoln,Gaston]
+2018 Widening is done on the steep road just below Blowing Rock, after six years of work. [Watauga,Caldwell]
+
+US 401 | U.S. Route 401
+Goes from Laurinburg through Raeford, Fayetteville and Raleigh to Louisburg and Warrenton.
+1957 On the map, over US 15A and NC 59. [Scotland,Hoke,Cumberland,Harnett,Wake,Franklin,Warren]
+1984 Moved to the east side of the Raleigh Beltline. [Wake]
+1991 Moved back through downtown Raleigh when the Beltline becomes I-440. [Wake]
+2015 A bypass opens in July around the east side of Rolesville. [Wake]
+
+US 421 | U.S. Route 421 in North Carolina
+Runs from Fort Fisher and Wilmington through Clinton, Dunn, Sanford, Greensboro, Winston-Salem and Wilkesboro to Boone.
+1932 Extended across the state, over NC 60.
+1936 Extended to Carolina Beach and Fort Fisher. [New Hanover]
+1952 A bypass opens around Clinton by this year. [Sampson]
+1969 The Cape Fear Memorial Bridge is built at Wilmington. [New Hanover]
+1984 The bypass around Wilkesboro is finished by this year. [Wilkes]
+1990 The Siler City bypass is finished by this year. [Chatham]
+2003 Four lanes from Yadkinville to Boone by this year. [Yadkin,Wilkes,Watauga]
+2020 A mile of the freeway through downtown Winston-Salem reopens in February after it is torn out and rebuilt. [Forsyth]
+2021 Congress marks the road from Greensboro to Dunn as a future Interstate, I-685. [Guilford,Chatham,Lee,Harnett]
+
+US 441 | U.S. Route 441 in North Carolina
+Comes from Georgia through Franklin, Sylva and Cherokee, then over Newfound Gap into Tennessee.
+1951 Extended into North Carolina. [Macon,Jackson,Swain]
+1974 A bypass opens on the east side of Franklin. [Macon]
+
+US 501 | U.S. Route 501
+Runs from Rowland through Laurinburg, Pinehurst, Sanford, Chapel Hill, Durham and Roxboro to Virginia.
+1927 Numbered from Durham north through Roxboro, over NC 13. [Durham,Person]
+1935 Extended south to South Carolina. [Robeson,Scotland,Moore,Lee]
+1953 A bypass opens around Chapel Hill. [Orange]
+1957 A bypass opens west of Sanford by this year. [Lee]
+1962 A bypass opens at Laurinburg by this year. [Scotland]
+
+US 521 | U.S. Route 521
+Links Charlotte with Lancaster, South Carolina, by way of Ballantyne.
+1932 On the map as far as Pineville. [Mecklenburg]
+1969 Extended through Charlotte on South Boulevard. [Mecklenburg]
+1981 Moved to Woodlawn Road and Billy Graham Parkway, out to I-85. [Mecklenburg]
+
+US 601 | U.S. Route 601
+Goes from the South Carolina line through Monroe, Concord, Salisbury, Mocksville and Yadkinville to Mount Airy.
+1952 Extended through Monroe and Concord to Salisbury about this time, over NC 151. [Union,Cabarrus,Rowan]
+1965 A bypass opens on the west side of Concord. [Cabarrus]
+1970 A bypass opens on the east side of Dobson. [Surry]
+
+US 701 | U.S. Route 701
+Runs from Tabor City through Whiteville, Elizabethtown and Clinton to Newton Grove and Four Oaks.
+1932 On the map through the southeast. [Columbus,Bladen,Sampson]
+1950 Moved to enter the state at Tabor City. [Columbus]
+1956 A bypass opens on the west side of Whiteville. [Columbus]
+1957 Bypasses open at Tabor City and Clarkton. [Columbus,Bladen]
+1973 Moved to the bypass on the west side of Clinton in March. [Sampson]

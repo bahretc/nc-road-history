@@ -85,6 +85,10 @@ def main():
         if not out.exists() or name == "cb_state.zip":
             with zipfile.ZipFile(RAW / name) as z:
                 z.extractall(out)
+    if not (RAW / "old-maps").exists():  # place names, for the search box
+        old = str(RAW / "old-maps")
+        subprocess.run(["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse", "https://github.com/bahretc/old-maps", old], check=True)
+        subprocess.run(["git", "-C", old, "sparse-checkout", "set", "names"], check=True)
     lakes = "https://raw.githubusercontent.com/bahretc/old-maps/main/lakes/"
     get(lakes + "index.json", RAW / "lakes" / "index.json")
     for i, _, _, w, s, e, n in json.loads((RAW / "lakes" / "index.json").read_text()):

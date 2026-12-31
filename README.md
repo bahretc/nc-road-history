@@ -1,16 +1,18 @@
 # NC road history
 
-A map of North Carolina's state road system that runs through time. Each road shows up in the year it was built or joined the system, on top of the county lines, railroads and towns of that year. It covers 1665 to 2026, with roads from 1921.
+A map of North Carolina's state road system that runs through time. Each road shows up in the year it was built or joined the system, on top of the county lines, railroads and towns of that year. Tap one and it tells how it got built and what else was going on then. It covers 1665 to 2026, with roads from 1921.
 
 **Open the map:** https://bahretc.github.io/nc-road-history/
 
 - **Year:** drag the slider, use the arrow keys, or press play. The chart over the slider is paved and unpaved state miles.
-- **Tap a road** for its number, county, length, date and project number, and a link to [old maps](https://github.com/bahretc/old-maps) of that spot near that year. Towns, bridges, railroads and counties work too.
+- **Search:** road numbers and names (`I-40`, `hwy 12`, `SR 1217 Dare`, `Mill Creek Rd`), a road near a place (`US 17 New Bern`), crossings (`US 17 at NC 55`), towns, counties, landmarks, ZIP codes, street addresses, latitude and longitude, and state plane feet. The target button finds the roads around you.
+- **Tap a road** for a pop-up with its history there, what else happened that year, its date and project number, the other routes on it, and a link to [old maps](https://github.com/bahretc/old-maps) of that spot near that year. Towns, bridges, railroads and counties work too.
+- **Full story:** a timeline beside the map. Scroll it, or press play, and the road gets built as you read.
 - **Layers:** route classes, planned roads, bridges by year built, railroads, towns by population, homes by decade built, people per square mile, county lines, relief.
 - **Key dates:** 17 dates with sources. Each one sets the year and moves the map.
 - **Table:** every Interstate, US and NC section with county, year, miles and project. Pick a row to go there.
 - **Compare:** any year beside 2026.
-- **Link:** the address bar keeps the year, place and layers.
+- **Link:** the address bar keeps the year, place, layers, road and story, so any view can be sent to someone.
 
 ## Run it
 
@@ -43,6 +45,20 @@ I-485 uses published opening dates throughout, because the dates on file for it 
 
 **Not shown:** city streets the state doesn't maintain, abandoned roads, and where a road ran before it was moved. Railroads stop at 1911. Homes and bridges are the ones standing today.
 
+## Edit the stories
+
+The histories are plain text in `stories/`, and the page reads those files as they are. Edit one on GitHub, save it to `main`, and the site has it a minute later. The top of each file says how it is laid out. In `interstate.txt`, `us.txt` and `nc.txt` a route looks like this:
+
+    NC 12 | North Carolina Highway 12
+    A sentence or two that sums up the road.
+    1963 What happened that year. [Dare]
+
+The counties in brackets are where the map goes for that event. `meanwhile.txt` has one line for each of the other events:
+
+    1968 US Dr. King is killed in Memphis. | Assassination of Martin Luther King Jr.
+
+The part after the bar is the Wikipedia article it came from. `python pipeline/check.py` reads all four files and points at any line it can't make out. Secondary roads and business, alternate and bypass routes have no file: `js/stories.js` puts theirs together from the data.
+
 ## Rebuild the data
 
 NCDOT updates its road file about four times a year. To pick up a new one, delete `pipeline/raw/NCRouteCharacteristics.gdb.zip` and the `rc` folder beside it, then:
@@ -57,10 +73,17 @@ The first run downloads about 500 MB of public files into `pipeline/raw`, which 
 | | |
 | --- | --- |
 | `index.html`, `style.css` | The page. Every color, for the map too, is at the top of `style.css` |
-| `js/main.js` | Loading, the clock, panels, find, table, tap details |
+| `js/main.js` | Loading, the clock, panels, table, tapping and hovering, the link |
+| `js/search.js` | The search box |
+| `js/card.js` | The pop-up |
+| `js/tale.js` | The full story and its play button |
+| `js/stories.js` | Reads the story files, and writes stories for roads without one |
+| `js/shield.js` | Route signs |
+| `js/core.js` | What the other scripts share: the year, the layers, the data |
 | `js/map.js` | Camera, touch and mouse, land, names, route markers |
 | `js/gl.js` | Draws the roads, homes and bridges with WebGL 2, or on a plain canvas where that is turned off |
 | `js/geo.js` | State plane to latitude and longitude, and unpacking of lines |
+| `stories/` | The route histories and what else was going on, in plain text |
 | `data/` | What the page loads. All but `dates.json` comes from the pipeline |
 | `pipeline/` | Downloads, processing and checks |
 
@@ -70,6 +93,9 @@ The map is drawn in NAD83 / North Carolina state plane, US survey feet (EPSG 226
 
 - **Roads, towns, project numbers and year-end miles:** NCDOT GIS Unit, [Road Characteristics](https://connect.ncdot.gov/resources/gis/pages/gis-data-layers.aspx) (October 2026) and the [2024 Highway and Road Mileage report](https://connect.ncdot.gov/resources/State-Mapping/Documents/highwayroadmileage_2024.pdf).
 - **First use of route numbers and some opening dates:** Wikipedia, CC BY-SA 4.0. The pages are listed in `pipeline/fetch.py` and `pipeline/overrides.csv`.
+- **Route histories and other events:** Wikipedia, CC BY-SA 4.0. Each story and event names its article.
+- **Place names:** US Geological Survey and US Census Bureau, by way of [old-maps](https://github.com/bahretc/old-maps).
+- **Street addresses:** [NC OneMap](https://www.nconemap.gov/), AddressNC. The page asks it as you type an address. Nothing else you do on the page is sent anywhere.
 - **County lines:** *Atlas of Historical County Boundaries*, ed. by John H. Long. Chicago: [The Newberry Library](https://publications.newberry.org/ahcb). CC0.
 - **Railroads:** Jeremy Atack, "Historical Geographic Information Systems (GIS) database of U.S. Railroads for 1826 to 1911" (May 2016; revised October 31, 2023), [from his page](https://my.vanderbilt.edu/jeremyatack/data-downloads/).
 - **People and homes:** US Census Bureau: *Population of States and Counties of the United States: 1790 to 1990*, the 2000, 2010 and 2020 censuses, and the 2020 to 2024 American Community Survey (table B25034). County counts for 1900 to 1990 by way of [NBER](https://data.nber.org/census/population/cencounts/cencounts.csv).

@@ -14,6 +14,12 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
+# brings a route's longest dated piece to the middle of the map and gives the spot to press, in screen pixels
+SPOT = """name => { const d = __map.D.main, m = __map.map, ids = d.routes.get(name).filter(i => d.route[d.r[i]] === name).sort((a, b) => d.m[b] - d.m[a]);
+  for (const i of ids) { const p = d.net.points(i), j = (p.length >> 2) * 2, x = p[j], y = p[j + 1]; if (__map.under(x, y, 5, 2027)[0]?.i !== i) continue;
+    m.fly({ x, y, k: 1 / 200 }, 0); const s = document.querySelector('#stage').getBoundingClientRect(), q = m.toScreen(x, y); return [s.left + q[0], s.top + q[1]]; } }"""
+
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -33,6 +39,9 @@ def main():
             bad = []
             page.on("pageerror", lambda e: bad.append(str(e)))
             page.on("console", lambda m: bad.append(m.text) if m.type == "error" else None)
+            away = set()  # other sites the page talks to
+            page.on("request", lambda r: away.add(r.url.split("/")[2]) if not r.url.startswith((url.rsplit("/", 1)[0], "blob:", "data:")) else None)
+            press = lambda at: page.touchscreen.tap(*at) if phone else page.mouse.click(*at)
             page.goto(url)
             page.wait_for_function("window.__map && window.__map.D.back", timeout=90000)
             assert page.evaluate("!!__map.map.painter.gl") == (use is browser), "not the way of drawing this run is for"
@@ -46,11 +55,26 @@ def main():
             page.focus("#bar"); page.keyboard.press("ArrowLeft"); assert sign() == "2023"
             page.keyboard.press("Home"); assert sign() == "1665"
             page.keyboard.press("End"); assert sign() == "2026"
-            for q, want in (("nc 12", "NC 12"), ("i 40", "I-40"), ("boone", "Boone"), ("dare", "Dare County"), ("sr 1217 dare", "SR 1217")):
+            # search
+            for q, want in (("nc 12", "NC 12"), ("hwy 12", "NC 12"), ("i 40", "I-40"), ("boone", "Boone"), ("dare", "Dare County"), ("blowng rock", "Blowing Rock"), ("28571", "28571"),
+                            ("us 17 at nc 55", "US 17 at NC 55"), ("us 17 new bern", "US 17"), ("35.02, -76.95", "35.02, -76.95"), ("sr 1217 dare", "SR 1217")):
                 page.fill("#q", q); page.wait_for_function(f"document.querySelector('#hits li b')?.textContent === {want!r}", timeout=20000)
-            page.keyboard.press("Enter"); page.wait_for_timeout(600)
-            assert "SR 1217" in text("#card h2") and "Dare" in text("#card .sub"), text("#card")
-            page.click("#card .x"); page.click("#t-table")
+            page.keyboard.press("Enter"); page.wait_for_function("document.querySelector('#card h2')?.textContent === 'SR 1217'", timeout=20000)
+            assert "Dare County" in text("#card .sub") and "1931" in text("#card .then"), text("#card")
+            assert not away, f"asked other sites for something: {away}"
+            page.click("#card > .x")
+            # press a road of each kind, read its story, and come back
+            for route in ("I-40", "US 74", "NC 11", "US 70 Business"):
+                press(page.evaluate(SPOT, route)); page.wait_for_function(f"document.querySelector('#card:not([hidden]) h2')?.textContent === {route!r}", timeout=10000)
+                assert text("#card .then b").rstrip("s").isdigit() and page.locator("#card .also li").count(), text("#card")
+                page.click("#card .main"); page.wait_for_selector("main.story #s-list li"); page.wait_for_timeout(300)
+                n = page.locator("#s-list > li").count(); last = page.locator("#s-list > li").nth(n - 1)
+                last.locator("button").click(); page.wait_for_timeout(300)
+                year = last.locator("b").text_content(); assert sign() == (year if not year.endswith("s") else str(int(year[:4]) + 5)), (route, sign(), year)
+                assert "-r" in page.evaluate("location.hash") and page.evaluate("location.hash").endswith("-t"), "the story is not in the link"
+                page.click("#s-back"); page.wait_for_selector("main:not(.story)"); page.wait_for_timeout(300); assert sign() == "2026", sign()
+                page.wait_for_function(f"document.querySelector('#card:not([hidden]) h2')?.textContent === {route!r}", timeout=5000); page.click("#card > .x")
+            page.click("#t-table")
             assert "1,465 miles" in text("#sum"), text("#sum")
             page.click("#table .pick button:nth-child(3)"); page.fill("#tq", "NC 540"); assert "2024" in text("#table tbody"), text("#table tbody")
             page.click("#table .x"); page.click("#t-compare"); assert text("#split .l") == "1950" and text("#split .r") == "2026"; page.click("#t-compare")
@@ -60,6 +84,9 @@ def main():
             for box in ("homes", "bridges", "people", "plan"):
                 page.click(f"#l-{box}"); page.wait_for_function("!document.querySelector('#busy').textContent", timeout=30000)
             assert "-l" in page.evaluate("location.hash"), "layers are not in the link"
+            # a link that opens a story, and one that opens a secondary road
+            page.goto("about:blank"); page.goto(url + "#y1999-rNC12-t"); page.wait_for_function("document.querySelector('main.story #s-name')?.textContent === 'NC 12'", timeout=90000)
+            page.goto("about:blank"); page.goto(url + "#y2026-rSR1217c28"); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'SR 1217'", timeout=90000)
             assert not bad, bad
             print("ok", name)
         browser.close()

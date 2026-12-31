@@ -1,6 +1,8 @@
-"""Checks the built data against the figures the page and the key dates rely on. Run it after every rebuild."""
+"""Checks the built data against the figures the page and the key dates rely on, and the story files for typing slips.
+Run it after every rebuild, and after editing anything in stories/."""
 import collections
 import json
+import re
 
 from common import COUNTIES, DATA
 
@@ -70,7 +72,38 @@ def main():
         have = {n.replace(" Precinct", "") for n in alive(y + 1)}
         lost = set(co["pop"][str(y)]) - have
         assert not lost, (y, lost)
+    stories({n for n in r1["route"]} | {n for w in r1["with"] for n in w.split(";") if n})
     print("all good")
+
+
+def stories(routes):
+    """Every numbered route has a story, and every line in the files reads the way the page expects."""
+    here, told, lines = DATA.parent / "stories", set(), 0
+    for f in ("interstate", "us", "nc"):
+        text = re.sub(r"^#.*\n?", "", (here / f"{f}.txt").read_text(encoding="utf-8"), flags=re.M)
+        for block in re.split(r"\n\s*\n", text.strip()):
+            head, lead, *events = block.split("\n")
+            name, _, title = head.partition(" | ")
+            assert name in routes and name not in told, f"{f}.txt: no such route, or it is there twice: {head}"
+            assert title and lead and not re.match(r"\d{4}s? ", lead), f"{f}.txt, {name}: the article or the summary line is missing"
+            told.add(name)
+            last = 0
+            for line in events:
+                m = re.fullmatch(r"(\d{4})(s?) (.+?)(?: *\[([^\]]+)\])?", line.strip())
+                assert m, f"{f}.txt, {name}: can't read this line: {line}"
+                assert last <= int(m[1]) <= 2030, f"{f}.txt, {name}: out of order: {line}"
+                assert all(c.strip() in COUNTIES for c in (m[4] or COUNTIES[0]).split(",")), f"{f}.txt, {name}: not a county: {line}"
+                last, lines = int(m[1]), lines + 1
+    lost = {n for n in routes if re.fullmatch(r"(I-|US |NC )\d+( East| West)?", n)} - told
+    assert not lost, f"no story for {sorted(lost)}"
+    years = collections.Counter()
+    for line in (here / "meanwhile.txt").read_text(encoding="utf-8").splitlines():
+        if line.strip() and line[0] != "#":
+            m = re.fullmatch(r"(\d{4}) (NC|US|World) (.+) \| (.+)", line)
+            assert m, f"meanwhile.txt: can't read this line: {line}"
+            years[int(m[1])] += 1
+    assert all(years[y] > 1 for y in range(1921, 2027)), [y for y in range(1921, 2027) if years[y] < 2]
+    print(f"{len(told)} route stories with {lines} events, and {sum(years.values())} other events")
 
 
 if __name__ == "__main__":

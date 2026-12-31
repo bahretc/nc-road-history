@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>NC road history</title>
-<meta name="claude:search" content="An interactive map of North Carolina that shows the state road system by the year each road was built or joined it, from 1921 to today, with county lines, railroads, towns, homes and bridges by year. Drag the year slider or press play, tap a road for its number, county and date, turn layers on and off, compare a year with today, or sort the table of road sections. It looks and works like a GIS viewer with a time slider.">
+<meta name="claude:search" content="An interactive map of North Carolina that shows the state road system by the year each road was built or joined it, from 1921 to today, with county lines, railroads, towns, homes and bridges by year. Drag the year slider or press play, search for a road, place or address, tap a road for the story of how it was built and what else was going on then, turn layers on and off, compare a year with today, or sort the table of road sections. It looks and works like a GIS viewer with a time slider.">
 <meta name="description" content="North Carolina's state roads by the year each one was built or joined the system, on a map you can run through time.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
@@ -27,27 +27,32 @@
   <canvas id="names" tabindex="0" role="application" aria-roledescription="map" aria-label="Map of North Carolina" aria-describedby="keys"></canvas>
   <p id="keys" class="sr">Arrow keys move the map. Plus and minus zoom. Zero shows the whole state. Enter describes the road in the middle.</p>
   <form id="find" role="search">
-   <input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Find a road, town or county" aria-label="Find a road, town or county" role="combobox" aria-expanded="false" aria-controls="hits">
+   <div class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
+    <input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search a road, place or address" aria-label="Search a road, place or address" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list">
+    <button id="clear" type="button" aria-label="Clear" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
    <ul id="hits" role="listbox" aria-label="Found" hidden></ul>
   </form>
   <div id="split" hidden><b class="l"></b><b class="r"></b><button type="button" role="slider" aria-label="Divider between the two years" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></button></div>
   <div id="zoom">
+   <button id="me" type="button" aria-label="Roads around me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle class="f" cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
    <button id="zin" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
    <button id="zout" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
    <button id="whole" type="button" aria-label="Whole state"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14l4-3 5-3 11-1-2 4-4 2-3 3-3-2-3 1-3-1z"/></svg></button>
   </div>
   <div id="status"><div id="scale"><i></i><span></span></div><p id="coords"></p></div>
   <p id="busy" role="status"></p>
-  <section id="card" aria-label="What you tapped" tabindex="-1" hidden>
+  <section id="card" aria-label="What you picked" hidden>
+   <i class="point"></i><div class="grab" aria-hidden="true"></div>
    <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-   <h2></h2><p class="sub"></p><p class="when"></p><div class="row"></div>
+   <div class="in"></div>
   </section>
+  <p id="tip" aria-hidden="true" hidden></p>
  </div>
 
  <section id="time" aria-label="Year">
   <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M7 4.5v15l13-7.5z"/></svg></button>
   <div id="track">
-   <div id="bar" role="slider" tabindex="0" aria-label="Year" aria-valuemin="1665" aria-valuemax="2026" aria-valuenow="2026"><svg aria-hidden="true"></svg><div id="grip"><i></i></div></div>
+   <div id="bar" role="slider" tabindex="0" aria-label="Year" aria-valuemin="1665" aria-valuemax="2026" aria-valuenow="2026"><svg aria-hidden="true"></svg><div id="events" aria-hidden="true"></div><div id="grip"><i></i></div></div>
    <div id="ticks" aria-hidden="true"></div>
   </div>
   <button id="speed" type="button" aria-label="1× speed">1×</button>
@@ -62,6 +67,16 @@
   <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <section id="layers"><h2>Layers</h2></section>
   <section id="dates"><h2>Key dates</h2><ol></ol></section>
+  <section id="story" aria-labelledby="s-name" hidden>
+   <header>
+    <button id="s-back" type="button" aria-label="Close the story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button>
+    <h2 id="s-name" tabindex="-1"></h2><output id="s-year" aria-hidden="true">2026</output>
+    <button id="s-play" type="button" aria-label="Play the story"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M7 4.5v15l13-7.5z"/></svg></button>
+   </header>
+   <p id="s-lead"></p>
+   <ol id="s-list"></ol>
+   <div id="s-end"></div>
+  </section>
  </aside>
 
  <section id="table" aria-label="Table of road sections" hidden>
@@ -87,15 +102,21 @@
    <li><b>Secondary roads</b> are drawn from 1931, when the state took over the county roads.</li>
   </ul>
   <p>Tap a road to see which one applies, or turn those roads off under Layers. <span class="nb">I-485</span> uses published opening dates throughout, because the dates on file for it are up to 14 years off.</p>
+  <h3>The stories</h3>
+  <p>Every Interstate, US and NC route has a short history, told from its Wikipedia article and compared with the years in NCDOT’s road file. Each one links to its article, and so does every line about what else was going on that year. Secondary roads and business, alternate and bypass routes have no article, so theirs are put together from NCDOT’s dates, the National Bridge Inventory and the census. The words are in plain text files in the <a href="https://github.com/bahretc/nc-road-history/tree/main/stories">stories folder on GitHub</a>.</p>
+  <h3>Searching</h3>
+  <p>Roads, crossings, towns, landmarks, ZIP codes and coordinates are looked up right here on the page. A street address, or a name that isn’t in those lists, goes to the state’s lookup at <a href="https://www.nconemap.gov/">NC OneMap</a> as you type it. Your last few searches are kept in this browser and nowhere else. Your location, if you ask for the roads around you, is only used to move the map.</p>
   <h3>How close it is</h3>
   <p id="a-close"></p>
   <p>The chart over the slider and the state road figures are NCDOT’s own year-end miles, not a count of what is drawn. That table starts counting the county roads in 1933, so 1931 and 1932 are filled in from the 1933 figure.</p>
   <h3>Not shown</h3>
-  <p>City streets that the state doesn’t maintain, roads that were abandoned or handed over to towns, and where a road ran before it was moved. Railroads stop at 1911, the last year in that data. Homes and bridges are the ones standing today, so older ones that were replaced are missing.</p>
+  <p>City streets that the state doesn’t maintain, roads that were abandoned or handed over to towns, and where a road ran before it was moved. Where two routes share a road, NCDOT files it once, under the bigger one. It is drawn that way here, but each route’s own story and length count it. Railroads stop at 1911, the last year in that data. Homes and bridges are the ones standing today, so older ones that were replaced are missing.</p>
   <h3>Where things come from</h3>
   <ul>
    <li><b>Roads, towns and year-end miles:</b> <a href="https://connect.ncdot.gov/resources/gis/pages/gis-data-layers.aspx">NCDOT GIS Unit</a>, Road Characteristics file of October 2026, and the <a href="https://connect.ncdot.gov/resources/State-Mapping/Documents/highwayroadmileage_2024.pdf">2024 Highway and Road Mileage report</a>.</li>
    <li><b>First use of route numbers and some opening dates:</b> Wikipedia (<a href="https://en.wikipedia.org/wiki/List_of_state_highways_in_North_Carolina">NC</a>, <a href="https://en.wikipedia.org/wiki/List_of_U.S._Highways_in_North_Carolina">US</a>, <a href="https://en.wikipedia.org/wiki/Interstate_485">I-485</a>, <a href="https://en.wikipedia.org/wiki/Interstate_73_in_North_Carolina">I-73</a>, <a href="https://en.wikipedia.org/wiki/Interstate_74_in_North_Carolina">I-74</a>, <a href="https://en.wikipedia.org/wiki/Interstate_26_in_North_Carolina">I-26</a>, <a href="https://en.wikipedia.org/wiki/Interstate_440_(North_Carolina)">I-440</a>, <a href="https://en.wikipedia.org/wiki/U.S._Route_220_in_North_Carolina">US 220</a>), CC BY-SA 4.0.</li>
+   <li><b>Route histories and other events:</b> Wikipedia, CC BY-SA 4.0. The article behind each one is linked where it is told.</li>
+   <li><b>Place names:</b> US Geological Survey and Census Bureau, by way of <a href="https://github.com/bahretc/old-maps">old-maps</a>. <b>Street addresses:</b> <a href="https://www.nconemap.gov/">NC OneMap</a>, AddressNC.</li>
    <li><b>County lines:</b> <a href="https://publications.newberry.org/ahcb">Atlas of Historical County Boundaries</a>, ed. John H. Long, the Newberry Library.</li>
    <li><b>Railroads:</b> Jeremy Atack, <a href="https://my.vanderbilt.edu/jeremyatack/data-downloads/">Historical GIS database of U.S. Railroads</a> for 1826 to 1911 (May 2016, revised October 2023). A line appears at the date of the first map that shows it, so it may have opened a few years sooner.</li>
    <li><b>People and homes:</b> US Census Bureau. Counties 1790 to 2020; homes by the decade they were built from the 2020 to 2024 American Community Survey, one dot for every 40 homes, placed at random inside its block group.</li>

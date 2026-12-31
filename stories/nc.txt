@@ -1,0 +1,1286 @@
+# NC routes. The map page reads this file as it is, so an edit here shows up on the site as soon as it is saved to main.
+#
+# A blank line goes between routes. Each one starts with its number, a bar, and the Wikipedia article most of it came from.
+# The next line is the summary at the top of the pop-up. After that, one line for each event: a year, what happened, and in
+# brackets the counties to show. No brackets means the whole route. A decade works too, like 1950s.
+
+NC 2 | North Carolina Highway 2
+Runs from Pinehurst to Southern Pines, most of it on four-lane Midland Road.
+1934 On the map from US 220 at Candor to US 1 at Southern Pines. [Moore,Montgomery]
+1940 Cut back so it starts at Pinehurst.
+1957 Extended west to the road that is NC 5 today, over a stretch it had lost in 1940.
+
+NC 3 | North Carolina Highway 3
+Goes through Kannapolis, the hometown of Dale Earnhardt, who drove the number 3 car. The road was NC 136 until 2002.
+1934 The first NC 3 is a mile and a half long, from US 158 to Currituck Sound. [Currituck]
+2002 A state law swaps the numbers of NC 3 and NC 136 to honor Earnhardt, a year after he was killed at Daytona. [Cabarrus,Rowan]
+
+NC 4 | North Carolina Highway 4
+Joins I-95 and US 301 with Littleton, near the Virginia line.
+1934 Starts as a few miles between US 158 and Airlie, south of Littleton. [Halifax]
+1951 Takes over the road from Airlie into Littleton when NC 48 is moved east. [Halifax]
+1984 Extended south to US 301 over parts of NC 561, NC 48 and old I-95 Business. [Nash,Halifax]
+
+NC 5 | North Carolina Highway 5
+Connects Aberdeen and Pinehurst and works as another way around for NC 211.
+1961 The number goes on the road, and the route hasn’t changed since. [Moore]
+
+NC 7 | North Carolina Highway 7
+The old main road through the mill towns of Lowell, McAdenville and Belmont.
+1930 US 74 moves to a new road, and the old one through the mill towns becomes NC 29. [Gaston]
+1932 Renumbered NC 7.
+1935 Extended on new road to Kings Mountain. Three years later that piece goes to US 29 and US 74.
+
+NC 8 | North Carolina Highway 8
+Runs north past High Rock Lake, Lexington and Winston-Salem to the Virginia line.
+1930 Starts as 5 miles of road from Lexington to a children’s home near High Rock Lake. [Davidson]
+1953 Extended southwest to New London, taking over old NC 6. [Davidson,Stanly]
+1973 The North-South Expressway is finished through Winston-Salem, and NC 8 comes off the downtown streets. [Forsyth]
+1993 A freeway opens around the east side of Welcome. [Davidson]
+
+NC 9 | North Carolina Highway 9
+Climbs from the South Carolina line past Lake Lure and Chimney Rock to Black Mountain.
+1930 The first NC 9 is Leesville Road, between Raleigh and Durham. It becomes US 70A in 1937.
+1937 The road to Lake Lure changes from NC 192 to NC 9, to match SC 9 across the line. [Polk,Rutherford]
+1938 NC 119, from Chimney Rock north to Montreat, becomes part of NC 9. [Buncombe,Rutherford]
+
+NC 10 | North Carolina Highway 10
+Once the state’s main road, from Murphy to Beaufort. Most of it is US 70 and US 19 today, and the number is left on 48 miles around Newton.
+1911 The legislature names a Central Highway across the state. It is mostly a line on a map, meant to get each county to build its piece.
+1921 The Central Highway becomes state route 10.
+1926 US numbers arrive, and most of the route becomes US 70.
+1930 A granite marker for the 30th “Old Hickory” Division goes up where NC 10 passes the State Capitol in Raleigh.
+
+NC 11 | North Carolina Highway 11
+Goes up the coastal plain from Bolton through Kenansville, Kinston and Greenville to Murfreesboro.
+1921 One of the first state highways, from Kenansville through Kinston and Greenville to Bethel. [Duplin,Lenoir,Pitt]
+1930 Extended north to Oak City about this time. [Martin]
+1967 Extended to Connaritsa. [Bertie]
+2003 A bypass takes the main road around Bethel. [Pitt]
+2019 The Greenville Southwest Bypass opens. [Pitt]
+
+NC 12 | North Carolina Highway 12
+The road down the Outer Banks, with two state ferries in the middle. Storms cut it again and again, and much of its history is the state deciding how to keep it open.
+1950s The sand track down the islands is paved, a job that runs into the early 1960s. [Dare]
+1963 The Bonner Bridge opens over Oregon Inlet and replaces the ferry to Hatteras Island. [Dare]
+1964 The number NC 12 is on the state map from Ocracoke to Whalebone. [Dare,Hyde]
+1976 Extended by ferry to the mainland, to meet US 70. [Carteret]
+1987 Extended north along the beach road through Nags Head and Kitty Hawk, and a year later to Corolla. [Dare,Currituck]
+2003 Hurricane Isabel cuts Hatteras Island in two and takes the road with it. [Dare]
+2011 Hurricane Irene breaks the road in two places. A temporary bridge opens that October. [Dare]
+2019 The Marc Basnight Bridge replaces the worn-out Bonner Bridge. [Dare]
+2022 The Rodanthe Bridge opens in July, 2.4 miles through Pamlico Sound to get around a beach that was washing away. [Dare]
+
+NC 14 | North Carolina Highway 14
+The four-lane road between Reidsville and Eden.
+1940 The old NC 14 becomes NC 86, to match Virginia’s number.
+1968 Most of the road from Reidsville to Eden is rebuilt in a new place. [Rockingham]
+
+NC 16 | North_Carolina_Highway_16
+Runs from Waxhaw through Charlotte, Newton and Wilkesboro to the Virginia line in the mountains. Most of the part from Charlotte to Newton has been rebuilt as a four-lane road since 1990.
+1921 One of the first state highways, from the South Carolina line through Gastonia and Lincolnton to Conover. [Gaston,Lincoln,Catawba]
+1929 Extended north through Taylorsville, Wilkesboro and Jefferson. [Alexander,Wilkes,Ashe]
+1940 Moved to go south through Denver and Charlotte to Waxhaw about this time. [Mecklenburg,Lincoln,Union]
+1990 An expressway opens from Mountain Island Lake to Lucia. [Gaston,Mecklenburg]
+2007 A freeway opens from Lucia north to NC 73. [Lincoln,Gaston]
+2012 Another 10.5 miles opens past Denver. [Lincoln,Catawba]
+
+NC 18 | North Carolina Highway 18
+Follows the foothills from Shelby through Morganton, Lenoir and Wilkesboro to the Virginia line.
+1921 One of the first state highways, from Shelby to Moravian Falls. [Cleveland,Burke,Caldwell,Wilkes]
+1925 Extended south to the South Carolina line. [Cleveland]
+1929 Extended north through North Wilkesboro to Sparta. [Wilkes,Alleghany]
+1930 Reaches the Virginia line near Lowgap. [Alleghany,Surry]
+
+NC 20 | North Carolina Highway 20
+A short road through Raeford, Lumber Bridge and St. Pauls. In the 1920s the number was on a main road across the southern part of the state.
+1934 The old cross-state NC 20 is gone, split up among US 19, US 70, US 74, US 76 and US 17.
+1935 The number is on today’s road by about this time. [Hoke,Robeson,Bladen]
+
+NC 22 | North Carolina Highway 22
+Runs from Southern Pines to Climax, south of Greensboro.
+1922 The first NC 22 runs from Whiteville to Fayetteville. By the 1930s US 301 has taken over most of it.
+2004 The north end is cut back 7 miles, to Climax, when I-85 is moved around Greensboro. [Guilford]
+
+NC 24 | North Carolina Highway 24
+The longest NC route, from Charlotte through Fayetteville and Jacksonville to Morehead City.
+1922 Starts out from Laurinburg through Fayetteville to Warsaw. [Cumberland,Sampson,Duplin]
+1930 Extended east to Swansboro. [Duplin,Onslow]
+1934 The White Oak River bridge at Swansboro is finished. [Onslow,Carteret]
+1963 Extended west to Charlotte, sharing 106 miles with NC 27. [Mecklenburg,Stanly,Montgomery]
+2006 Moved to the Jacksonville Bypass. [Onslow]
+2008 Extended to I-485 in northwest Charlotte the day that part of the loop opens. [Mecklenburg]
+
+NC 27 | North Carolina Highway 27
+Crosses the Piedmont from Toluca through Lincolnton, Charlotte and Albemarle to Benson. About half of it is shared with NC 24.
+1923 Extended east to Albemarle. [Mecklenburg,Cabarrus,Stanly]
+1928 Extended west to Toluca. [Lincoln]
+1934 Extended east to Carthage. [Montgomery,Moore]
+1955 Moved to Independence Boulevard in Charlotte. [Mecklenburg]
+1958 Reaches Benson. [Harnett,Johnston]
+
+NC 28 | North Carolina Highway 28
+Winds from the Georgia line through Highlands and Franklin to Deals Gap at the edge of the Smokies. Fontana Lake decided where its north end went.
+1929 NC 288 is the main road on the north side of the Little Tennessee River. [Swain,Graham]
+1938 The number NC 28 goes on the road from Georgia to Franklin. [Macon]
+1944 The water behind Fontana Dam covers most of NC 288. [Swain,Graham]
+1954 A new road is finished from Almond to Fontana, and NC 28 is extended along it to Deals Gap. [Swain,Graham]
+1970 Work stops on the road promised to replace the one under the lake. It ends just past a tunnel, and people call it the Road to Nowhere. [Swain]
+
+NC 30 | North Carolina Highway 30
+A 15-mile connector north of Greenville. The number has been on three different roads.
+1922 The first NC 30 is one of the original state highways. US 17 later takes over much of it.
+1948 The second NC 30 joins Greenville and Pactolus.
+1975 That road becomes part of NC 33, and the number moves to the road from Bethel to Pactolus. [Pitt]
+
+NC 32 | North Carolina Highway 32
+Runs from Washington through Plymouth to Edenton and on to Virginia, crossing Albemarle Sound on a bridge three and a half miles long.
+1921 One of the first state highways.
+1934 Extended north through Corapeake to Virginia. [Gates]
+1940 Extended across Albemarle Sound to US 64. [Chowan,Washington]
+1990 The Albemarle Sound bridge is replaced. [Chowan,Washington]
+
+NC 33 | North Carolina Highway 33
+Runs from Hobucken through Aurora, Washington, Greenville and Tarboro to Whitakers.
+1930 Starts as a spur from Chocowinity to Aurora about this time. [Beaufort]
+1938 Extended through Washington by this year. [Beaufort]
+1975 Takes over NC 30 between Greenville and Pactolus. [Pitt]
+1994 Extended through Tarboro and Whitakers when the roads around Tarboro are renumbered. [Edgecombe,Nash]
+
+NC 34 | North Carolina Highway 34
+A 9-mile road in Camden and Currituck counties. The number has moved around the northeast corner since the 1930s, on roads that are now NC 168, NC 343, NC 344 and US 158.
+1921 The first NC 34 goes through Currituck County, on the road that is NC 168 now. [Currituck]
+1979 NC 168 takes over that road, and the number NC 34 moves to this one. [Camden,Currituck]
+
+NC 35 | North Carolina Highway 35
+Runs from Woodland through Conway to the Virginia line.
+1930 The number starts out on the road that is NC 45 today. [Hertford,Bertie]
+1940 Virginia renumbers its roads, and North Carolina changes this one to match. [Northampton]
+
+NC 36 | North Carolina Highway 42
+New in 2025. The state took this piece of NC 42 and gave it another number so drivers wouldn’t mix it up with I-42.
+2023 The state proposes the change and asks the public about it in Johnston County. [Johnston]
+2025 About 10.6 miles of NC 42 becomes NC 36. [Johnston]
+
+NC 37 | North Carolina Highway 37
+Links US 64 with Hertford, Gatesville and US 13 near the Virginia line, and crosses Albemarle Sound along with NC 32 and NC 94.
+1928 As NC 321, the road is extended to Gatesville. [Perquimans,Gates]
+1934 Renumbered NC 37 because US 321 has come into the state.
+1940 Extended south into Chowan County. [Chowan]
+1987 Moved to a bypass around Hertford with US 17. [Perquimans]
+
+NC 38 | North Carolina Highway 38
+A short road from Hamlet to the South Carolina line.
+1936 Built as NC 771. [Richmond]
+1937 Both states change the number to 38 so it matches at the line.
+
+NC 39 | North Carolina Highway 39
+Runs from Selma through Louisburg and Henderson to the Virginia line.
+1929 The part north of Henderson is numbered NC 501. [Vance]
+1934 Renumbered NC 39 to make way for US 501, and extended south to Selma. [Johnston,Franklin,Vance]
+1941 Moved to a direct road between Zebulon and Pilot. [Wake,Franklin]
+
+NC 41 | North Carolina Highway 41
+Runs from the South Carolina line through Lumberton, Elizabethtown and Wallace to Cove City, west of New Bern.
+1929 On the state map for the first time. [Duplin,Onslow]
+1935 Extended west to the South Carolina line by this year. [Bladen,Robeson]
+1951 The whole road is paved.
+2006 Moved in Lumberton. [Robeson]
+
+NC 42 | North Carolina Highway 42
+Goes from Asheboro through Sanford, Clayton, Wilson and Ahoskie to Colerain.
+1922 Starts as 19 miles from Wilson to Pinetops. [Wilson,Edgecombe]
+1950 Reaches Fuquay-Varina. [Wake,Johnston]
+1990 Reaches Asheboro. [Randolph]
+2025 The part around Clayton becomes NC 36, because of I-42. [Johnston]
+
+NC 43 | North Carolina Highway 43
+Runs from New Bern through Greenville and Rocky Mount to Warren County.
+1928 Starts out from Rocky Mount to Liberia, in Warren County. [Nash,Halifax,Warren]
+1931 Extended southeast through Greenville to Vanceboro. [Edgecombe,Pitt,Craven]
+2001 Moved to a bypass around the north side of Rocky Mount. [Nash]
+
+NC 45 | North Carolina Highway 45
+Goes from Ocracoke by ferry to Swan Quarter, then through Plymouth to Winton.
+1968 A bridge more than a mile long opens over the Roanoke, Middle and Cashie rivers. [Bertie,Washington]
+2013 The number is extended across Pamlico Sound on the ferry to Ocracoke. [Hyde]
+
+NC 46 | North Carolina Highway 46
+Runs from Garysburg along the north side of Roanoke Rapids Lake and Lake Gaston to the Virginia line. It is older than either lake.
+1930 On the map by this year. [Northampton]
+
+NC 47 | North Carolina Highway 47
+Connects Lexington, Linwood and Denton with NC 49.
+1972 Several secondary roads are joined up as NC 47, from NC 8 to Denton. [Davidson]
+1974 Extended east to NC 49. [Randolph,Davidson]
+1981 Extended west through Linwood to I-85. [Davidson]
+
+NC 48 | North Carolina Highway 48
+Runs from Rocky Mount to Roanoke Rapids and on toward Virginia, beside I-95 and US 301.
+1934 On the map from Rocky Mount to Littleton. [Nash,Halifax]
+1952 Turned northeast at Brinkleyville onto new road to Roanoke Rapids. [Halifax,Northampton]
+
+NC 49 | North Carolina Highway 49
+The straight line across the Piedmont from Charlotte to Asheboro and Burlington, used as a shortcut to stay off I-85.
+1934 The road from Lake Wylie to Charlotte is renumbered from NC 15, because US 15 has come into the state. [Mecklenburg]
+1940 Extended northeast all the way to the Virginia line. [Cabarrus,Randolph,Alamance,Person]
+1960 Moved to a new line south of Farmer about this time. [Randolph]
+
+NC 50 | North Carolina Highway 50
+Goes from Topsail Beach through Benson and Raleigh to Creedmoor. I-40 now carries most of the traffic it used to.
+1935 On the map from Newton Grove to Coats. [Sampson,Johnston,Harnett]
+1937 Turned north at Benson on a new road to Garner. [Johnston,Wake]
+1957 Extended through Raleigh to Creedmoor. [Wake,Granville]
+2018 A tall bridge at Surf City replaces the old swing bridge to Topsail Island. [Pender]
+
+NC 51 | North_Carolina_Highway_51
+Loops around the south side of Charlotte through Pineville, Matthews and Mint Hill.
+1934 The road from Pineville is renumbered from NC 276. [Mecklenburg]
+1968 Extended to the South Carolina line. [Mecklenburg]
+1995 Moved to a bypass north of downtown Matthews. [Mecklenburg]
+
+NC 53 | North Carolina Highway 53
+Runs from Fayetteville through White Lake and Burgaw to Jacksonville.
+1923 On the map as a new state route.
+1933 Extended to Elizabethtown. [Cumberland,Bladen]
+1934 Extended all the way to Jacksonville. [Pender,Onslow]
+2010 Moved around Jacksonville on the bypass. [Onslow]
+
+NC 54 | North Carolina Highway 54
+Links Burlington, Chapel Hill, Durham, Research Triangle Park, Cary and Raleigh. I-40 now runs beside much of it.
+1916 The road is on an early map of the state highways being planned.
+1924 The first road signed NC 54 is a different one, from Pittsboro to Moncure.
+1963 Extended down Hillsborough Street to the new US 1 freeway, which is I-440 today. [Wake]
+
+NC 55 | North Carolina Highway 55
+Goes from Durham through Apex, Dunn, Mount Olive and Kinston to New Bern and Oriental.
+1932 Extended south through Apex and Holly Springs. [Durham,Wake]
+1934 Takes over NC 117 through Mount Olive to Kinston. [Wayne,Lenoir]
+1940 Extended through Pamlico County to Oriental, over what was NC 302. [Pamlico]
+1941 Trades places with US 70 between Kinston and Clarks. [Lenoir,Craven]
+2002 A bypass opens around Holly Springs. [Wake]
+
+NC 56 | North Carolina Highway 56
+Runs from Butner through Creedmoor, Franklinton and Louisburg to NC 58 near Castalia.
+1923 Extended west to Wilton and Hester. [Granville]
+1930 Cut back to end at NC 58, north of Castalia. [Nash]
+1974 Extended west to Butner. [Granville]
+
+NC 57 | North Carolina Highway 57
+Goes from Hillsborough through Roxboro to Milton, at the Virginia line.
+1920s The number is on the road from Roxboro to Henderson, now US 158.
+1940 On today’s road by this year. [Orange,Person]
+
+NC 58 | North Carolina Highway 58
+Runs from Fort Macon down Bogue Banks, then inland through Kinston, Snow Hill and Wilson to Warrenton.
+1958 The last of old NC 12 south of Kinston is renumbered NC 58. [Lenoir,Jones]
+1971 The high bridge over the Intracoastal Waterway opens at Emerald Isle. [Carteret]
+
+NC 60 | North Carolina Highway 60
+A 5-mile road from the Georgia line to US 64 near Ranger, in the far southwest corner of the state.
+1934 Part of NC 294 is renumbered NC 60. The old NC 60, a long route across the state, becomes US 421. [Cherokee]
+2000 Widened to four lanes with a center turn lane. [Cherokee]
+
+NC 61 | North Carolina Highway 61
+The north and south road through eastern Guilford County, past Whitsett and Gibsonville.
+1930 Starts out from Thomasville to Julian. [Davidson,Randolph,Guilford]
+1936 Extended northeast to US 70 near Whitsett. [Guilford]
+1940 The south end goes to NC 62.
+1961 Extended through Gibsonville to Osceola. [Guilford]
+
+NC 62 | North Carolina Highway 62
+Runs from Thomasville through Burlington and Yanceyville to the Virginia line at Milton.
+1928 Extended from Asheboro to New London, on a line it has since given up.
+1930 Extended to Milton. [Caswell]
+1940 Moved to go through Burlington and Archdale to Thomasville. [Alamance,Guilford,Randolph]
+1947 Extended into Virginia, which signs a VA 62 to meet it.
+
+NC 63 | North Carolina Highway 63
+Winds from Asheville through Leicester to Trust, in the mountains of Madison County.
+1929 On the map from Trust through Leicester to Asheville. [Madison,Buncombe]
+1951 Goes all the way to Trust again after 21 years with a shorter route. [Madison]
+1952 The east end moves to Patton Avenue in Asheville. [Buncombe]
+
+NC 65 | North Carolina Highway 65
+Crosses the northern Triad from Rural Hall through Stokesdale and Wentworth to Reidsville.
+1929 Straightened between Winston-Salem and Stokesdale, south of Belews Creek. [Forsyth,Guilford]
+1934 On the map in its present form. The first NC 65 had become part of NC 48. [Forsyth,Rockingham]
+1937 The north end moves to a point south of Leaksville, which is part of Eden now. [Rockingham]
+2000 Cut back to start at US 52 in Rural Hall by this year. [Forsyth]
+
+NC 66 | North Carolina Highway 66
+Runs from Horneytown, near High Point, through Kernersville and Walnut Cove country to the mountains of Stokes County.
+1921 The first NC 66 is one of the original state highways. US 52 replaces it in 1934.
+1934 The road that was NC 661 gets the number. [Forsyth,Stokes]
+
+NC 67 | North Carolina Highway 67
+Follows the Yadkin River country from Jonesville to Winston-Salem.
+1921 The first NC 67 runs from Conover to Sparta. NC 16 and NC 18 take it over by 1929.
+1930 Today’s NC 67 shows up on the state map. [Yadkin,Forsyth]
+1931 Being built along its whole length between Elkin and Winston-Salem. [Yadkin,Forsyth]
+1950 The state hires a contractor to replace the bridge over the Yadkin River. [Yadkin,Forsyth]
+
+NC 68 | North Carolina Highway 68
+The road from I-40 to the Greensboro airport, and on to High Point and Stokesdale.
+1930 On the map in the High Point area. [Guilford]
+1952 Extended north to the new US 220 bypass. [Rockingham,Guilford]
+1982 An expressway opens from I-40 to the airport’s new entrance, and NC 68 moves to it. [Guilford]
+
+NC 69 | North Carolina Highway 69
+Four miles from the Georgia line to Hayesville. It is the last North Carolina piece of an Appalachian highway corridor to Atlanta.
+1941 Renumbered from NC 287. [Clay]
+1942 Moved west because Chatuge Lake is about to cover most of the old road. [Clay]
+2019 The state awards a $46.3 million contract to widen it to four lanes. [Clay]
+
+NC 71 | North Carolina Highway 71
+Goes through Maxton, Red Springs, Lumber Bridge and Parkton.
+1928 Starts as the road from Maxton to Red Springs. [Robeson]
+1930 Extended south to Rowland and north to what is now US 301. [Robeson]
+1940s The part south of Maxton becomes NC 130. [Robeson]
+
+NC 72 | North Carolina Highway 72
+Runs from Red Springs through Lumberton to US 74.
+1934 On the map from Red Springs to the edge of Lumberton. [Robeson]
+1949 Extended to US 301 over an old piece of US 74. [Robeson]
+1983 Extended through Lumberton on Fifth Street and out to US 74. [Robeson]
+
+NC 73 | North Carolina Highway 73
+Crosses the lower Piedmont from near Lincolnton past Lake Norman to Concord, Mount Gilead and the Sandhills.
+1916 The state’s first federal aid map already shows this route.
+1922 A state highway between Concord and Mount Gilead by this year. [Cabarrus,Stanly,Montgomery]
+1930 Hard surfaced from end to end by this year.
+1934 Renumbered from NC 74, so it won’t be mixed up with US 74.
+
+NC 74 | Winston-Salem Northern Beltway
+The Winston-Salem Northern Beltway. The number is a stand-in until the road can be signed as an Interstate.
+1999 Work is supposed to start on the western side, but a lawsuit over the environmental study holds it up. [Forsyth]
+2005 The state puts the western side off to at least 2012 because money is short. [Forsyth]
+2014 Work starts on the eastern side in December. [Forsyth]
+2020 The first piece opens in September, from US 421 to US 158, and a second in December. [Forsyth]
+2022 A third piece opens in November, up to NC 66. [Forsyth]
+2026 The last piece of the eastern side opens on September 19. [Forsyth]
+
+NC 75 | North_Carolina_Highway_75
+The Waxhaw Highway, from the South Carolina line through Waxhaw to Monroe.
+1921 The first NC 75 is an original state highway from Lenoir to the Virginia line past Oxford.
+1934 Today’s road gets the number, in place of NC 25. [Union]
+
+NC 78 | North Carolina Highway 78
+Five miles between Tramway and Sanford’s Jonesboro Heights.
+1940 Renumbered from NC 93, because matching Virginia’s 93 matters more. [Lee]
+1961 Moved to end in Sanford. [Lee]
+
+NC 79 | North Carolina Highway 79
+From the South Carolina line at Gibson to Laurinburg.
+1920 An improved road is already here. [Scotland]
+1935 Renumbered from NC 203 by this year. [Scotland]
+1966 Extended a little way to the new US 15 and US 401 freeway. [Scotland]
+
+NC 80 | North Carolina Highway 80
+Climbs from near Marion past Buck Creek Gap to the South Toe and North Toe rivers and Bakersville.
+1921 The first NC 80 crosses the whole state, from South Carolina to Virginia by way of Salisbury and Mount Airy.
+1940 The number moves to this mountain road, which had been NC 104. [McDowell,Yancey,Mitchell]
+1996 Cut back to end near Bakersville. [Mitchell]
+
+NC 81 | North Carolina Highway 81
+A 3-mile road along the Swannanoa River in Asheville, once part of the main road across the state.
+1934 A piece of old NC 10 is renumbered NC 81. [Buncombe]
+1938 Extended to US 70. [Buncombe]
+
+NC 82 | North Carolina Highway 82
+Goes through the Averasboro battlefield and connects Erwin, Godwin and Falcon.
+1934 Renumbered from part of NC 55, between Erwin and Godwin. [Harnett,Cumberland]
+1970 Extended east on new road to US 13. [Cumberland]
+
+NC 83 | North Carolina Highway 83
+Seven miles from the South Carolina line toward Maxton.
+1937 Built to meet SC 83 at the state line. [Robeson]
+1947 Extended north to NC 130. [Robeson]
+
+NC 84 | North Carolina Highway 84
+Joins Weddington and Monroe.
+1936 Built from Providence Road to Monroe about this time. [Union]
+2011 Cut back to end at the new Martin Luther King Jr. Boulevard, on the west side of Monroe. [Union]
+
+NC 86 | North Carolina Highway 86
+Connects Chapel Hill, Hillsborough and Yanceyville with Danville, Virginia.
+1940 Renumbered from NC 14 to match Virginia. [Orange,Caswell]
+1950s Moved to the busier road between Chapel Hill and Hillsborough. [Orange]
+
+NC 87 | North Carolina Highway 87
+One of the longest NC routes, from Southport on the coast through Fayetteville, Sanford and Burlington to the Virginia line near Eden.
+1937 On the map by this year.
+1952 Extended to Southport in October, over what was NC 303. [Brunswick]
+
+NC 88 | North Carolina Highway 88
+Follows the North Fork of the New River country from the Tennessee line through Jefferson to Laurel Springs.
+1938 On the map between NC 16 and Laurel Springs. [Ashe]
+1940 Takes over NC 16 from Jefferson west to Tennessee. [Ashe]
+
+NC 89 | North Carolina Highway 89
+Links Mount Airy and Danbury with Virginia.
+1921 One of the first state highways. [Surry,Stokes]
+1924 Most of it is topsoil, sand-clay or gravel. [Surry,Stokes]
+1930 Extended west to the Virginia line. [Surry]
+
+NC 90 | North Carolina Highway 90
+Once a main road from Columbia near the coast to the foothills. What is left runs from Statesville through Taylorsville and Lenoir to Edgemont, and part of it is still unpaved.
+1921 One of the first state highways, from Raleigh east to Columbia. [Wake,Nash,Martin,Tyrrell]
+1927 Extended west to Lenoir. [Iredell,Alexander,Caldwell]
+1934 US 64 takes over everything east of Statesville, and NC 90 is extended up to US 221 near Linville. [Caldwell,Avery]
+2008 Taken off the streets of downtown Lenoir. [Caldwell]
+
+NC 91 | North Carolina Highway 91
+Joins Snow Hill with the freeway near Walstonburg.
+1929 An earlier NC 91, the main road from Raleigh toward Washington, is paved from end to end.
+1941 That road becomes NC 264 and then US 264.
+1947 Today’s road is numbered NC 91. [Greene]
+2022 The freeway at its north end becomes I-587. [Greene]
+
+NC 92 | North Carolina Highway 92
+Runs beside the Pamlico River from Washington to Bath, the state’s oldest town.
+1926 On the state map in June. [Beaufort]
+1935 Paved between Bath and Bayview by this year. [Beaufort]
+1963 Moved from Bayview to end in Belhaven. [Beaufort]
+1986 The west end moves to Washington, a year after NC 99 takes the road to Belhaven. [Beaufort]
+
+NC 93 | North Carolina Highway 93
+Ten miles from the Virginia line to Twin Oaks in Alleghany County.
+1935 Built as NC 260. [Alleghany]
+1940 Renumbered to match Virginia’s 93. [Alleghany]
+1977 Moved to a better line at Piney Creek. [Alleghany]
+
+NC 94 | North Carolina Highway 94
+Crosses the swamps and farms between Swan Quarter and Edenton, with a causeway over Lake Mattamuskeet.
+1930 Starts as a spur to Fairfield, on the shore of the lake. [Hyde]
+1931 Extended north to Columbia. [Tyrrell,Hyde]
+2000 Extended at both ends, to Swan Quarter and to Edenton. [Hyde,Chowan]
+
+NC 96 | North Carolina Highway 96
+Runs from near Newton Grove through Selma, Zebulon and Oxford to the Virginia line.
+1940 The road from Wilton to Virginia changes from NC 562 to NC 96, to match Virginia. [Granville]
+1952 Extended south through Youngsville, Zebulon and Selma to NC 55. [Franklin,Wake,Johnston]
+
+NC 97 | North Carolina Highway 97
+Connects Wendell, Zebulon and Rocky Mount with the farm country toward Hobgood.
+1961 Renumbered from NC 95, because I-95 is on the way. [Nash,Edgecombe]
+1975 The west end takes over old US 64 near Wendell. [Wake]
+
+NC 98 | North Carolina Highway 98
+Joins Durham, Wake Forest and Bunn.
+1934 Renumbered from part of NC 581. [Wake,Franklin,Nash]
+1952 The road from Durham to Wake Forest is on the map as NC 98. [Durham,Wake]
+2006 A four-lane bypass opens south of Wake Forest. [Wake]
+
+NC 99 | North Carolina Highway 99
+Runs from near Bath through Pantego toward Plymouth.
+1935 On the state map for the first time. [Beaufort,Washington]
+1951 The last of it is paved. [Hyde,Washington,Beaufort]
+1985 Extended south through Belhaven. [Beaufort]
+2012 A new bridge more than half a mile long opens over Pantego Creek at Belhaven. [Beaufort]
+
+NC 100 | North Carolina Highway 100
+The old main road between Whitsett, Gibsonville, Elon and Burlington.
+1930 US 70 moves to a new road, and the old one becomes NC 100. [Guilford,Alamance]
+2007 Moved around the north side of Elon University. [Alamance]
+2014 A new connector does away with a tight intersection at Burlington Avenue. [Alamance]
+
+NC 101 | North Carolina Highway 101
+A shortcut from Havelock to Beaufort that stays away from Morehead City.
+1922 On the state highway map by this year. [Carteret,Craven]
+1928 Trades places with NC 10, the main road to the coast. [Carteret,Craven]
+1931 NC 10 is extended to Atlantic, and NC 101 is cut back to end at Beaufort. It hasn’t changed since. [Carteret]
+1994 The high bridge over the Adams Creek Canal is built. [Carteret]
+
+NC 102 | North Carolina Highway 102
+Runs from Ayden to US 17 near Chocowinity. It used to go much farther west, through Snow Hill and Goldsboro.
+1924 On the state’s first official map, near Snow Hill. [Greene]
+1957 US 13 takes over the part from Snow Hill to Goldsboro. [Greene,Wayne]
+1977 Settles into the route it has today. [Pitt,Beaufort]
+
+NC 103 | North Carolina Highway 103
+Nine miles from Mount Airy to the Virginia line.
+1940 The state renumbers its roads to match Virginia, and this one becomes NC 103. [Surry]
+
+NC 104 | North Carolina Highway 104
+Follows Riverside Drive out of Mount Airy to the Virginia line.
+1924 The first NC 104 is a mountain road, now part of NC 80.
+1940 That road becomes NC 80, and the number comes here in place of NC 800. [Surry]
+
+NC 105 | North Carolina Highway 105
+The road between Linville and Boone, built on the bed of the Tweetsie railroad.
+1940 A flood washes out the railroad, and the trains never run again. [Avery,Watauga]
+1956 The state opens NC 105 along the old railroad line. [Avery,Watauga]
+
+NC 106 | North Carolina Highway 106
+Climbs from Dillard, Georgia, to Highlands. The road crosses the state line several times.
+1940 On the map as a new route. The old NC 106, from Cashiers to Sylva, becomes NC 107. [Macon]
+
+NC 107 | North Carolina Highway 107
+Runs from the South Carolina line through Cashiers and Cullowhee to Sylva.
+1921 The first NC 107 goes from Ela through Cherokee toward Newfound Gap. That road is US 441 now. [Swain]
+1931 The road through Cashiers, then NC 106, is extended to South Carolina. [Jackson]
+1940 Renumbered NC 107 to match South Carolina. [Jackson]
+
+NC 108 | North Carolina Highway 108
+Connects Tryon, Columbus and Rutherfordton, beside the newer US 74 freeway.
+1940 The number NC 108 goes on the road. [Polk,Rutherford]
+2008 A county plan calls for four lanes from Tryon to Columbus. [Polk]
+
+NC 109 | North Carolina Highway 109
+Runs up the middle of the state from Wadesboro through Troy, Denton and Thomasville to Winston-Salem.
+1928 As NC 515, the road is extended south to Wadesboro. [Anson,Richmond,Montgomery]
+1934 Most of NC 515 is renumbered NC 109. [Montgomery,Davidson]
+2012 The state studies how to make the road safer between Thomasville and Winston-Salem. [Davidson,Forsyth]
+
+NC 110 | North Carolina Highway 110
+Follows the Pigeon River between Canton and Woodrow.
+1932 Built from Woodrow to Canton. [Haywood]
+1944 Extended around Woodrow on the road it uses now. [Haywood]
+
+NC 111 | North Carolina Highway 111
+Winds through the coastal plain from near Richlands through Goldsboro and Tarboro to Oak City.
+1930 Starts as a dirt road from Kornegay to Goldsboro. [Duplin,Wayne]
+1935 Extended through Goldsboro to Cherry Hospital. [Wayne]
+1984 Extended south through Chinquapin to Catherine Lake. [Duplin,Onslow]
+
+NC 112 | North Carolina Highway 112
+Four miles of old road southwest of Asheville, from Enka to the river.
+1938 The first NC 112, near Cherokee, is renumbered. [Swain]
+1950s Extended to NC 191 early in the decade. [Buncombe]
+1963 Cut back to today’s length when the west end becomes NC 151. [Buncombe]
+
+NC 113 | North Carolina Highway 113
+Runs north from Laurel Springs to Piney Creek in Alleghany County.
+1964 The third road to be called NC 113, after one in Catawba County and one in Halifax. [Alleghany]
+1977 Extended north to meet NC 93. [Alleghany]
+
+NC 114 | North Carolina Highway 114
+A 3-mile connector from I-40 to Drexel.
+1930 On the state map for the first time. [Burke]
+1976 Extended south to reach I-40. [Burke]
+
+NC 115 | North Carolina Highway 115
+The old main road between Charlotte, Mooresville, Statesville and North Wilkesboro, beside what is now I-77.
+1930 On the state map for the first time. [Iredell]
+1933 Extended to the Wilkesboro area by this year. [Wilkes]
+1940 Paved all the way from Statesville to Wilkesboro by this year. [Iredell,Wilkes]
+1959 Extended south to Charlotte by this year. [Mecklenburg,Iredell]
+
+NC 116 | North Carolina Highway 116
+Links Webster with the main roads on either side of it.
+1930 Built as a new route near Sylva. [Jackson]
+1950s Extended to the new US 23 in the middle of the decade. [Jackson]
+
+NC 118 | North Carolina Highway 118
+Joins Grifton and Vanceboro.
+1932 Starts out from Fort Barnwell to Vanceboro. [Craven]
+1940 The west end moves to Grifton about this time. [Craven,Pitt]
+
+NC 119 | North Carolina Highway 119
+Runs from Swepsonville through Mebane to the Virginia line.
+1940 Renumbered from NC 103. [Alamance]
+1954 Extended north to Virginia. [Caswell]
+2022 A new road opens in May that takes NC 119 around downtown Mebane. [Alamance]
+
+NC 120 | North Carolina Highway 120
+Five miles between the old mill village of Cliffside and Mooresboro.
+1929 Built to join the two. [Rutherford,Cleveland]
+
+NC 121 | North Carolina Highway 121
+Runs from the freeway near Walstonburg through Farmville toward Greenville.
+1930 The first NC 121 is near Richlands and Kinston. It is gone by 1935.
+1940 The number is back, on today’s road from Farmville to Bruce. [Pitt]
+1988 Extended west in July. [Greene,Pitt]
+2022 The freeway beside it becomes I-587. [Greene,Pitt]
+
+NC 122 | North Carolina Highway 122
+Runs from Macclesfield through Tarboro and Speed to Hobgood. Speed and Hobgood went to court in the 1920s to keep a state road.
+1920s The state moves its main road away from Speed and Hobgood. The towns sue, pointing to the 1921 map. [Edgecombe,Halifax]
+1931 The road through the towns is NC 122 by this time. [Edgecombe,Halifax]
+1994 The south end is cut back to Macclesfield. [Edgecombe]
+
+NC 123 | North Carolina Highway 123
+The main road through Hookerton.
+1932 Starts as a spur into town. [Greene]
+1938 Extended north to Maury. [Greene]
+1951 Extended to US 258 at Lizzie, which makes it a way around Snow Hill. [Greene]
+
+NC 124 | North Carolina Highway 124
+Nine miles through Macclesfield in Edgecombe County.
+1933 On the state map for the first time. [Edgecombe]
+1940 All paved by this year. [Edgecombe]
+1964 Extended northeast to NC 42 and NC 43. [Edgecombe]
+
+NC 125 | North Carolina Highway 125
+Follows the Roanoke River country from Williamston through Hamilton, Scotland Neck and Halifax to Roanoke Rapids.
+1922 Starts out from Williamston to Rich Square. [Martin,Halifax,Northampton]
+1925 Turned at Scotland Neck to go toward Halifax. [Halifax]
+1965 Extended to Roanoke Rapids. [Halifax]
+2025 A bypass opens west of Williamston in March. [Martin]
+
+NC 126 | North Carolina Highway 126
+Winds along the shore of Lake James from Nebo to Morganton.
+1926 As NC 105, the road goes from Nebo to Linville Falls. [McDowell,Burke]
+1940 The end near Morganton becomes NC 126. [Burke]
+1954 Extended west to Nebo. The state drops the rest of old NC 105, and it is still unpaved. [Burke,McDowell]
+
+NC 127 | North Carolina Highway 127
+The main street through Hickory, with farm country at both ends.
+1934 As NC 96, the road is extended south to Propst Crossroads. [Catawba]
+1940 Renumbered so NC 96 could go to a road that meets Virginia’s 96. [Catawba,Alexander]
+
+NC 128 | North Carolina Highway 128
+The spur from the Blue Ridge Parkway to the top of Mount Mitchell, the highest road in the state.
+1936 A toll road goes up the mountain, on a county map from this year. [Yancey]
+1947 Numbered NC 128 about this time. [Yancey]
+
+NC 130 | North Carolina Highway 130
+Runs from Maxton through Fairmont, Whiteville and the Green Swamp to Shallotte and Holden Beach.
+1928 Starts between Supply and Southport. [Brunswick]
+1930 Extended to Shallotte and northwest to Whiteville. [Brunswick,Columbus]
+2012 Moved to a new four-lane street in Shallotte. [Brunswick]
+
+NC 131 | North Carolina Highway 131
+Connects Whiteville and Bladenboro with Fayetteville, by way of Tar Heel.
+1949 On the map as a new route. [Columbus,Bladen]
+1970 Moved to a new road east of Tar Heel. [Bladen]
+
+NC 132 | North Carolina Highway 132
+College Road in Wilmington, and the end of I-40.
+1958 The number goes on College Road from US 421 to Castle Hayne. [New Hanover]
+1963 Widened past the college by this year. [New Hanover]
+1979 Widened north to Gordon Road. [New Hanover]
+
+NC 133 | North Carolina Highway 133
+Follows the Cape Fear River from Oak Island past Southport, Orton and Leland to Wilmington and Castle Hayne.
+1916 The state plans a highway from Wilmington through Castle Hayne toward Clinton. [New Hanover,Pender]
+1951 The river road from Southport is fully improved. [Brunswick]
+1962 On the map as NC 133 by this year. [Brunswick,New Hanover]
+1972 The high bridge to Oak Island is built. [Brunswick]
+
+NC 134 | North Carolina Highway 134
+A shortcut between Troy and Asheboro.
+1966 Put together from secondary roads that were already there. [Montgomery,Randolph]
+1974 Extended south through Troy. [Montgomery]
+
+NC 135 | North Carolina Highway 135
+The J.J. Webster Highway, from Mayodan to Eden. Webster was a dairy farmer who sat on the county board from 1944 to 1952.
+1967 The state upgrades a secondary road and numbers it NC 135. [Rockingham]
+1998 Named for Webster in October. [Rockingham]
+
+NC 136 | North Carolina Highway 136
+Two miles from US 158 to Currituck Sound. It was NC 3 until the state gave that number to Dale Earnhardt’s hometown.
+1934 Signed as NC 3. [Currituck]
+2002 A state law swaps the two numbers. The signs change by 2004. [Currituck]
+
+NC 137 | North Carolina Highway 137
+Nine miles from Gatesville toward Winton.
+1973 A secondary road is upgraded and gets the number. [Gates]
+
+NC 138 | North Carolina Highway 138
+Joins Oakboro, Aquadale and Albemarle.
+1973 On the map as a new route. [Stanly]
+2010 Cut back when US 52 is moved. [Stanly]
+
+NC 140 | Interstate 140 (North Carolina)
+The part of the Wilmington Bypass that can’t be signed as an Interstate yet. The rest is I-140.
+2005 The first piece of the bypass is open by this year. [New Hanover]
+2014 The number NC 140 goes on the pieces that don’t meet Interstate rules. [Brunswick,New Hanover]
+2023 The Military Cutoff Road extension opens in September and joins the bypass. [New Hanover]
+
+NC 141 | North Carolina Highway 141
+Nine miles from Marble through Peachtree to US 64, on the way to Murphy.
+1983 On the map about this time. [Cherokee]
+2010 Extended south over a piece of old US 64. [Cherokee]
+
+NC 142 | North Carolina Highway 142
+Eight miles through the town of Hassell.
+1975 Takes over a stretch that NC 42 gives up. [Martin]
+1980 Extended west to its present length. [Martin,Edgecombe]
+
+NC 143 | North Carolina Highway 143
+Crosses Graham County from Stecoah through Robbinsville to the Tennessee line on the Cherohala Skyway, a road that took more than 30 years to build.
+1979 Numbered between Robbinsville and Stecoah. [Graham]
+1996 The Cherohala Skyway opens in October, and NC 143 is extended over it to Tennessee. [Graham]
+2022 Ground is broken on a better road from Robbinsville to Stecoah, long planned as Corridor K. [Graham]
+
+NC 144 | North Carolina Highway 144
+Twelve miles from Laurel Hill to Wagram in the Sandhills.
+2002 On the map as a new route in February. [Scotland]
+
+NC 145 | North Carolina Highway 145
+Fourteen miles from the South Carolina line to US 74 in Anson County.
+1937 Both Carolinas agree to number the road 85. [Anson]
+1961 Renumbered NC 145, because I-85 is being built. [Anson]
+
+NC 146 | North Carolina Highway 146
+Long Shoals Road, on the south side of Asheville.
+1991 Renumbered from NC 280 about this time. [Buncombe]
+
+NC 147 | North Carolina Highway 147
+The Durham Freeway. It was meant to carry workers to Research Triangle Park, and building it tore out part of Hayti, the center of Black business in Durham.
+1962 Durham voters pass a bond to start the freeway. [Durham]
+1970 The first section opens downtown, from Chapel Hill Street to Alston Avenue. Part of Hayti is torn down for it. [Durham]
+1982 For the next section the state moves 181 houses in the Crest Street neighborhood instead of tearing them down. [Durham]
+1986 Numbered NC 147. [Durham]
+1998 The last piece opens in July and joins it to I-85. [Durham]
+2011 Extended south as a toll road in December, part of the Triangle Expressway. [Durham,Wake]
+2022 I-885 and NC 885 take over the south end when the East End Connector opens. [Durham]
+
+NC 148 | North Carolina Highway 148
+The C.F. Harvey Parkway, a road around the north side of Kinston to the Global TransPark.
+2001 The first section opens in May. [Lenoir]
+2002 Named for C. Felix Harvey in August. [Lenoir]
+2014 A section opens in May from US 70 to US 258. [Lenoir]
+2021 The last 5.8 miles opens in March, to NC 11 north of town. [Lenoir]
+
+NC 149 | North Carolina Highway 149
+A one-mile spur from US 64 to the paper mill at Plymouth.
+1987 A local road is upgraded for the mill and numbered NC 149 by this year. [Washington]
+
+NC 150 | North_Carolina_Highway_150
+Swings across the Piedmont from Shelby through Lincolnton, Mooresville and Salisbury to Winston-Salem and on to Caswell County.
+1929 Starts as a spur of the old Charlotte to Greensboro road about this time. [Rowan]
+1931 Extended through Lincolnton to Shelby by this year. [Lincoln,Cleveland,Iredell]
+1936 Extended to Kernersville and beyond. [Forsyth]
+1956 Moved to the new Peters Creek Parkway in Winston-Salem. [Forsyth]
+2000s Widened to four lanes in Mooresville as the area grows. [Iredell]
+
+NC 151 | North Carolina Highway 151
+Climbs from Candler to the Blue Ridge Parkway, with tight switchbacks at the top.
+1951 The first NC 151, from Concord to Monroe, becomes US 601.
+1963 The number moves here, over the west end of NC 112. [Buncombe]
+
+NC 152 | North Carolina Highway 152
+The main road across southern Rowan County, from Mooresville through China Grove to Rockwell.
+1930 Built from near Mooresville to Rockwell. [Rowan,Iredell]
+1955 Extended through downtown Mooresville by this year. [Iredell]
+2003 Moved in Mooresville in August and in China Grove in December. [Rowan,Iredell]
+
+NC 153 | North Carolina Highway 153
+A 3-mile spur into Landis.
+1930 Built as a new route, and little has changed since. [Rowan]
+
+NC 157 | North Carolina Highway 157
+Guess Road in Durham, and on north to Roxboro.
+1930 A secondary road by this time, paved from Durham out to Horton Road. [Durham]
+1951 The last of it is paved. [Person,Orange]
+1987 The number is extended 14 miles south to Durham in April. [Durham,Orange]
+
+NC 159 | North Carolina Highway 159
+The way to the state zoo from Asheboro.
+1975 Built to reach the zoo, which had opened the year before. [Randolph]
+1977 Extended south to meet US 220. [Randolph]
+2020 The new US 64 bypass opens and gives zoo traffic a way around Asheboro. [Randolph]
+
+NC 160 | North Carolina Highway 160
+Runs through Steele Creek and past the Charlotte airport.
+1942 Starts as 2 miles from the South Carolina line to NC 49. [Mecklenburg]
+1958 Extended north to Wilkinson Boulevard by this year. [Mecklenburg]
+1970s Moved south late in the decade so the airport can grow. [Mecklenburg]
+2012 Moved again around the new rail yard at the airport. [Mecklenburg]
+
+NC 161 | North Carolina Highway 161
+Joins York, South Carolina, with Kings Mountain and Bessemer City.
+1937 Renumbered from NC 215 to match South Carolina. [Cleveland,Gaston]
+1939 Extended to Bessemer City. [Gaston]
+
+NC 162 | North Carolina Highway 162
+The road around Hope Mills, southwest of Fayetteville.
+2007 The number goes on the road. [Cumberland]
+2009 Extended west to US 401. [Cumberland]
+2013 Finished as a bypass of Hope Mills after Elk Road is widened. [Cumberland]
+
+NC 163 | North Carolina Highway 163
+Nine miles from West Jefferson toward Wilkesboro.
+1961 A secondary road gets the number, and little has changed since. [Ashe]
+
+NC 168 | North Carolina Highway 168
+The road to the Outer Banks from Virginia, by way of Moyock and Currituck.
+1930s It is one of several roads in this corner of the state that carry the number NC 34. [Currituck]
+1958 On the map as NC 168. [Currituck]
+
+NC 171 | North Carolina Highway 171
+A shortcut from US 17 at Old Ford to Jamesville.
+1936 Built as a new route, and it hasn’t changed since. [Beaufort,Martin]
+
+NC 172 | North Carolina Highway 172
+Two roads in Onslow County with Camp Lejeune in the middle.
+1940 On the map as a new route. [Onslow]
+2007 The part through the base is closed in April to anyone without a military pass. [Onslow]
+2026 The state takes the number off the 15 miles inside the base in June. [Onslow]
+
+NC 175 | North Carolina Highway 175
+Runs up the east shore of Chatuge Lake from Georgia.
+1942 A one-lane bridge is finished over the arm of the new lake. [Clay]
+1967 On the map as NC 175. [Clay]
+2015 A new bridge opens in September, and the lake is lowered to take out the old one. [Clay]
+
+NC 177 | North Carolina Highway 177
+Goes from the South Carolina line through Hamlet to US 1.
+1961 Renumbered from NC 77, because I-77 is being planned. [Richmond]
+
+NC 179 | North Carolina Highway 179
+Follows the back side of the Brunswick beaches from Calabash to Shallotte.
+1979 Made mostly from secondary roads that were already there. [Brunswick]
+2000 Moved in August to go around Sunset Beach. [Brunswick]
+
+NC 180 | North Carolina Highway 180
+A road around the east side of Shelby.
+1952 Built around town, and it hasn’t changed since. [Cleveland]
+
+NC 181 | North Carolina Highway 181
+Climbs from Morganton to Pineola and Newland, one of the steepest main roads up the Blue Ridge.
+1928 On the map from Morganton to near Pineola. [Burke,Avery]
+1934 At its longest, it goes all the way to Tryon. [Burke,Rutherford,Polk]
+1990 Moved to a bypass north of Montezuma about this time. [Avery]
+
+NC 182 | North Carolina Highway 182
+Joins Polkville, Lawndale and Lincolnton.
+1952 Put together from part of NC 180 and a new road to Lincolnton. [Cleveland,Lincoln]
+
+NC 183 | North Carolina Highway 183
+Five miles from Linville Falls to Jonas Ridge.
+1930 Built as a new route about this time. [Burke]
+1954 Extended into Linville Falls when old NC 105 is dropped. [Burke]
+
+NC 184 | North Carolina Highway 184
+The road to the ski slopes, from Tynecastle through Banner Elk to Beech Mountain.
+1956 Built from NC 105 to Banner Elk. [Avery]
+1981 Extended up to the town of Beech Mountain. [Avery,Watauga]
+
+NC 186 | North Carolina Highway 186
+Links Garysburg, Seaboard and Margarettsville with Virginia.
+1938 On the map as NC 195 about this time. [Northampton]
+1975 Renumbered because Virginia changed its 195 to make room for an Interstate. [Northampton]
+2013 Extended west to NC 48 in May. [Northampton]
+
+NC 191 | North Carolina Highway 191
+The old road between Hendersonville and Asheville on the west side of the French Broad.
+1921 On the first state system. [Henderson,Buncombe]
+1971 Sent up a new stretch of freeway in West Asheville that later becomes I-240. [Buncombe]
+1981 Moved back to Brevard Road about this time. [Buncombe]
+
+NC 194 | North Carolina Highway 194
+The high road from Ingalls through Banner Elk, Valle Crucis, Boone and Todd to Virginia. No NC route goes farther north.
+1923 Moved north of Newland. The old road beside the Tweetsie railroad becomes Old Toe River Road. [Avery]
+1933 Extended to Ingalls. [Avery]
+1953 Extended from Vilas through Boone and Todd to Baldwin about this time. [Watauga,Ashe]
+
+NC 197 | North Carolina Highway 197
+Crosses the mountains from north of Asheville through Burnsville country to the Tennessee line. A piece at Cane River Gap is still gravel.
+1948 On about the route it has today by this year. [Yancey,Buncombe,Mitchell]
+2024 Hurricane Helene washes out parts of it in September. [Yancey,Mitchell]
+2025 The state puts repairs near Pensacola and Green Mountain at about $650 million, with work into 2027. [Yancey,Mitchell]
+
+NC 198 | North Carolina Highway 198
+A 4-mile road from the South Carolina line to Earl.
+1952 On the map as a new route, and it hasn’t changed since. [Cleveland]
+
+NC 200 | North_Carolina_Highway_200
+Goes from the South Carolina line through Monroe to US 601 near Concord.
+1930 Starts out from Monroe to South Carolina. [Union]
+1942 Extended north to what is now US 601. [Union,Stanly,Cabarrus]
+2011 Moved to a new road around the west side of downtown Monroe in August. [Union]
+
+NC 205 | North Carolina Highway 205
+Joins Marshville, Oakboro and Red Cross.
+1921 The first NC 205 is the road from Kings Mountain to Grover. US 29 takes it over.
+1935 Built as a new route from Marshville to Red Cross. [Union,Stanly]
+
+NC 207 | North_Carolina_Highway_207
+Runs from Monroe to the South Carolina line toward Pageland.
+1948 On the map as a new route. [Union]
+2011 Extended to US 74 in August, when NC 200 is moved around Monroe. [Union]
+
+NC 208 | North Carolina Highway 208
+The most direct road from Asheville to Greeneville, Tennessee, over Allen Gap.
+1921 One of the first state highways, and it hasn’t changed since. [Madison]
+
+NC 209 | North Carolina Highway 209
+Winds from Lake Junaluska through Trust to Hot Springs.
+1921 One of the first state highways. [Haywood,Madison]
+1954 Extended half a mile at its south end. [Haywood]
+
+NC 210 | North Carolina Highway 210
+A long loop through the coastal plain from Topsail Island through Fayetteville to Smithfield. It is the only road over both Topsail bridges.
+1931 On the map from Manchester, by Fort Bragg, to Smithfield. [Cumberland,Harnett,Johnston]
+1940 The last of it is paved by this year. [Johnston,Harnett]
+1942 Extended to Fayetteville while Fort Bragg fills up for the war. [Cumberland]
+1968 The high bridge opens at the north end of Topsail Island about this time. [Onslow]
+1988 Moved near Currie in January. [Pender]
+2018 The high bridge at Surf City replaces the old swing bridge. [Pender]
+
+NC 211 | North Carolina Highway 211
+Runs from the Fort Fisher ferry through Southport, Bladenboro and Lumberton to Pinehurst and Candor.
+1921 One of the first state highways, from Clarkton to Lumberton. [Bladen,Robeson]
+1930 Extended south to Bolton. [Columbus]
+1935 Extended north to Aberdeen by this year. [Hoke,Moore]
+
+NC 212 | North Carolina Highway 212
+Climbs through Shelton Laurel to the Tennessee line at Devil Fork Gap.
+1926 On the map as a new route. [Madison]
+1981 Cut back half a mile short of the state line, on a stretch that is still unpaved. [Madison]
+1984 The state changes its mind and takes the number back to the line. [Madison]
+
+NC 213 | North Carolina Highway 213
+Connects Marshall, Walnut and Mars Hill.
+1928 Renumbered from NC 69. [Madison]
+1951 The west end, out to Trust, goes back to being NC 63. [Madison]
+1975 Moved to a new road between Marshall and Petersburg. [Madison]
+1981 Moved to the new Marshall Bypass. [Madison]
+
+NC 214 | North Carolina Highway 214
+Goes through Lake Waccamaw, on what used to be a main road.
+1930s On the map as a loop off US 74. [Columbus]
+1980s Takes over an old piece of US 74. [Columbus]
+
+NC 215 | North_Carolina_Highway_215
+Climbs from Rosman over the Blue Ridge Parkway at Beech Gap and down to Canton. Much of it was built on the beds of two logging railroads.
+1967 On the map as NC 215. [Transylvania,Jackson,Haywood]
+
+NC 216 | North Carolina Highway 216
+Leads from Kings Mountain country to the national military park just over the South Carolina line.
+1930 On the map as a new route. [Cleveland]
+1956 Takes over the old US 29 into Kings Mountain about this time. [Cleveland]
+
+NC 217 | North Carolina Highway 217
+Joins Linden and Erwin, north of Fayetteville.
+1933 Built as a new route. [Cumberland,Harnett]
+1957 Extended north to US 421. [Harnett]
+
+NC 218 | North Carolina Highway 218
+A quieter way from Mint Hill to Polkton, north of US 74.
+1935 Built as a new route. [Mecklenburg,Union,Anson]
+1940s Extended in Polkton when US 74 is moved to the south side of town. [Anson]
+
+NC 222 | North Carolina Highway 222
+Links the small towns between Kenly and Greenville: Fremont, Eureka, Stantonsburg, Saratoga, Fountain and Falkland.
+1934 On the map from Kenly eastward. [Johnston,Wayne,Wilson]
+1949 Extended west to NC 231. [Johnston]
+1978 Extended east to Belvoir. [Pitt]
+
+NC 225 | North_Carolina_Highway_225
+The old US 25 through Flat Rock and Tuxedo.
+1981 US 25 moves to a bypass and leaves this road behind. [Henderson]
+1997 The old road is numbered NC 225. [Henderson]
+2003 US 25 moves again after its bypass is widened to a four-lane freeway. [Henderson]
+
+NC 226 | North Carolina Highway 226
+Runs from Grover through Shelby, Marion, Spruce Pine and Bakersville to the Tennessee line.
+1921 The first NC 26, which this road was named for, is an original state highway through Charlotte and Statesville.
+1961 This road changes from NC 26 to NC 226, because I-26 is coming. [Cleveland,McDowell,Mitchell]
+1966 Taken out of downtown Shelby. [Cleveland]
+1994 Moved to a bypass on the west side of Marion with US 221. [McDowell]
+
+NC 231 | North Carolina Highway 231
+Connects Wendell with the farm country of eastern Wake and northern Johnston counties.
+1935 On today’s road by this year. [Wake,Johnston,Nash]
+1948 Paved. Until then it is gravel or topsoil. [Wake,Johnston,Nash]
+1978 The west end moves to meet the new US 64 freeway. [Wake]
+
+NC 241 | North Carolina Highway 241
+Nine miles from Beulaville to Pink Hill.
+1949 The part in Lenoir County is paved by this year. [Lenoir]
+1953 The part in Duplin County is paved by this year. [Duplin]
+1971 On the map as NC 241. [Duplin,Lenoir]
+
+NC 242 | North Carolina Highway 242
+Runs from Cerro Gordo through Bladenboro, Elizabethtown and Roseboro to Benson.
+1930 Built from Roseboro to Beamans Crossroads. [Sampson]
+1937 Extended south toward Elizabethtown. [Sampson,Bladen]
+1946 Extended to Bladenboro about this time. [Bladen]
+1952 Extended north to Benson. [Sampson,Johnston]
+1988 Extended to I-40. [Johnston]
+
+NC 251 | North Carolina Highway 251
+The river road from Asheville toward Marshall, along the French Broad. It was the main road until a freeway was built up the hill.
+1980 The old US 25 and US 70 is numbered NC 251. [Buncombe,Madison]
+
+NC 261 | North Carolina Highway 261
+Thirteen crooked miles from Bakersville over Roan Mountain to Tennessee.
+1952 The state takes over the road and paves it about this time. [Mitchell]
+
+NC 268 | North Carolina Highway 268
+Follows the Yadkin River valley from near Lenoir through Wilkesboro and Elkin to Pilot Mountain and Danbury country.
+1921 On the first state system. [Surry]
+1931 Extended to North Wilkesboro at one end and Pilot Mountain at the other by this year. [Wilkes,Surry]
+1941 Extended west to the Lenoir area. [Wilkes,Caldwell]
+2003 Extended east to NC 89. [Stokes]
+
+NC 273 | North Carolina Highway 273
+Follows the west bank of the Catawba River through Belmont and Mount Holly.
+1930 Built between Belmont Abbey and Mount Holly. [Gaston]
+1940 Extended north to Lucia. [Gaston]
+1982 Extended south past Belmont by this year. [Gaston]
+2001 Moved around the east side of downtown Mount Holly about this time. [Gaston]
+
+NC 274 | North Carolina Highway 274
+Runs from the South Carolina line through Gastonia and Bessemer City into Lincoln County.
+1930 Built from Bessemer City north to NC 27. [Gaston,Lincoln]
+1938 Extended through Gastonia to South Carolina about this time. [Gaston]
+
+NC 275 | North Carolina Highway 275
+Joins Bessemer City, Dallas and Stanley.
+1930 Built as a new route. [Gaston]
+
+NC 279 | North Carolina Highway 279
+Runs from Cherryville through Dallas and Gastonia to the South Carolina line.
+1979 Renumbered from NC 277 in January, because I-277 is planned in Charlotte, and extended to South Carolina in November. [Gaston]
+
+NC 280 | North Carolina Highway 280
+The four-lane road from Brevard to the Asheville airport.
+1931 On the map from Brevard. [Transylvania,Henderson]
+1991 The end toward south Asheville is renumbered NC 146 about this time. [Buncombe,Henderson]
+
+NC 281 | North_Carolina_Highway_281
+Goes past Whitewater Falls and through Lake Toxaway and the mountain lakes to Tuckasegee.
+1930 On the map from Lake Toxaway to Tuckasegee. [Jackson,Transylvania]
+1980 Extended south past Whitewater Falls to the South Carolina line. [Transylvania,Jackson]
+1987 South Carolina builds its own road up to meet it about this time. [Transylvania]
+
+NC 294 | North Carolina Highway 294
+Follows the south side of the Hiwassee River through western Cherokee County.
+1931 Built to the Tennessee line by way of Postell. [Cherokee]
+1942 Moved north to a new road, about when Hiwassee Dam is finished nearby. [Cherokee]
+
+NC 304 | North Carolina Highway 304
+The road from Bayboro out to Hobucken, on the edge of Pamlico Sound.
+1923 Built from Bayboro to Vandemere. [Pamlico]
+1930 Turned northeast to Hobucken instead. [Pamlico]
+1997 A high bridge opens over the Intracoastal Waterway at Hobucken and replaces a swing bridge. [Pamlico]
+
+NC 305 | North Carolina Highway 305
+Runs from near Windsor through Aulander and Jackson to Seaboard, near the Virginia line.
+1930 Extended to Seaboard by this year. [Northampton,Bertie]
+1940 Extended south to near Windsor by this year. [Bertie]
+
+NC 306 | North Carolina Highway 306
+Goes from Havelock by the Neuse River ferry to Minnesott Beach, then through Grantsboro and Aurora to the Pamlico River ferry.
+1930 Built from Minnesott Beach to Grantsboro. [Pamlico]
+1932 Extended north toward Aurora. [Pamlico,Beaufort]
+1976 Extended at both ends, over both ferries. [Craven,Beaufort,Pamlico]
+2001 Moved at Aurora because the phosphate mine is growing. [Beaufort]
+
+NC 307 | North Carolina Highway 307
+A mile and a quarter into Vandemere.
+1930 Left behind when NC 304 is turned toward Hobucken. [Pamlico]
+
+NC 308 | North Carolina Highway 308
+Crosses Bertie County from Rich Square through Windsor.
+1933 Built from near Rich Square to Windsor. [Northampton,Bertie]
+1968 The long bridge over the Roanoke, Middle and Cashie rivers opens at its east end. [Bertie]
+1975 Extended east to NC 45. [Bertie]
+1982 Extended across the river to Pleasant Grove by this year. [Washington]
+
+NC 343 | North Carolina Highway 343
+The spine of Camden County, from Old Trap through Camden to South Mills.
+1930 On the map as a new route. [Camden]
+
+NC 344 | North Carolina Highway 344
+Connects Elizabeth City with Weeksville and southern Pasquotank County. The road has had four numbers.
+1950s The road is NC 170. [Pasquotank]
+1958 Renumbered NC 168. [Pasquotank]
+1979 Renumbered NC 34. [Pasquotank]
+2006 Renumbered NC 344. [Pasquotank]
+
+NC 345 | North Carolina Highway 345
+Joins Manteo and Wanchese on Roanoke Island.
+1921 One of the first state highways, though no bridge reaches the island yet. [Dare]
+1950 US 64 comes onto the island, by ferry from Manns Harbor and by bridge from Nags Head, about this time. [Dare]
+1967 US 64 takes over the road through Manteo. [Dare]
+2002 The Virginia Dare Bridge opens and lands on NC 345 south of Manteo. [Dare]
+
+NC 381 | North Carolina Highway 381
+Ten miles from Hamlet to Gibson and the South Carolina line.
+1940 Renumbered from NC 78 to match South Carolina, and unchanged since. [Richmond,Scotland]
+
+NC 400 | North Carolina Highway 400
+The shortest NC route, about six tenths of a mile, from US 64 in Manteo to Roanoke Island Festival Park.
+1985 On the map as a new route. [Dare]
+
+NC 403 | North Carolina Highway 403
+Runs from Clinton through Faison toward Mount Olive.
+1933 On the state map for the first time. [Sampson,Duplin]
+1940 Paved by this year. [Sampson,Duplin]
+1957 Extended from Faison to NC 55. [Duplin,Wayne]
+1995 A curve by I-40 is taken out by this year. [Sampson]
+
+NC 410 | North Carolina Highway 410
+The main north and south road through western Columbus County, from Tabor City through Chadbourn to Bladenboro and Dublin.
+1936 Built from Chadbourn to Dublin. [Columbus,Bladen]
+1938 Extended south to Tabor City by this year. [Columbus]
+1949 Extended to the South Carolina line. [Columbus]
+
+NC 411 | North Carolina Highway 411
+Joins Harrells, Garland and Roseboro in Sampson County.
+1937 Starts as a short road between Harrells and Garland. [Sampson]
+1950s Extended to about where it goes today, early in the decade. [Sampson]
+
+NC 417 | Hampstead Bypass (North Carolina)
+The Hampstead Bypass, a new freeway to take US 17 traffic around Ogden and Hampstead. Only the south end is open.
+1999 The state drafts the first study of a bypass at Hampstead. [Pender,New Hanover]
+2017 Work starts on the Military Cutoff Road extension, the first piece. [New Hanover]
+2023 The extension opens in September. [New Hanover]
+
+NC 461 | North Carolina Highway 461
+Runs through Winton and Cofield to the steel mill on the Chowan River.
+1964 Built from Saint John to US 13. [Hertford]
+1999 Extended east to the new Nucor steel plant. [Hertford]
+
+NC 481 | North Carolina Highway 481
+Runs from Enfield to I-95 and across southern Halifax County.
+1925 The first NC 481 joins Roanoke Rapids and Pleasant Hill.
+1937 On today’s road by this year. [Halifax]
+2007 Moved around the south side of Enfield. [Halifax]
+
+NC 522 | North_Carolina_Highway_522
+A 6-mile road from the South Carolina line to Roughedge in Union County.
+1951 Built to meet SC 522 at the state line about this time. [Union]
+
+NC 540 | Interstate 540 (North Carolina)
+The toll road part of the Raleigh Outer Loop. When it is done, the loop will run 70 miles around the city.
+1976 The Northern Wake Expressway goes on the planning map. [Wake]
+1992 Work starts on the first 3 miles, from I-40 to US 70. [Wake]
+2007 The first piece signed NC 540 opens in July, from I-40 to NC 55. The state decides that tolls can pay for the rest of the west side. [Wake,Durham]
+2011 The first part of the Triangle Expressway opens in December. Tolls start a month later. [Wake,Durham]
+2012 The Western Wake Freeway opens past Apex to Holly Springs, in August and December. [Wake]
+2019 Work starts on the south side about this time, after years of argument over which way it should go. [Wake]
+2024 The south side opens in September, from Holly Springs to I-40 near Garner. [Wake]
+2028 The last piece, to I-87 at Knightdale, is due to open. [Wake]
+
+NC 561 | North Carolina Highway 561
+A long two-lane road from Louisburg through Halifax and Rich Square to Ahoskie.
+1925 Built from Louisburg to Centerville. [Franklin]
+1928 Extended to near Halifax about this time. [Franklin,Halifax]
+1963 Extended through Rich Square to Ahoskie by this year. [Northampton,Bertie,Hertford]
+
+NC 581 | North Carolina Highway 581
+Joins Goldsboro, Kenly country, Bailey, Spring Hope and Louisburg.
+1933 Starts out from Bailey to Spring Hope. [Nash]
+1937 Extended south toward Lucama. [Wilson]
+1941 Extended north to NC 56 by this year. [Nash,Franklin]
+
+NC 610 | North Carolina Highway 610
+Two miles from High Point to NC 62 near Archdale.
+1930 Built as a connector, and it hasn’t changed since. [Guilford]
+
+NC 615 | North Carolina Highway 615
+Reaches Knotts Island by ferry from Currituck. The only road to the island goes through Virginia.
+1963 On the map on Knotts Island about this time. [Currituck]
+2013 Extended a third of a mile on the mainland, to NC 168. [Currituck]
+
+NC 690 | North Carolina Highway 690
+Joins Vass and Spring Lake, on the north side of Fort Bragg.
+1999 On the map as a new route, and it hasn’t changed since. [Moore,Cumberland,Harnett]
+
+NC 694 | North Carolina Highway 694
+Town Mountain Road, from downtown Asheville to the Blue Ridge Parkway.
+1932 Built as a scenic route. [Buncombe]
+1940s Moved to Town Mountain Road. [Buncombe]
+1980 Cut back to end at the Blue Ridge Parkway about this time. [Buncombe]
+
+NC 700 | North Carolina Highway 700
+Goes from Eden to US 29 at Pelham, close to the Virginia line.
+1934 Built as a new route. [Rockingham,Caswell]
+1957 Cut back to end at the new US 29 freeway. [Caswell]
+2000 Cut back at the Eden end when the state takes its routes out of the middle of town. [Rockingham]
+
+NC 704 | North Carolina Highway 704
+Links northern Stokes County with Madison and Wentworth.
+1930 Starts out from Madison to Greensboro, on the road that is US 220 now. [Rockingham,Guilford]
+1935 Turned east to end near Wentworth. [Rockingham]
+
+NC 705 | North Carolina Highway 705
+The Pottery Highway, past the potters’ shops around Seagrove.
+1932 On the map as a new route. [Moore,Randolph]
+
+NC 710 | North Carolina Highway 710
+Connects Red Springs, Pembroke and Rowland in Robeson County.
+1935 Built as a new route. [Robeson]
+
+NC 711 | North Carolina Highway 711
+The old US 74 between Lumberton and Pembroke.
+1949 US 74 moves to a bypass south of the Lumber River, and this becomes a secondary road. [Robeson]
+1952 It is a main route again, as NC 711. [Robeson]
+
+NC 731 | North Carolina Highway 731
+The main road across southern Montgomery County, through Mount Gilead to Candor.
+1936 Built as a new route by this year. [Montgomery]
+1974 Extended west over the Pee Dee River to US 52. [Montgomery,Stanly]
+1981 Extended into downtown Candor. [Montgomery]
+
+NC 740 | North Carolina Highway 740
+Links Albemarle and New London with Badin, the town the aluminum company built.
+1930 On the map about this time. [Stanly]
+1950s The south end moves to NC 27 in Albemarle. [Stanly]
+
+NC 742 | North Carolina Highway 742
+Joins Oakboro, Wadesboro and Chesterfield, South Carolina.
+1936 Built from Wadesboro to Oakboro. [Anson,Union,Stanly]
+1947 Extended south to South Carolina about this time. [Anson]
+1996 Moved to a new road over the railroad in Wadesboro. [Anson]
+
+NC 751 | North Carolina Highway 751
+Runs from Jordan Lake up Hope Valley Road to Duke University and the west side of Durham.
+1920s The number is on a spur in Durham. [Durham]
+1950s Extended down Hope Valley Road to NC 54. [Durham]
+2023 The state names three miles near Duke for Coach Mike Krzyzewski. [Durham]
+
+NC 770 | North Carolina Highway 770
+Follows the Virginia line from Stokes County through Stoneville and Eden.
+1930 Starts out from Stoneville to Leaksville, which is part of Eden now. [Rockingham]
+1933 Extended through Draper to Virginia. [Rockingham]
+1966 Straightened to run directly into Stoneville. [Rockingham]
+2000 Moved around the middle of Eden. [Rockingham]
+
+NC 772 | North Carolina Highway 772
+Ten miles of country road in Stokes County, from Pine Hall to Prestonville.
+1933 Built as a new route. [Stokes]
+1978 Cut back to US 311, a mile and a half short of Pine Hall. [Stokes]
+
+NC 801 | North Carolina Highway 801
+Runs from Mooresville through Cooleemee and Advance country to US 601, on the Davie County side of the Yadkin River.
+1928 Starts as a short road at Hillsdale. [Davie]
+1933 Extended southwest to Mooresville. [Davie,Rowan,Iredell]
+
+NC 885 | Interstate 885
+The toll road from I-40 to NC 540 in Research Triangle Park. It was the south end of NC 147 until 2022.
+1959 Durham’s street plan shows an East End Connector for the first time. It is put aside for the Durham Freeway. [Durham]
+2011 The Triangle Parkway opens in December as part of NC 147. [Durham,Wake]
+2022 The East End Connector opens on June 30, and the toll road is renumbered NC 885. [Durham,Wake]
+
+NC 901 | North Carolina Highway 901
+Joins Harmony with the main roads north of Statesville.
+1930 Built by this year. [Iredell]
+1937 Extended northwest to NC 115. [Iredell]
+
+NC 902 | North Carolina Highway 902
+Crosses western Chatham County from near Bennett to Pittsboro.
+1930 On the map by this year, reaching as far as Carthage. [Chatham,Moore]
+1964 Extended east to Pittsboro. [Chatham]
+2025 Tropical Storm Chantal tears up parts of it in July. [Chatham]
+
+NC 903 | North Carolina Highway 903
+Wanders the coastal plain from near Garland through Kenansville, La Grange, Greenville and Halifax to the Virginia line.
+1934 Starts as 16 miles of road through Stokes, north of Greenville. [Pitt,Martin]
+1972 Extended to Halifax and I-95 about this time. [Martin,Halifax]
+1978 Extended south through Greenville to La Grange by this year. [Pitt,Greene,Lenoir]
+2002 Moved to the Kenansville Bypass. [Duplin]
+
+NC 904 | North Carolina Highway 904
+Stays just inside the state line from Fair Bluff through Tabor City to Sunset Beach and Ocean Isle.
+1937 Renumbered from NC 761 to match South Carolina. [Columbus]
+1958 Extended to the coast by this year. [Columbus,Brunswick]
+1963 Extended to Ocean Isle Beach by this year. [Brunswick]
+
+NC 905 | North Carolina Highway 905
+Part of a back way from Whiteville to Conway, South Carolina.
+1958 On the map about this time, to meet SC 905 at the line. [Columbus]
+
+NC 906 | North Carolina Highway 906
+The road to the second bridge to Oak Island.
+2011 The Swain’s Cut Bridge opens, a second way on and off the island. [Brunswick]
+2013 A state senator asks the state to make Midway Road a main route. [Brunswick]
+2016 Midway Road becomes NC 906 in January. [Brunswick]

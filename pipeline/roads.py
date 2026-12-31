@@ -129,6 +129,17 @@ def name(r):
     return out.replace("-", " ", 1) if not out.startswith("I-") else out
 
 
+def shared(g):
+    """The other I, US and NC routes that run on a piece of road. NCDOT files a shared road once, under its main route, and puts
+    the others in RouteID2 and RouteID3: a digit each for class, qualifier and direction, then five for the number."""
+    kind, tail = {"1": "I-", "2": "US ", "3": "NC "}, {"0": "", "1": " Alternate", "2": " Bypass", "5": " East", "6": " West", "7": " CTR", "8": " Truck", "9": " Business"}
+    out = []
+    for own, cls, *ids in zip(g.RouteName, g.RouteClass, g.RouteID2, g.RouteID3):
+        n = [kind[i[0]] + str(int(i[3:8])) + tail[i[1]] for i in ids if cls in kind and isinstance(i, str) and i[:1] in kind and i[1] in tail]
+        out.append(";".join(sorted(set(n) - {name(own)})))
+    return out
+
+
 def street(s):
     if not isinstance(s, str) or not s.strip():
         return ""
@@ -149,7 +160,7 @@ def runs(g):
         tot = np.bincount(start, ln)[start]
         miles[many] = (miles * ln / np.where(tot > 0, tot, 1))[many]
     del first
-    key = list(zip(rows.RouteID, rows.y, rows.how, rows.unpaved, rows.doc, rows.LocCntyCode))
+    key = list(zip(rows.RouteID, rows.y, rows.how, rows.unpaved, rows.doc, rows.LocCntyCode, rows["with"]))
     ends = np.array([(c[0], c[-1]) for c in (shapely.get_coordinates(p) for p in parts)])
     out, cur = [], None
     streets = rows.StreetName.to_numpy()
@@ -174,6 +185,7 @@ def main():
     g["unpaved"] = (g.SrfcType == "Unpaved").astype(int)
     g["doc"] = np.where(g.RouteClass.isin(["1", "2", "3"]) & g.AddDocID.notna() & (g.how == FILE), g.AddDocID, note)
     g["LocCntyCode"] = g.RouteID.str[-3:]
+    g["with"] = shared(g)
 
     all_runs, rows = runs(g)
     print(f"{len(g):,} pieces joined into {len(all_runs):,} lines")
@@ -187,7 +199,7 @@ def main():
     for r, line, h in zip(all_runs, lines, order):
         row = rows.iloc[r["row"]]
         table.append(dict(cls=int(row.RouteClass), key=r["key"], mi=r["mi"], g=pack(shapely.get_coordinates(line)), h=h, st=r["st"],
-                          name=row.RouteName, num=int(row.RouteNumber), co=(row.RouteID2, row.RouteID3)))
+                          name=row.RouteName, num=int(row.RouteNumber)))
     table = [t for t in table if t["g"]]
     report(table)
 
@@ -195,8 +207,8 @@ def main():
     plan = [t for t in table if t["cls"] == 9]
     back = sorted((t for t in table if t["cls"] == 4), key=lambda t: t["h"])
 
-    labels, docs = [], []
-    li, di = {}, {}
+    labels, docs, sets = [], [], []  # sets: the groups of other routes that share a road
+    li, di, si = {}, {}, {}
     def idx(v, seq, pos):
         if v not in pos:
             pos[v] = len(seq)
@@ -216,6 +228,7 @@ def main():
         "y": [t["key"][1] for t in main_],
         "h": "".join(str(t["key"][2]) for t in main_),
         "d": [idx(t["key"][4], docs, di) for t in main_],
+        "w": [idx(t["key"][6], sets, si) for t in main_], "with": sets,
         "k": [int(t["key"][5]) for t in main_],
         "m": [round(t["mi"] * 100) for t in main_],
         "g": [t["g"] for t in main_],

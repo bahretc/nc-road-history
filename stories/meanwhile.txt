@@ -1,0 +1,269 @@
+# What else was going on, by year. The map page reads this file as it is, so an edit here shows up on the site as soon as it is saved to main.
+#
+# Each line is a year, where it happened (NC, US or World), the event, a bar, and the Wikipedia article it came from.
+
+1705 NC Bath becomes North Carolina’s first town. | Bath, North Carolina
+1718 NC Blackbeard is killed in a fight off Ocracoke. | Blackbeard
+1753 NC Moravian settlers start Bethabara, in what is now Winston-Salem. | Bethabara Historic District
+1776 NC The Halifax Resolves back independence, three months before the Declaration. | Halifax Resolves
+1792 NC Raleigh is laid out as the new state capital. | Raleigh, North Carolina
+1799 NC A boy finds a 17-pound gold nugget in Cabarrus County, the first gold found in the country. | Reed Gold Mine
+1828 US Andrew Jackson is elected president. | 1828 United States presidential election
+1838 NC The army forces most of the Cherokee out of the mountains, on the Trail of Tears. | Cherokee removal
+1849 US The gold rush draws thousands to California. | California gold rush
+1850 US California becomes a state. | California
+1861 NC North Carolina leaves the Union in May. | North Carolina in the American Civil War
+1865 NC The last big Confederate army in the East surrenders at Bennett Place, near Durham. | Bennett Place
+1880 NC The railroad from Salisbury reaches Asheville. | Western North Carolina Railroad
+1895 NC George Vanderbilt opens Biltmore, still the largest private house in the country. | Biltmore Estate
+1898 NC A New Bern druggist renames his drink Pepsi-Cola. | Pepsi
+1903 NC The Wright brothers fly at Kill Devil Hills. | Wright Flyer
+1908 US Ford brings out the Model T. | Ford Model T
+1909 NC The Wright brothers sell the Army its first airplane. | Wright Model A
+1910 World Halley’s Comet passes the Earth. | Halley's Comet
+1911 NC Pisgah gets its first forest land under the Weeks Act. | Weeks Act
+1912 World The Titanic sinks. | Titanic
+1913 US Ford starts the first moving assembly line for cars. | Assembly line
+1914 NC Babe Ruth hits his first professional home run, in Fayetteville. | Babe Ruth
+1914 World World War I begins in Europe. | World War I
+1915 NC Mount Mitchell becomes the state’s first state park. | Mount Mitchell State Park
+1915 US The first coast to coast phone call is made. | First transcontinental telephone call
+1916 NC A great flood hits Asheville and the mountains in July. | 1916 Charleston hurricane
+1916 US The National Park Service is founded. | National Park Service
+1917 NC Camp Greene opens in Charlotte to train soldiers. | Camp Greene
+1917 US The United States enters World War I. | United States in World War I
+1918 NC The Army sets up Camp Bragg near Fayetteville. | Fort Bragg
+1918 World World War I ends in November. | Armistice of 11 November 1918
+1919 World An eclipse backs up Einstein’s theory of gravity. | Eddington experiment
+1920 US Women win the right to vote with the 19th Amendment. | Nineteenth Amendment to the United States Constitution
+1920 US KDKA in Pittsburgh starts regular radio broadcasts. | KDKA (AM)
+1921 NC The schooner Carroll A. Deering washes up on Diamond Shoals with no one aboard. | Carroll A. Deering
+1921 World Insulin is discovered in Toronto. | Insulin
+1922 NC WBT in Charlotte gets its radio license. | WBT (AM)
+1922 World King Tut’s tomb is found in Egypt. | Discovery of the tomb of Tutankhamun
+1923 NC Billy Mitchell’s bombers sink two old battleships off Cape Hatteras. | Billy Mitchell
+1923 US Yankee Stadium opens in the Bronx. | Yankee Stadium (1923)
+1924 NC Trinity College in Durham becomes Duke University. | Duke University
+1924 World France hosts the first Winter Olympics. | 1924 Winter Olympics
+1925 NC An explosion at the Coal Glen mine in Chatham County kills 53 men. | Cumnock, North Carolina
+1925 US Tennessee tries a teacher, John Scopes, for teaching evolution. | Scopes trial
+1926 NC Congress approves a national park in the Great Smoky Mountains. | Great Smoky Mountains National Park
+1926 US NBC starts the first national radio network. | NBC Radio Network
+1927 US Charles Lindbergh flies alone across the Atlantic. | Charles Lindbergh
+1927 US The Jazz Singer brings talking to the movies. | The Jazz Singer
+1928 NC Asheville holds its first Mountain Dance and Folk Festival. | Mountain Dance and Folk Festival
+1928 World Penicillin is discovered in London. | Penicillin
+1929 NC Thomas Wolfe of Asheville publishes Look Homeward, Angel. | Look Homeward, Angel
+1929 NC Mill workers strike at the Loray Mill in Gastonia. | Loray Mill strike
+1929 US The stock market crashes in October. | Wall Street crash of 1929
+1930 NC Banks fail in Asheville, and the city is left deep in debt. | Asheville, North Carolina
+1930 World Pluto is discovered. | Pluto
+1931 US The Empire State Building opens. | Empire State Building
+1931 US “The Star-Spangled Banner” becomes the national anthem. | The Star-Spangled Banner
+1932 NC The Wright brothers’ monument is dedicated at Kill Devil Hills. | Wright Brothers National Memorial
+1932 US Amelia Earhart flies alone across the Atlantic. | Amelia Earhart
+1933 NC A September hurricane hits the Outer Banks and floods New Bern. | 1933 Outer Banks hurricane
+1933 NC Black Mountain College opens. | Black Mountain College
+1933 US Prohibition ends. | Twenty-first Amendment to the United States Constitution
+1934 NC Great Smoky Mountains National Park is established. | Great Smoky Mountains National Park
+1934 US The first Masters golf tournament is played. | Masters Tournament
+1935 NC Work starts on the Blue Ridge Parkway near the Virginia line. | Blue Ridge Parkway
+1935 US Social Security becomes law. | Social Security Act
+1936 NC A tornado hits Greensboro in April. | 1936 Cordele–Greensboro tornado outbreak
+1936 World Jesse Owens wins four gold medals in Berlin. | Jesse Owens
+1937 NC The Lost Colony opens on Roanoke Island. | The Lost Colony (play)
+1937 NC Krispy Kreme starts selling doughnuts in Winston-Salem. | Krispy Kreme
+1937 US The Golden Gate Bridge opens. | Golden Gate Bridge
+1938 NC Duke’s football team goes the whole regular season without giving up a point. | 1938 Duke Blue Devils football team
+1938 US The first federal minimum wage is set at 25 cents an hour. | Fair Labor Standards Act of 1938
+1939 US Gone with the Wind and The Wizard of Oz open in theaters. | The Wizard of Oz
+1939 World World War II begins in Europe. | World War II
+1940 NC President Roosevelt dedicates Great Smoky Mountains National Park. | Great Smoky Mountains National Park
+1940 NC An August hurricane floods the western part of the state. | 1940 South Carolina hurricane
+1941 NC The Marines start Camp Lejeune in Onslow County. | Marine Corps Base Camp Lejeune
+1941 US Japan attacks Pearl Harbor and the United States enters World War II. | Attack on Pearl Harbor
+1942 NC German submarines sink ships off the Outer Banks. | Torpedo Alley
+1942 NC The Rose Bowl is played in Durham because of the war. | 1942 Rose Bowl
+1943 NC Two trains crash near Rennert in Robeson County, and 74 people die. | Rennert railroad accident
+1943 US The Pentagon is finished. | The Pentagon
+1944 NC Fontana Dam is finished, the tallest dam in the East. | Fontana Dam
+1944 World Allied troops land in Normandy on D-Day. | Normandy landings
+1945 World World War II ends. | End of World War II in Asia
+1945 World The United Nations is founded. | United Nations
+1946 NC Wake Forest College agrees to move to Winston-Salem. | Wake Forest University
+1946 US ENIAC, one of the first electronic computers, is shown to the public. | ENIAC
+1947 NC North Wilkesboro Speedway runs its first race. | North Wilkesboro Speedway
+1947 US Jackie Robinson joins the Brooklyn Dodgers. | Jackie Robinson
+1948 US NASCAR is founded. | NASCAR
+1948 World Planes start carrying food and coal into Berlin. | Berlin Blockade
+1949 NC Charlotte hosts the first race of what is now the NASCAR Cup Series. | 1949 NASCAR Strictly Stock Series
+1949 NC WBTV in Charlotte is the first TV station in the Carolinas. | WBTV
+1950 NC The state passes 4 million people. | North Carolina
+1950 World The Korean War begins. | Korean War
+1951 NC The first Black law students enroll at the University of North Carolina. | Floyd McKissick
+1951 US I Love Lucy goes on the air. | I Love Lucy
+1952 NC Grandfather Mountain’s swinging bridge opens. | Grandfather Mountain
+1952 US The first Holiday Inn opens in Memphis. | Holiday Inn
+1953 NC Seven colleges start the Atlantic Coast Conference in Greensboro. | Atlantic Coast Conference
+1953 NC Cape Hatteras becomes the first national seashore. | Cape Hatteras National Seashore
+1953 World Edmund Hillary and Tenzing Norgay climb Mount Everest. | 1953 British Mount Everest expedition
+1954 NC Hurricane Hazel comes ashore near the South Carolina line in October. | Hurricane Hazel
+1954 US The Supreme Court rules against segregated schools. | Brown v. Board of Education
+1955 NC Hurricanes Connie, Diane and Ione hit the state in six weeks. | 1955 Atlantic hurricane season
+1955 US Disneyland opens. | Disneyland
+1956 NC Grandfather Mountain holds its first Highland Games. | Grandfather Mountain Highland Games
+1956 US Elvis Presley has his first No. 1 hit. | Heartbreak Hotel
+1957 NC UNC finishes 32-0 and wins the national basketball title in triple overtime. | 1956–57 North Carolina Tar Heels men's basketball team
+1957 World Sputnik, the first satellite, goes into orbit. | Sputnik 1
+1958 NC “Tom Dooley,” about a Wilkes County murder, is a No. 1 song. | Tom Dooley (song)
+1958 US NASA is founded. | NASA
+1959 NC Research Triangle Park is set up. | Research Triangle Park
+1959 US Alaska and Hawaii become states. | Hawaii Admission Act
+1960 NC Four students sit down at the Woolworth’s lunch counter in Greensboro. | Greensboro sit-ins
+1960 NC The Andy Griffith Show goes on the air, starring a Mount Airy native. | The Andy Griffith Show
+1960 NC Charlotte Motor Speedway holds its first race. | Charlotte Motor Speedway
+1961 NC A B-52 breaks up over Goldsboro with two hydrogen bombs aboard. Neither goes off. | 1961 Goldsboro B-52 crash
+1961 NC The battleship North Carolina arrives in Wilmington. | USS North Carolina (BB-55)
+1961 World Yuri Gagarin is the first person in space. | Yuri Gagarin
+1962 NC The Ash Wednesday storm tears up the Outer Banks. | Ash Wednesday Storm of 1962
+1962 US John Glenn orbits the Earth. | John Glenn
+1963 NC The state founds the School of the Arts, the first public arts conservatory in the country. | University of North Carolina School of the Arts
+1963 NC The state sets up its community college system. | North Carolina Community College System
+1963 US President Kennedy is killed in Dallas. | Assassination of John F. Kennedy
+1963 US Dr. King gives his “I Have a Dream” speech. | I Have a Dream
+1964 NC John Coltrane, who was born in Hamlet, records A Love Supreme. | A Love Supreme
+1964 US The Beatles play the Ed Sullivan Show. | The Beatles
+1964 US The Civil Rights Act becomes law. | Civil Rights Act of 1964
+1965 NC IBM says it will build in Research Triangle Park, and other big employers follow. | Research Triangle Park
+1965 US The first U.S. combat troops land in Vietnam. | Vietnam War
+1965 US Medicare becomes law. | Medicare (United States)
+1966 NC Congress sets up Cape Lookout National Seashore. | Cape Lookout National Seashore
+1966 US Star Trek goes on the air. | Star Trek: The Original Series
+1967 US The first Super Bowl is played. | Super Bowl I
+1967 World A surgeon in South Africa does the first human heart transplant. | Christiaan Barnard
+1968 NC The Andy Griffith Show ends as the most watched show in the country. | The Andy Griffith Show
+1968 US Dr. King is killed in Memphis. | Assassination of Martin Luther King Jr.
+1968 World Apollo 8 flies around the Moon. | Apollo 8
+1969 US Woodstock draws more than 400,000 people. | Woodstock
+1969 World Apollo 11 lands on the Moon. | Apollo 11
+1970 NC A total solar eclipse crosses eastern North Carolina in March. | Solar eclipse of March 7, 1970
+1970 US The first Earth Day is held. | Earth Day
+1971 NC The Supreme Court backs school busing in a case from Charlotte. | Swann v. Charlotte-Mecklenburg Board of Education
+1971 US The voting age drops to 18. | Twenty-sixth Amendment to the United States Constitution
+1972 US Burglars are caught at the Watergate. | Watergate scandal
+1972 World Apollo 17 makes the last Moon landing of the program. | Apollo 17
+1973 NC The wreck of the USS Monitor is found off Cape Hatteras. | USS Monitor
+1973 US An oil embargo leads to gas lines. | 1973 oil crisis
+1974 NC The state zoo opens near Asheboro. | North Carolina Zoo
+1974 NC NC State ends UCLA’s run and wins the national basketball title. | 1973–74 NC State Wolfpack men's basketball team
+1974 US The national speed limit is cut to 55. | National Maximum Speed Law
+1974 US President Nixon resigns. | Watergate scandal
+1975 US Jaws is the summer’s big movie. | Jaws (film)
+1975 World The Vietnam War ends. | Vietnam War
+1976 NC Congress protects part of the New River and stops a planned dam. | New River (Kanawha River tributary)
+1976 US The country turns 200. | United States Bicentennial
+1977 NC Voters let the governor serve two terms in a row, and Jim Hunt is the first to do it. | Governor of North Carolina
+1977 US Star Wars opens in theaters. | Star Wars (film)
+1978 NC Oil with PCBs in it is dumped along 240 miles of state roads. | Warren County PCB Landfill
+1978 World The first test-tube baby is born in England. | Louise Brown
+1979 US Reactor trouble at Three Mile Island makes the news. | Three Mile Island accident
+1979 World Sony brings out the Walkman. | Walkman
+1980 US Mount St. Helens erupts. | 1980 eruption of Mount St. Helens
+1980 US CNN goes on the air. | CNN
+1981 US Columbia is the first space shuttle to fly. | STS-1
+1981 US IBM brings out its personal computer. | IBM Personal Computer
+1982 NC Michael Jordan’s shot wins UNC the national title. | 1982 NCAA Division I men's basketball tournament
+1982 NC Warren County protests a PCB landfill, an early fight for environmental justice. | Warren County PCB Landfill
+1983 NC NC State wins the national title on a dunk at the buzzer. | 1983 NCAA Division I men's basketball championship game
+1983 US Sally Ride is the first American woman in space. | Sally Ride
+1984 NC Tornadoes cross the Carolinas on March 28 and kill 57 people. | 1984 Carolinas tornado outbreak
+1984 US Apple brings out the Macintosh. | Mac (computer)
+1985 NC Hurricane Gloria hits the Outer Banks. | Hurricane Gloria
+1985 World The wreck of the Titanic is found. | Wreck of the Titanic
+1986 NC The shuttle Challenger is lost. Its pilot, Michael Smith, was from Beaufort. | Michael J. Smith
+1986 World A reactor explodes at Chernobyl. | Chernobyl disaster
+1987 NC Dirty Dancing, filmed partly at Lake Lure, opens in theaters. | Dirty Dancing
+1987 US The stock market drops 22 percent in one day. | Black Monday (1987)
+1988 NC The Charlotte Hornets play their first season. | Charlotte Hornets
+1988 NC Bull Durham opens in theaters. | Bull Durham
+1989 NC Hurricane Hugo hits Charlotte, 200 miles from the coast. | Hurricane Hugo
+1989 World The Berlin Wall falls. | Fall of the Berlin Wall
+1990 US The Hubble Space Telescope goes into orbit. | Hubble Space Telescope
+1990 World Nelson Mandela is freed in South Africa. | Nelson Mandela
+1991 NC A fire at a chicken plant in Hamlet kills 25 workers. | Hamlet chicken processing plant fire
+1991 World The Soviet Union breaks up. | Dissolution of the Soviet Union
+1991 World The World Wide Web opens to the public. | World Wide Web
+1992 NC Bank of America’s 60-story tower is finished in Charlotte. | Bank of America Corporate Center
+1992 US The Mall of America opens. | Mall of America
+1993 NC The Storm of the Century buries the mountains in snow. | 1993 Storm of the Century
+1993 NC Charlotte gets an NFL team, the Panthers. | Carolina Panthers
+1994 World Nelson Mandela becomes president of South Africa. | Nelson Mandela
+1994 World The Channel Tunnel joins England and France. | Channel Tunnel
+1995 NC The Carolina Panthers play their first season. | 1995 Carolina Panthers season
+1995 US Amazon starts selling books online. | Amazon (company)
+1996 NC Hurricane Fran hits Cape Fear and moves inland to Raleigh. | Hurricane Fran
+1996 NC Divers find what turns out to be Blackbeard’s ship near Beaufort. | Queen Anne's Revenge
+1996 US Atlanta hosts the Summer Olympics. | 1996 Summer Olympics
+1997 NC The Hartford Whalers move south and become the Carolina Hurricanes. | Carolina Hurricanes
+1997 World The first Harry Potter book comes out. | Harry Potter and the Philosopher's Stone
+1998 NC A merger puts the head office of Bank of America in Charlotte. | Bank of America
+1998 US Google is founded. | Google
+1999 NC Hurricane Floyd floods eastern North Carolina. | Hurricane Floyd
+1999 NC The Cape Hatteras Lighthouse is moved 2,900 feet back from the ocean. | Cape Hatteras Lighthouse
+2000 NC A January storm drops 20 inches of snow on Raleigh. | January 2000 North American blizzard
+2000 World The first crew moves into the International Space Station. | Expedition 1
+2001 NC Dale Earnhardt, of Kannapolis, is killed at the Daytona 500. | Dale Earnhardt
+2001 US Terrorists attack on September 11. | September 11 attacks
+2002 NC A December ice storm knocks out power to 1.8 million people. | North Carolina ice storm of 2002
+2002 NC The Carolina Hurricanes reach the Stanley Cup final for the first time. | 2002 Stanley Cup Final
+2002 World Twelve countries start using euro coins and bills. | Euro
+2003 NC Hurricane Isabel cuts a new inlet through Hatteras Island. | Hurricane Isabel
+2003 NC The state marks 100 years since the first flight. | Wright Brothers National Memorial
+2004 NC Hurricanes Frances and Ivan flood the mountains. | Hurricane Frances
+2004 US Facebook starts at Harvard. | Facebook
+2005 NC The state approves a lottery. | North Carolina Education Lottery
+2005 US Hurricane Katrina floods New Orleans. | Hurricane Katrina
+2006 NC The Carolina Hurricanes win the Stanley Cup. | 2006 Stanley Cup Final
+2006 US Twitter starts. | X (social network)
+2007 US Apple brings out the first iPhone. | IPhone (1st generation)
+2007 World The last Harry Potter book comes out. | Harry Potter and the Deathly Hallows
+2008 NC Wachovia, based in Charlotte, is sold to Wells Fargo in the financial crisis. | Wachovia
+2008 US Barack Obama is elected president. | 2008 United States presidential election
+2009 NC A jet bound for Charlotte lands safely on the Hudson River. | US Airways Flight 1549
+2009 World Usain Bolt runs 100 meters in 9.58 seconds. | Usain Bolt
+2010 NC The NASCAR Hall of Fame opens in Charlotte. | NASCAR Hall of Fame
+2010 US Oil spills for months from the Deepwater Horizon well. | Deepwater Horizon oil spill
+2011 NC Tornadoes cross the state on April 16 and kill 24 people. | Tornado outbreak of April 14–16, 2011
+2011 NC Hurricane Irene cuts through Hatteras Island. | Hurricane Irene
+2011 US The last space shuttle lands. | STS-135
+2012 NC The Hunger Games, filmed in western North Carolina, opens in theaters. | The Hunger Games (film)
+2012 World The Curiosity rover lands on Mars. | Curiosity (rover)
+2013 NC Charlotte’s NBA team gets the OK to be the Hornets again. | Charlotte Hornets
+2013 World A meteor blows up over Chelyabinsk, Russia. | Chelyabinsk meteor
+2014 NC Coal ash spills into the Dan River at Eden. | 2014 Dan River coal ash spill
+2014 NC Pinehurst hosts the men’s and women’s U.S. Opens back to back. | 2014 U.S. Open (golf)
+2015 NC The Panthers go 15-1. | 2015 Carolina Panthers season
+2015 World New Horizons flies past Pluto. | New Horizons
+2016 NC Hurricane Matthew floods Lumberton and much of the coastal plain. | Hurricane Matthew
+2016 US The Cubs win the World Series for the first time since 1908. | 2016 World Series
+2017 NC A total solar eclipse crosses the state’s western tip in August. | Solar eclipse of August 21, 2017
+2017 NC UNC wins its sixth NCAA basketball title. | 2017 NCAA Division I men's basketball championship game
+2018 NC Hurricane Florence stalls over eastern North Carolina. | Hurricane Florence
+2018 World Rescuers get twelve boys and their coach out of a flooded cave in Thailand. | Tham Luang cave rescue
+2019 NC Hurricane Dorian floods Ocracoke. | Hurricane Dorian
+2019 World The first picture of a black hole comes out. | Event Horizon Telescope
+2020 NC A magnitude 5.1 earthquake shakes Sparta. | 2020 Sparta earthquake
+2020 World COVID-19 spreads around the world. | COVID-19 pandemic
+2021 NC Tropical Storm Fred floods Haywood County. | Tropical Storm Fred (2021)
+2021 World A container ship blocks the Suez Canal for six days. | 2021 Suez Canal obstruction
+2022 NC UNC beats Duke in the Final Four, in Coach K’s last game. | Mike Krzyzewski
+2022 World Russia invades Ukraine. | Russo-Ukrainian war (2022–present)
+2022 World The Webb telescope sends back its first pictures. | James Webb Space Telescope
+2023 US Barbie and Oppenheimer open the same day. | Barbenheimer
+2023 World India lands a spacecraft near the Moon’s south pole. | Chandrayaan-3
+2024 NC Hurricane Helene floods the western part of the state. | Hurricane Helene
+2024 World Paris hosts the Summer Olympics. | 2024 Summer Olympics
+2025 NC Tropical Storm Chantal floods central North Carolina. | Tropical Storm Chantal (2025)
+2025 World Leo XIV is the first pope from the United States. | Pope Leo XIV
+2026 US The country turns 250. | United States Semiquincentennial
+2026 World Artemis II takes four people around the Moon. | Artemis II

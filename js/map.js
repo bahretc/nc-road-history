@@ -1,6 +1,7 @@
 // The map itself: where you are looking, touch and mouse, and the three layers of canvas (land, roads, names).
 import { toPlane, line, pathOf } from './geo.js';
 import { Painter, Flat } from './gl.js';
+import { paintShield, shieldSize } from './shield.js';
 
 const STATE = { x: 1734000, y: 536000, w: 2700000, h: 1040000 }, LIMIT = { x0: 100000, x1: 3400000, y0: -250000, y1: 1350000 };
 const NEAREST = 1 / 10; // px per foot at full zoom; NCDOT's lines are thinned to 45 ft here
@@ -25,7 +26,7 @@ export function createMap(stage, S, D, on) {
   // --- colors come from style.css, so the panel and the map always agree ---
   function colors() {
     const s = getComputedStyle(document.documentElement);
-    for (const n of ['paper', 'ink', 'soft', 'sea', 'seaink', 'land', 'away', 'county', 'state', 'i', 'us', 'nc', 'sr', 'dirt', 'new', 'rail', 'home', 'bridge', 'town', 'plan', 'mark', 'd0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']) C[n] = s.getPropertyValue('--' + n).trim();
+    for (const n of ['paper', 'ink', 'soft', 'sea', 'seaink', 'land', 'away', 'county', 'state', 'i', 'us', 'nc', 'sr', 'dirt', 'new', 'rail', 'home', 'bridge', 'town', 'plan', 'mark', 'blue', 'd0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']) C[n] = s.getPropertyValue('--' + n).trim();
     C.dark = s.colorScheme === 'dark'; tint(); landKey = ''; chips.clear(); ask();
   }
   const tint = () => {
@@ -72,7 +73,12 @@ export function createMap(stage, S, D, on) {
     };
     flight = requestAnimationFrame(step);
   }
-  const fit = ([x0, y0, x1, y1], ms, most = NEAREST / 2) => fly({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: Math.min(most, (w - 60) / Math.max(1, x1 - x0), (h - 150) / Math.max(1, y1 - y0)) }, ms);
+  // bring a box into the part of the map that nothing covers: on.covered() gives the pixels taken at the top, right, bottom and left
+  function fit([x0, y0, x1, y1], ms, most = NEAREST / 2) {
+    let [a, b, c, d] = on.covered?.() || [0, 0, 0, 0]; if (h - a - c < 90) a = c = 0; if (w - b - d < 120) b = d = 0;
+    const W = w - b - d - 48, H = h - a - c - 44, k = clamp(Math.min(most, W / Math.max(1, x1 - x0), H / Math.max(1, y1 - y0)), least(), NEAREST);
+    fly({ x: (x0 + x1) / 2 - (d - b) / 2 / k, y: (y0 + y1) / 2 + (a - c) / 2 / k, k }, ms);
+  }
   const home = ms => { fly({ x: STATE.x, y: STATE.y, k: Math.min(w / STATE.w, h / STATE.h) * .97 }, ms); moved = false; };
 
   // --- fingers, mouse, keys ---
@@ -85,7 +91,7 @@ export function createMap(stage, S, D, on) {
   });
   names.addEventListener('pointermove', e => {
     const p = spot(e), was = down.get(e.pointerId);
-    if (!was) { if (e.pointerType === 'mouse') on.hover?.(...toWorld(p.x, p.y)); return; }
+    if (!was) { if (e.pointerType === 'mouse') on.hover?.(...toWorld(p.x, p.y), p); return; }
     if (down.size === 1) {
       if (!start.far && Math.hypot(p.x - start.x, p.y - start.y) < 7) return;
       if (!start.far) { start.far = true; was.x = p.x; was.y = p.y; names.classList.add('drag'); }
@@ -104,7 +110,7 @@ export function createMap(stage, S, D, on) {
     if (!start.far && e.type === 'pointerup') {
       const twice = e.timeStamp - lastTap < 300; lastTap = twice ? 0 : e.timeStamp; clearTimeout(tapWait);
       if (twice) { const [x, y] = toWorld(p.x, p.y), k = cam.k * 2.2; fly({ k, x: x - (p.x - w / 2) / Math.min(k, NEAREST), y: y + (p.y - h / 2) / Math.min(k, NEAREST) }, 300); }
-      else tapWait = setTimeout(() => on.tap(...toWorld(p.x, p.y), e.pointerType === 'mouse' ? 9 : 20), 230);
+      else tapWait = setTimeout(() => on.tap(...toWorld(p.x, p.y), e.pointerType === 'mouse' ? 12 : 26), 230);
       return;
     }
     const a = trail[0], b = trail.at(-1); // let go while moving: glide to a stop
@@ -113,6 +119,7 @@ export function createMap(stage, S, D, on) {
     const glide = now => { const dt = Math.min(40, now - t0), f = .995 ** dt; t0 = now; cam.x -= vx * dt / cam.k; cam.y += vy * dt / cam.k; vx *= f; vy *= f; look(); if (Math.hypot(vx, vy) > .02) flight = requestAnimationFrame(glide); };
     flight = requestAnimationFrame(glide);
   };
+  names.addEventListener('pointerleave', () => on.hover?.());
   names.addEventListener('pointerup', lift); names.addEventListener('pointercancel', lift);
   names.addEventListener('wheel', e => { e.preventDefault(); cancelAnimationFrame(flight); moved = true; const p = spot(e), px = e.deltaY * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 400 : 1); zoomAt(p.x, p.y, Math.exp(-clamp(px, -240, 240) * (e.ctrlKey ? .01 : .0018))); }, { passive: false });
   names.addEventListener('keydown', e => {
@@ -158,12 +165,18 @@ export function createMap(stage, S, D, on) {
   function drawRoads() {
     P.size(w, h, dpr); P.clear();
     const z = at() ** 1.25, far = feet() > 420, W = [mix(1.9, 9, z), mix(1.15, 7, z), mix(.66, 5.5, z), mix(.42, 3.6, z), mix(.42, 3.6, z)], a = mix(.62, 1, clamp(z * 2.4, 0, 1));
-    const style = { w: W, c: [hex(C.i, S.on.i ? 1 : 0), hex(C.us, S.on.us ? 1 : 0), hex(C.nc, S.on.nc ? mix(.8, 1, clamp(z * 2.4, 0, 1)) : 0), hex(C.sr, S.on.sr ? a : 0), hex(C.dirt, S.on.sr ? a : 0)], fresh: hex(C.new), edge: hex(C.land, .75), dated: !S.on.undated, grow: S.playing };
+    const F = S.focus?.road ? S.focus : null, grow = S.playing || S.gliding, land = hex(C.land), pale = (c, much) => hex(c).map((v, i) => i < 3 ? mix(land[i], v, much) : 1);
+    const col = (k, on, alpha, much) => !on ? hex(C[k], 0) : F?.alone ? pale(C[k], much) : hex(C[k], alpha); // in a story the other roads fade toward the land
+    const style = { w: W, c: [col('i', S.on.i, 1, .4), col('us', S.on.us, 1, .4), col('nc', S.on.nc, mix(.8, 1, clamp(z * 2.4, 0, 1)), .4), col('sr', S.on.sr, a, .3), col('dirt', S.on.sr, a, .3)], fresh: hex(C.new, F?.alone ? 0 : 1), edge: hex(C.land, F?.alone ? .3 : .75), dated: !S.on.undated, grow };
+    const one = F && { w: W.map(v => Math.max(v, F.alone ? 3 : 2.2)), c: ['i', 'us', 'nc', 'sr', 'dirt'].map(k => hex(C[k])), fresh: hex(C.new), edge: hex(C.mark), dated: false, grow };
+    const ghost = F?.alone && { ...one, w: Array(5).fill(mix(1.8, 4, z)), c: Array(5).fill(pale(C.soft, .58)), grow: false }; // where it will run
     for (const [x0, x1, t] of split()) {
       P.slice(x0, x1);
       if (S.on.homes) P.points(cam, t, 'homes', { px: clamp(1.05 + z * 4, 1, 4), col: hex(C.home, far ? .6 : .75), fresh: hex(C.home, .95) });
+      if (S.over) P.roads(cam, 9999, 'over', { ...style, edge: hex(C.mark), dated: false, c: style.c.map(() => [1, 1, 1, 1]) }, mix(2.4, 4, z));
       if (S.on.sr) P.roads(cam, t, 'back', style);
       P.roads(cam, t, 'main', style, mix(.9, 1.5, z)); P.roads(cam, t, 'main', style);
+      if (F) { if (ghost) P.roads(cam, 9999, 'focus', ghost); else P.roads(cam, 9999, 'part', one, mix(4.5, 6, z)); P.roads(cam, t, 'focus', one, mix(1.8, 3, z)); P.roads(cam, t, 'focus', one); }
       if (S.on.bridges) P.points(cam, t, 'bridges', { px: mix(1.8, 11, z), col: hex(C.bridge, .9), fresh: hex(C.new), square: true });
     }
   }
@@ -172,16 +185,8 @@ export function createMap(stage, S, D, on) {
   const chips = new Map();
   function chip(name) {
     if (chips.has(name)) return chips.get(name);
-    const [kind, ...r] = name.replace('I-', 'I ').split(' '), n = r[0], wide = n.length > 2, H = 21, B = kind === 'I' ? (wide ? 25 : 21) : kind === 'US' ? (wide ? 25 : 21) : wide ? 29 : 23, V = kind === 'NC' ? B * .86 : H;
-    const c = document.createElement('canvas'), d = Math.max(2, dpr), x = c.getContext('2d'); c.width = (B + 4) * d; c.height = (V + 4) * d; x.scale(d, d); x.translate(2, 2); x.lineWidth = 1.2; x.lineJoin = 'round';
-    if (kind === 'NC') { x.beginPath(); x.moveTo(B / 2, 0); x.lineTo(B, V / 2); x.lineTo(B / 2, V); x.lineTo(0, V / 2); x.closePath(); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#14171a'; x.stroke(); }
-    else {
-      x.beginPath(); x.moveTo(B / 2, 1.6); x.quadraticCurveTo(B * .7, 2.6, B * .83, .4); x.quadraticCurveTo(B * 1.09, H * .36, B * .93, H * .64); x.quadraticCurveTo(B * .82, H * .87, B / 2, H); x.quadraticCurveTo(B * .18, H * .87, B * .07, H * .64); x.quadraticCurveTo(-B * .09, H * .36, B * .17, .4); x.quadraticCurveTo(B * .3, 2.6, B / 2, 1.6); x.closePath();
-      if (kind === 'I') { x.fillStyle = '#0b4ea2'; x.fill(); x.save(); x.clip(); x.fillStyle = '#b3202c'; x.fillRect(-2, -2, B + 4, H * .33); x.fillStyle = '#fff'; x.fillRect(-2, H * .3, B + 4, 1.1); x.restore(); x.strokeStyle = '#fff'; x.stroke(); }
-      else { x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#14171a'; x.stroke(); }
-    }
-    x.fillStyle = kind === 'I' ? '#fff' : '#14171a'; x.font = `750 ${kind === 'NC' ? (wide ? 10 : 11) : wide ? 10.5 : 12}px Overpass, Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, B / 2, (kind === 'I' ? H * .62 : V / 2) + 1);
-    const o = { c, w: B + 4, h: V + 4 }; chips.set(name, o); return o;
+    const [b, v] = shieldSize(name), c = document.createElement('canvas'), d = Math.max(2, dpr), x = c.getContext('2d'); c.width = (b + 4) * d; c.height = (v + 4) * d; x.scale(d, d); x.translate(2, 2); paintShield(x, name);
+    const o = { c, w: b + 4, h: v + 4 }; chips.set(name, o); return o;
   }
 
   const size = (n, ft) => ft < 260 ? 3 : Math.max(1.5, Math.sqrt(n) / 88 * clamp(1.75 - ft / 7000, .8, 1.6));
@@ -214,16 +219,17 @@ export function createMap(stage, S, D, on) {
           for (const side of [1, -1]) { const a = side > 0 ? s.px + s.r + 4 : s.px - s.r - 4 - tw, b = [a, s.py - 8, a + tw, s.py + 8]; if (b[2] < x0 || b[0] > x1 || (S.compare && (b[0] < x0 + 3 || b[2] > x1 - 3)) || !free(...b, pad)) continue; T.textAlign = 'left'; text(s.k.n, a, s.py + 1, T.font, C.ink); taken.push(b, [s.px - s.r, s.py - s.r, s.px + s.r, s.py + s.r]); break; }
         }
       }
-      const kinds = ft > 2600 ? 0 : ft > 700 ? 1 : 2, near = new Map();
-      for (const m of D.main.marks) {
-        if (m.c > kinds || !S.on[['i', 'us', 'nc'][m.c]] || m.y >= t || (m.h > 1 && !S.on.undated) || m.len < (ft > 700 ? 16 : 26) * ft) continue;
+      const kinds = ft > 2600 ? 0 : ft > 700 ? 1 : 2, near = new Map(), own = S.focus?.marks || [];
+      for (const m of S.focus?.alone ? own : [...own, ...D.main.marks]) {
+        if (!m.own && (m.c > kinds || !S.on[['i', 'us', 'nc'][m.c]] || (m.h > 1 && !S.on.undated) || m.len < (ft > 700 ? 16 : 26) * ft) || m.y >= t) continue;
         const [px, py] = toScreen(m.x, m.y0); if (px < x0 + 8 || px > x1 - 8 || py < 8 || py > h - 8) continue;
         const list = near.get(m.n) || []; if (list.some(q => Math.hypot(q[0] - px, q[1] - py) < 210)) continue;
         const c = chip(m.n), b = [px - c.w / 2, py - c.h / 2, px + c.w / 2, py + c.h / 2]; if (!free(...b, 3)) continue;
         T.drawImage(c.c, b[0], b[1], c.w, c.h); taken.push(b); list.push([px, py]); near.set(m.n, list);
       }
       if (S.on.counties && ft < 1500) { T.textAlign = 'center'; for (const u of alive(t)) { const [px, py] = toScreen(...u.at); if (px < x0 || px > x1 || py < 0 || py > h) continue; T.font = '600 13px Overpass, Arial, sans-serif'; const q = T.measureText(u.n).width / 2, b = [px - q, py - 8, px + q, py + 8]; if (!free(...b, 2)) continue; T.globalAlpha = .85; text(u.n, px, py, T.font, C.soft); T.globalAlpha = 1; taken.push(b); } }
-      if (S.pick?.at) { const [px, py] = toScreen(...S.pick.at); T.beginPath(); T.arc(px, py, 7, 0, 7); T.fillStyle = C.mark; T.fill(); T.lineWidth = 2.5; T.strokeStyle = '#14171a'; T.stroke(); }
+      if (S.me) { const [px, py] = toScreen(...S.me); T.beginPath(); T.arc(px, py, 7, 0, 7); T.fillStyle = C.blue; T.fill(); T.lineWidth = 2.5; T.strokeStyle = '#fff'; T.stroke(); }
+      if (S.pick?.at) { const [px, py] = toScreen(...S.pick.at); T.beginPath(); if (S.pick.pin) { T.moveTo(px, py); T.bezierCurveTo(px - 3, py - 9, px - 11, py - 13, px - 11, py - 22); T.arc(px, py - 22, 11, Math.PI, 0); T.bezierCurveTo(px + 11, py - 13, px + 3, py - 9, px, py); T.closePath(); } else T.arc(px, py, 7, 0, 7); T.fillStyle = C.mark; T.fill(); T.lineWidth = 2.2; T.strokeStyle = '#14171a'; T.stroke(); if (S.pick.pin) { T.beginPath(); T.arc(px, py - 22, 3.8, 0, 7); T.fillStyle = '#14171a'; T.fill(); } }
       T.restore();
     }
     if (S.compare) { T.fillStyle = C.ink; T.fillRect(S.split * w - 1.5, 0, 3, h); }
@@ -234,9 +240,9 @@ export function createMap(stage, S, D, on) {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', colors); new MutationObserver(colors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   return {
-    cam, ask, fly, fit, home, zoomBy, colors, feet, toScreen, toWorld, alive, people, census, painter: P,
+    cam, ask, fly, fit, home, dot: (k, t) => size(k.count(Math.min(t - 1, 2020)), feet()), zoomBy, colors, feet, toScreen, toWorld, alive, people, census, painter: P,
     get size() { return [w, h]; }, get moved() { return moved; }, set moved(v) { moved = v; },
     relief(img, m) { raw = { img, m }; tint(); landKey = ''; ask(); },
-    draw() { if (!w || !dirty) return; dirty = 0; drawLand(); drawRoads(); drawNames(); },
+    draw() { if (!w || !dirty) return; dirty = 0; drawLand(); drawRoads(); drawNames(); on.drawn?.(); },
   };
 }

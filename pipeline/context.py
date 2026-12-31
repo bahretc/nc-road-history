@@ -187,8 +187,10 @@ def bridges():
     fix = lambda s: re.sub(r"\b(Us|Nc|Sr|I|Ns|Csx|Ne|Nw|Sw|Se)(?=[-\d ]|$)", lambda m: m.group().upper(), clean(s).title()).replace("'S", "'s")
     on = [fix(v) for v in d.FACILITY_CARRIED_007]
     over = [fix(v) for v in d.FEATURES_DESC_006A]
+    ft = pd.to_numeric(d.STRUCTURE_LEN_MT_049, errors="coerce").fillna(0) * 3.28084
     xy = np.column_stack([x, yy])[order]
-    write("bridges.json", {"g": pack2(xy, 20), "y": steps([int(y.iloc[i]) for i in order]), "on": [on[i] for i in order], "over": [over[i] for i in order]})
+    write("bridges.json", {"g": pack2(xy, 20), "y": steps([int(y.iloc[i]) for i in order]), "on": [on[i] for i in order], "over": [over[i] for i in order],
+                           "len": [int(round(ft.iloc[i])) for i in order]})
     dec = collections.Counter(int(v) // 10 * 10 for v in y)
     print("by decade", dict(sorted(dec.items())))
 

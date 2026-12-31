@@ -1,0 +1,230 @@
+# Interstates. The map page reads this file as it is, so an edit here shows up on the site as soon as it is saved to main.
+#
+# A blank line goes between routes. Each one starts with its number, a bar, and the Wikipedia article most of it came from.
+# The next line is the summary at the top of the pop-up. After that, one line for each event: a year, what happened, and in
+# brackets the counties to show. No brackets means the whole route. A decade works too, like 1950s.
+
+I-26 | Interstate 26 in North Carolina
+Comes up from South Carolina at Saluda, passes Hendersonville and Asheville, and crosses the mountains into Tennessee. The climb through Madison County was the last big piece.
+1956 The Interstate Act pays for a national system, and this route is part of the state’s share.
+1966 The first piece opens near Hendersonville, from NC 280 to US 25. [Henderson]
+1969 Open north to I-40 at Asheville, and open in Polk County from South Carolina to Columbus. [Buncombe,Henderson,Polk]
+1973 Open south to Saluda. [Henderson]
+1976 The climb between Saluda and Columbus is finished, and the road is open all the way from South Carolina to Asheville. [Polk]
+2003 Nine miles open over the mountains north of Mars Hill, to the Tennessee line at Sams Gap. [Madison]
+2019 Work starts on widening it from Asheville to Hendersonville. [Buncombe,Henderson]
+2023 Work starts on the I-26 Connector, which will carry it past downtown Asheville over a new river crossing. [Buncombe]
+
+I-40 | Interstate 40 in North Carolina
+The longest Interstate in the state, 420 miles from the Tennessee line through Asheville, Winston-Salem, Greensboro, Durham and Raleigh to Wilmington. It took 32 years to open. The Pigeon River Gorge was the hardest part to build and is still the hardest to keep open.
+1956 The Interstate Act passes. The state’s share has I-40 stopping at Greensboro.
+1958 The first Interstate signs in the state go up on 3 miles in Winston-Salem, a freeway built for other routes a few years before. [Forsyth]
+1961 About 26 miles open past Morganton. [Burke]
+1964 Twelve miles open east of Clyde. [Haywood]
+1968 The gorge road to Tennessee opens after 10 years of blasting. Its tunnels are the first on any Interstate east of the Mississippi. [Haywood]
+1969 The government agrees to take I-40 on past Greensboro to Raleigh and I-95.
+1971 The first piece in the Triangle opens, from Research Triangle Park toward Raleigh. [Wake,Durham]
+1978 The state picks Wilmington over Morehead City for the east end, after years of argument.
+1982 The original route, Tennessee to Greensboro, is finished with the grade at Old Fort. [McDowell]
+1985 A rockslide buries a tunnel entrance in the gorge. [Haywood]
+1990 Governor Jim Martin cuts the ribbon on June 29, and I-40 is open from Raleigh to Wilmington. [Johnston,Sampson,Duplin]
+1992 Moved to a 21-mile bypass on the south side of Winston-Salem. [Forsyth]
+2008 Moved to the new Greensboro loop in February, then moved back in September after people complain. [Guilford]
+2018 The Fortify rebuild of the Beltline side of Raleigh is finished after five years. [Wake]
+2024 Hurricane Helene washes the eastbound lanes into the Pigeon River and closes the gorge. [Haywood]
+
+I-42 | Interstate 42 (North Carolina)
+The number for the US 70 corridor from I-40 near Raleigh to the port at Morehead City. It is open in pieces, at Clayton and Goldsboro, with more being built at Kinston, New Bern and Havelock.
+1991 Planning starts on a bypass at Clayton. [Johnston]
+2008 The Clayton Bypass opens in June, held up for years by an endangered mussel and then finished early because of a drought. [Johnston]
+2011 The first piece of the Goldsboro Bypass opens in December. [Wayne]
+2016 The whole Goldsboro Bypass is open in May. The number I-42 is approved the same month. [Wayne,Lenoir]
+2022 The number goes on the open pieces, on paper. The signs follow in 2024 and 2025. [Johnston,Wayne]
+
+I-73 | Interstate 73 in North Carolina
+Part of a plan for a road from Michigan to the South Carolina coast. In North Carolina it is mostly US 220 rebuilt as a freeway.
+1991 Congress puts a new route from Detroit to Charleston in the highway bill.
+1995 The Senate agrees to North Carolina’s plan to run I-73 and I-74 together through the middle of the state.
+1997 The first I-73 signs go up on a new freeway south of Asheboro. [Randolph,Montgomery]
+2008 The southwest side of the Greensboro loop opens in February, and so does a freeway from Candor to Ellerbe. [Guilford,Montgomery,Richmond]
+2012 The older freeway from Asheboro to Greensboro is approved as I-73. [Randolph,Guilford]
+2017 A new piece opens past the Greensboro airport to US 220. [Guilford,Rockingham]
+2025 The Rockingham bypass opens on January 28. [Richmond]
+
+I-74 | Interstate 74 in North Carolina
+Comes in from Virginia near Mount Airy and is meant to end at the coast. It is open in four separate pieces.
+1995 Congress picks a route across North Carolina for a road that had stopped in Ohio.
+1997 The first signs go up with I-73, south of Asheboro. [Randolph,Montgomery]
+1998 A short freeway off I-77 near Mount Airy is renumbered I-74. [Surry]
+2008 Nineteen miles opens in September from Maxton to NC 41, named the American Indian Highway. [Robeson]
+2012 Signed from High Point to Winston-Salem in October. [Guilford,Forsyth,Randolph]
+2013 Eight miles of new road opens to Randleman in June. [Randolph]
+2026 The Winston-Salem beltway opens as far as the old end of I-74 in September. [Forsyth]
+
+I-77 | Interstate 77 in North Carolina
+Runs from Charlotte past Lake Norman, Statesville and Elkin, then up the Blue Ridge into Virginia.
+1956 The Interstate Act passes, and a route from Charlotte north is on the map.
+1964 The government adds 2 miles. A few years later it extends the route from downtown Charlotte to South Carolina. [Mecklenburg]
+1966 The first long stretch opens, 23 miles in Iredell County. [Iredell]
+1968 Open past Davidson and Cornelius, beside the new Lake Norman. [Mecklenburg,Iredell]
+1972 Open from Huntersville to Elkin. [Mecklenburg,Iredell,Yadkin]
+1975 The gap from Cornelius into Charlotte is closed. [Mecklenburg]
+1977 The mountain section to Virginia opens, and the road is done. [Surry]
+2004 Carpool lanes open on 9 miles north of Charlotte in December, the first in the state. [Mecklenburg]
+2019 Toll lanes run by a private company open from Charlotte to Mooresville. [Mecklenburg,Iredell]
+
+I-85 | Interstate 85 in North Carolina
+The main street of the Piedmont, through Gastonia, Charlotte, Salisbury, Greensboro, Durham and Henderson. Parts of it were built before there was an Interstate system.
+1949 The state starts building the freeway pieces that will become I-85.
+1955 An 80-mile expressway from Lexington to Hillsborough is finished, before the Interstate Act. [Davidson,Guilford,Alamance,Orange]
+1958 The Charlotte Bypass opens in September. It is the first I-85 paid for by the Interstate Act. The Lexington bypass and its bridge over the Yadkin opens in June. [Mecklenburg,Rowan]
+1960 Open from Durham to Greensboro, and near the Virginia line. [Durham,Orange,Vance,Warren]
+1961 Open from Charlotte across the Catawba River to Belmont in January. [Mecklenburg,Gaston]
+1965 Open from Charlotte to South Carolina. [Gaston,Cleveland]
+1972 The 16 miles north of Durham opens in January, and the last gap is closed. [Durham,Granville]
+1984 A new road opens between Lexington and Greensboro, and the signs that said “Temporary 85” come down. [Davidson,Randolph,Guilford]
+1997 Eight lanes across Alamance County to Hillsborough. [Alamance,Orange]
+2004 Moved south around Greensboro on the new loop. [Guilford]
+2013 All eight lanes of the new Yadkin River bridge open in March. It replaces a narrow one from the 1950s. [Davidson,Rowan]
+
+I-87 | Interstate 87 (North Carolina)
+A 13-mile freeway east of Raleigh, with plans to take it on to Norfolk. The number is a nod to the Roanoke Colony of 1587 and to NC State, founded in 1887.
+1976 Its west end is part of the Raleigh Beltline, built between here and 1984. [Wake]
+2005 The Knightdale Bypass opens about this time, a freeway for US 64 from the Beltline east. [Wake]
+2013 Approved as I-495, a number that lasts four years. [Wake]
+2015 Congress puts the whole road from Raleigh to Norfolk in the highway bill.
+2017 I-495 becomes I-87 in May. [Wake]
+
+I-95 | Interstate 95 in North Carolina
+The road from New York to Florida crosses the state through Rocky Mount, Wilson, Fayetteville and Lumberton. It stays close to US 301 the whole way.
+1956 The Interstate Act passes, with this route on the map beside US 301.
+1958 The first sections open, in Harnett and Johnston counties. [Harnett,Johnston]
+1961 Open from Fayetteville to Kenly by this year. [Cumberland,Harnett,Johnston]
+1964 Open near Lumberton, and from Roanoke Rapids to Virginia. [Robeson,Northampton]
+1969 Open from Roanoke Rapids down to Rocky Mount. [Halifax,Nash]
+1973 Open from St. Pauls to the South Carolina line. [Robeson]
+1978 The gap from Kenly to north of Rocky Mount is closed in November. Until then traffic had to use US 301 through the towns. [Wilson,Nash]
+1980 The bypass around Fayetteville is finished, and the road is done. [Cumberland]
+2003 State officials ask to put toll booths on it to pay for repairs, and Governor Mike Easley says no. The idea comes back in 2010, and no tolls are built.
+2026 Work goes on to widen it to eight lanes from Fayetteville north. [Cumberland,Harnett]
+
+I-95 Business | Interstate 95 in North Carolina
+The old main road through Fayetteville, which is also US 301.
+1978 The number goes on two pieces of US 301 in May, so drivers can follow I-95 through its last gaps. [Cumberland]
+1980 The bypass around Fayetteville opens, and the through traffic leaves this road. [Cumberland]
+
+I-140 | Interstate 140 (North Carolina)
+The bypass around the north and west sides of Wilmington.
+1989 The bypass gets on the state’s building schedule. [New Hanover]
+2005 The bridge over the Northeast Cape Fear River is named for Dan Cameron, a former mayor. [New Hanover]
+2006 The first two pieces open on June 30, from US 17 to I-40 and on to US 421. [New Hanover]
+2014 The Brunswick County side opens, from US 17 to US 74. [Brunswick]
+2017 The last piece opens in December, over the Cape Fear River, and the bypass is done. [New Hanover,Brunswick]
+
+I-240 | Interstate 240 (North Carolina)
+The freeway through downtown Asheville. Its east side goes through Beaucatcher Mountain in an open cut, after a long fight over digging it.
+1952 The Smoky Park Bridge opens over the French Broad River in January. [Buncombe]
+1961 The freeway around downtown opens in the early 1960s, from Beaucatcher Tunnel west. [Buncombe]
+1968 The second half of the Smoky Park Bridge opens. [Buncombe]
+1977 Crews start cutting down through Beaucatcher Mountain, 3 million cubic yards of rock. [Buncombe]
+1980 The cut is finished in October, and I-240 signs go up the next day on the west side. [Buncombe]
+1982 Open through the cut to I-40 on the east side by this year. [Buncombe]
+1995 Named the Billy Graham Freeway. [Buncombe]
+
+I-277 | Interstate 277 (North Carolina)
+The loop around uptown Charlotte. Its south side runs through what was Brooklyn, a Black neighborhood the city tore down in the 1960s.
+1968 The north side opens from Graham Street to Central Avenue. [Mecklenburg]
+1973 The north side reaches I-77. [Mecklenburg]
+1975 The north side is named for Stan Brookshire, a former mayor. [Mecklenburg]
+1978 The number I-277 is approved. [Mecklenburg]
+1981 The south side is named for John Belk, another former mayor. [Mecklenburg]
+1988 The south side is finished, and the loop is closed. [Mecklenburg]
+
+I-285 | Interstate 285 (North Carolina)
+The freeway from Lexington to Winston-Salem, which is also US 52.
+1973 The first piece on file opens on the south side of Winston-Salem. [Forsyth]
+1980 The freeway reaches Davidson County. [Forsyth,Davidson]
+1991 The next piece opens toward Lexington, and the rest follows by 1994. [Davidson]
+2005 The number I-285 is approved. [Davidson,Forsyth]
+2018 The road has been fixed up to Interstate rules, and the signs are approved in February. [Davidson,Forsyth]
+
+I-295 | Interstate 295 (North Carolina)
+The Fayetteville Outer Loop, which goes by Fort Bragg.
+2003 The first piece opens in June, from River Road to US 401. [Cumberland]
+2005 The number I-295 is approved for the whole loop. [Cumberland]
+2014 Open to Murchison Road and Bragg Boulevard in August. [Cumberland]
+2016 Open to the All American Freeway in December. [Cumberland]
+2019 Open south to Cliffdale Road in November. [Cumberland]
+2022 A 2-mile piece opens by itself near Parkton in November. [Cumberland,Robeson]
+2024 That piece is tied in to I-95 in July. [Robeson,Cumberland]
+
+I-440 | Interstate 440 (North Carolina)
+The Raleigh Beltline, planned in the early 1950s as a way around the city. The city grew past it.
+1953 Money is set aside for the first piece, on the northeast side. [Wake]
+1962 The west side opens in September, and reaches Hillsborough Street in time for the State Fair. [Wake]
+1963 The north side is finished, from Glenwood Avenue to what is now Capital Boulevard. [Wake]
+1964 Open around to New Bern Avenue. [Wake]
+1976 Open south to Poole Road. [Wake]
+1984 The south side opens in April and closes the loop. It is also I-40. [Wake]
+1991 The whole Beltline is named I-440 on July 16. [Wake]
+2008 The I-440 signs come off the south side, which is I-40 only from then on. [Wake]
+2023 New bridges open in April on the west side, part of widening the oldest section. [Wake]
+
+I-485 | Interstate 485
+The loop around Charlotte. It took 25 years to open 67 miles.
+1967 A short connector opens near the Cabarrus line. It becomes part of the loop 32 years later. [Mecklenburg]
+1988 Governor Jim Martin breaks ground near Pineville in July. [Mecklenburg]
+1990 The first mile and a third opens in November, from US 521 to NC 51. [Mecklenburg]
+1994 Open to I-77, and east to Rea Road. [Mecklenburg]
+1999 The University City side opens. [Mecklenburg]
+2003 The last 12.5 miles on the east side opens. [Mecklenburg]
+2004 Open from I-77 to I-85, past the airport. [Mecklenburg]
+2008 The northwest side opens in December. [Mecklenburg]
+2015 The last section opens June 5 and closes the loop. [Mecklenburg]
+
+I-540 | Interstate 540 (North Carolina)
+The free part of the Raleigh Outer Loop, across the north side of the city. The tolled part is NC 540.
+1976 A Northern Wake Expressway goes on the planning map. [Wake]
+1992 Work starts on the first 3 miles, from I-40 to US 70. [Wake]
+1997 The first piece opens on January 21. [Wake]
+2000 Open east to Creedmoor Road in December. [Wake]
+2002 Open east to US 1 by this year. [Wake]
+2007 The north side is finished in January, down to what is now I-87 at Knightdale. [Wake]
+
+I-587 | Interstate 587 (North Carolina)
+The freeway from Wilson to Greenville. It was built as US 264, and the Interstate number came 30 years later.
+1987 The first 20 miles opens, in Wilson and Pitt counties. [Wilson,Pitt]
+1988 The Greene County piece is added. [Greene]
+1992 The freeway is finished from I-95 to Greenville. [Pitt,Wilson]
+2003 Three more miles opens near Wilson. [Wilson]
+2013 The mayors of Greenville, Kinston and Ayden ask for an Interstate to help bring in jobs. [Pitt]
+2021 The number I-587 is approved in May and made final in November. [Wilson,Greene,Pitt]
+2022 The I-587 signs go up in June. [Wilson,Greene,Pitt]
+
+I-785 | Interstate 785
+The number for a road from Greensboro to Danville. So far it is only on the east side of the Greensboro loop, and the rest is still US 29.
+1997 The number is approved. Counties in both states wanted it to bring in business. [Guilford,Rockingham]
+2004 The first piece of the loop on this side is open about this time. [Guilford]
+2013 The first I-785 signs are approved in July. [Guilford]
+2017 The next 5 miles opens in December, from US 70 to US 29. [Guilford]
+
+I-795 | Interstate 795 (North Carolina)
+The freeway from Wilson to Goldsboro, built to get US 117 off a two-lane road.
+2006 The freeway opens as US 117. [Wilson,Wayne]
+2007 Renumbered I-795, partly so big trucks could use it. The signs go up on November 28. [Wilson,Wayne]
+2010 Repaving is finished. The first pavement started to fail not long after the road opened. [Wilson,Wayne]
+
+I-840 | Interstate 840 (North Carolina)
+The north side of the Greensboro Urban Loop.
+2007 A piece opens in December from I-40 to Bryan Boulevard, near the airport. [Guilford]
+2011 The number I-840 is approved. [Guilford]
+2018 Open to Battleground Avenue in April. [Guilford]
+2020 Open to North Elm Street in December. [Guilford]
+2023 The last piece opens in January and closes the loop. [Guilford]
+
+I-885 | Interstate 885
+The East End Connector and part of the Durham Freeway, joined up as one road from I-40 to I-85.
+1957 US 70 moves to a new freeway on the east side of Durham. It is part of I-885 now. [Durham]
+1959 The city’s street plan calls for an East End Connector. The money goes to the Durham Freeway instead. [Durham]
+1973 The Durham Freeway reaches I-40, with room left for the connector to tie in some day. [Durham]
+2022 The connector opens on June 30, 63 years after it was first drawn. [Durham]
