@@ -239,7 +239,7 @@ function pick(p, at) {
     fill(t.n, `${t.c} County. ${n ? `${num(n)} people in ${y}.` : 'No head count this early.'}`, t.y ? `Incorporated in ${t.y}.` : 'NCDOT’s file has no year of incorporation, so it appears at its first head count.', [old(t.at[0], t.at[1], p.T - 1 | 0)]);
   } else if (p.bridge !== undefined) {
     const i = p.bridge; later('bridges.json').then(b => { const at = [b.xy[i * 2], b.xy[i * 2 + 1]]; S.pick = { at, id: p }; fill(b.on[i], `Over ${b.over[i]}`, `Built in ${b.year[i]}.`, [old(at[0], at[1], b.year[i])]); map.ask(); });
-  } else if (p.rail) { S.pick = { xy: D.rail.filter(r => r.n === p.rail.n && r.y <= p.rail.y).map(r => r.xy), id: p }; fill(p.rail.n ? `${p.rail.n} Railroad` : 'Railroad', '', `Running by ${p.rail.y}, the first map or timetable that shows this piece.`);
+  } else if (p.rail) { S.pick = { xy: D.rail.filter(r => r.n === p.rail.n && r.y <= p.rail.y).map(r => r.xy), id: p }; fill(p.rail.n ? `${p.rail.n} Railroad` : 'Railroad', '', `Running by ${p.rail.y}, the date of the first map that shows this piece.`);
   } else if (p.unit) {
     const u = p.unit, y = map.census(p.T), n = map.people(u, p.T); S.pick = { id: p };
     fill(/Precinct/.test(u.n) ? u.n : `${u.n} County`, `${num(u.a)} square miles.${n ? ` ${num(n)} people in ${y}, ${num(n / u.a)} to the square mile.` : ''}`, `These lines date from ${Math.floor(u.s)}${u.e < 9000 ? ` and changed in ${Math.floor(u.e + .01)}` : ''}.`);
@@ -316,7 +316,7 @@ function about() {
 }
 
 $('#play').addEventListener('click', () => play(!S.playing));
-$('#speed').addEventListener('click', () => { S.speed = { 1: 2, 2: 4, 4: .5, .5: 1 }[S.speed] || 1; $('#speed').textContent = { .5: '½×', 1: '1×', 2: '2×', 4: '4×' }[S.speed]; $('#speed').setAttribute('aria-label', `Speed, ${{ .5: 'half', 1: 'normal', 2: 'double', 4: 'four times' }[S.speed]}`); });
+$('#speed').addEventListener('click', () => { S.speed = { 1: 2, 2: 4, 4: .5, .5: 1 }[S.speed] || 1; const t = { .5: '½×', 1: '1×', 2: '2×', 4: '4×' }[S.speed]; $('#speed').textContent = t; $('#speed').setAttribute('aria-label', `${t} speed`); });
 $('#zin').addEventListener('click', () => map.zoomBy(1.8)); $('#zout').addEventListener('click', () => map.zoomBy(1 / 1.8)); $('#whole').addEventListener('click', () => map.home(600));
 $('#t-layers').addEventListener('click', () => panel('layers')); $('#t-dates').addEventListener('click', () => panel('dates')); $('#side > .x').addEventListener('click', () => panel(null));
 $('#t-table').addEventListener('click', () => table()); $('#table .x').addEventListener('click', () => { table(false); $('#t-table').focus(); });

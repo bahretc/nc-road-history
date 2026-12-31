@@ -29,12 +29,13 @@ export function createMap(stage, S, D, on) {
   }
   const tint = () => {
     if (!raw) return;
-    const { img, m } = raw, c = relief || Object.assign(document.createElement('canvas'), { width: m.w, height: m.h }), x = c.getContext('2d', { willReadFrequently: true });
+    const { img, m } = raw, c = raw.canvas ||= Object.assign(document.createElement('canvas'), { width: m.w, height: m.h }), x = c.getContext('2d', { willReadFrequently: true });
     x.globalCompositeOperation = 'copy'; x.drawImage(img, 0, 0);
     const d = x.getImageData(0, 0, m.w, m.h), a = d.data, base = hex(C.land).map(v => v * 255), lut = [];
     for (let v = 0; v < 256; v++) { const t = (v - 128) / 128; lut.push([0, 1, 2].map(i => t < 0 ? base[i] * (1 + t * (C.dark ? .95 : .62)) : mix(base[i], 255, t * (C.dark ? .16 : .8)))); }
     for (let i = 0; i < a.length; i += 4) { const l = lut[a[i]]; a[i] = l[0]; a[i + 1] = l[1]; a[i + 2] = l[2]; }
-    x.putImageData(d, 0, 0); relief = c;
+    x.putImageData(d, 0, 0); relief ||= c;
+    const my = raw.turn = (raw.turn || 0) + 1; createImageBitmap(c).then(b => { if (my !== raw.turn) return; relief = b; landKey = ''; ask(); }, () => {}); // quicker to draw again and again than the canvas
   };
 
   // --- shapes, kept ready in state plane feet ---

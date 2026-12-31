@@ -2,7 +2,7 @@
 
 base     state outlines (Census), reservoirs with the year the dam was finished (USGS and Corps of Engineers, already cut out
          for github.com/bahretc/old-maps, whose lakes folder fetch.py copies)
-rail     railroads by the date of the first map or timetable that shows them running (Jeremy Atack, 1826-1911)
+rail     railroads by the date of the first map that shows them running (Jeremy Atack, 1826-1911)
 towns    the 550 towns with the year they incorporated (NCDOT), and head counts 1790-2020 (Census, Stanford CESTA, NCDOT)
 homes    one dot for every 40 homes standing today, by the decade they were built (Census ACS, table B25034)
 bridges  bridges and large culverts by the year built (FHWA National Bridge Inventory)
