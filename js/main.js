@@ -196,6 +196,7 @@ function under(x, y, px, T) {
   return [...out.values()].sort((a, b) => a.v - b.v);
 }
 async function tap(x, y, px) {
+  if (opening()) set(S.end - 1); else if (S.playing) play(false);
   const ft = map.feet(), on = S.on, T = timeAt(x), telling = told_(); spot = null; unhover(); panel(null); $('#q').blur(); $('#q').value = ''; $('#clear').hidden = true;
   let town = null, far = px * ft; if (on.towns && !telling) for (const t of D.towns) if (t.from <= T - 1) { const q = Math.hypot(t.at[0] - x, t.at[1] - y); if (q < far) { far = q; town = t; } }
   if (town && far < (map.dot(town, T) + (px > 20 ? 5 : 2)) * ft) return pick({ town, T }, town.at);
@@ -289,7 +290,8 @@ $('#card > .x').addEventListener('click', () => { pick(null); $('#names').focus(
 { const b = $('#split button'); b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); }); b.addEventListener('pointermove', e => { if (b.hasPointerCapture(e.pointerId)) { const r = $('#stage').getBoundingClientRect(); divide((e.clientX - r.left) / r.width); } }); b.addEventListener('keydown', e => { const s = { ArrowLeft: -.03, ArrowRight: .03 }[e.key]; if (s) { e.preventDefault(); divide(S.split + s); } }); }
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#about').open) { if (!$('#table').hidden) table(false); else if ($('#side').dataset.on) panel(null); else if (!$('#card').hidden) pick(null); else if (told_()) shut(); } else if (e.key === ' ' && /^(BODY|CANVAS)$/.test(e.target.tagName)) { e.preventDefault(); told_() ? toggle() : play(!S.playing); } });
 addEventListener('hashchange', () => { if (justClosed()) return; const h = location.hash, y = open(h); if (!y) return; if (told_()) leave(false); else pick(null); set(y); arrive(h); });
-addEventListener('pointerdown', e => { if (S.playing && S.speed > 3 && S.speed < 4 && e.target.closest('#bar, #tools, #side')) play(false); }, true); // the opening run steps aside
+const opening = () => S.playing && S.speed > 3 && S.speed < 4; // the run from 1921 to today that greets a first visit
+addEventListener('pointerdown', e => { if (!opening()) return; if (e.target.closest('#bar, #tools, #side')) play(false); else if (e.target.closest('#find, #me')) set(S.end - 1); }, true); // it steps aside
 
 Object.assign(app, { set, play, panel, table, link, tell, tale, ticks, clear() { panel(null); if (!$('#table').hidden && !DESK.matches) table(false); if (S.compare) compare(false); if (told_()) leave(false); } });
 start().catch(e => { console.error(e); busy('The map data did not load. Reload the page to try again.'); });
