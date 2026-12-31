@@ -204,8 +204,13 @@ def main():
         return pos[v]
     top = lambda t: street(t["st"].most_common(1)[0][0]) if t["st"] else ""
 
+    added, none = collections.Counter(), 0
+    for t in back:
+        added[t["key"][1]] += t["mi"]
+        none += t["mi"] if t["key"][2] > 1 else 0
     write("roads1.json", {
         "route": labels, "doc": docs,
+        "sr": {"added": {int(y): round(m, 1) for y, m in sorted(added.items())}, "undated": round(none)},  # secondary miles by year
         "c": [t["cls"] for t in main_],
         "r": [idx(name(t["name"]), labels, li) for t in main_],
         "y": [t["key"][1] for t in main_],

@@ -1,0 +1,13 @@
+"""Rebuild everything in data/ except dates.json, which is written by hand.
+
+    pip install -r pipeline/requirements.txt      (also needs curl and pdftotext)
+    python pipeline/build.py                      (downloads about 500 MB the first time, then takes about 2 minutes)
+"""
+import pathlib
+import subprocess
+import sys
+
+here = pathlib.Path(__file__).parent
+for step in ("fetch", "miles", "roads", "counties", "context", "relief", "check"):
+    print(f"--- {step}", flush=True)
+    subprocess.run([sys.executable, "-W", "ignore", str(here / f"{step}.py")], check=True)

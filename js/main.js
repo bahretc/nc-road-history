@@ -5,6 +5,7 @@ import { createMap, DENSITY } from './map.js';
 
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const DESK = matchMedia('(min-width: 900px) and (min-height: 561px)');
 const num = n => Math.round(n).toLocaleString('en-US'), CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FIRST = 1665, TAKEOVER = 1931, COUNTY_MILES = 46826; // secondary miles in NCDOT's 1933 row, used for 1931 and 1932
 const COUNTIES = 'Alamance,Alexander,Alleghany,Anson,Ashe,Avery,Beaufort,Bertie,Bladen,Brunswick,Buncombe,Burke,Cabarrus,Caldwell,Camden,Carteret,Caswell,Catawba,Chatham,Cherokee,Chowan,Clay,Cleveland,Columbus,Craven,Cumberland,Currituck,Dare,Davidson,Davie,Duplin,Durham,Edgecombe,Forsyth,Franklin,Gaston,Gates,Graham,Granville,Greene,Guilford,Halifax,Harnett,Haywood,Henderson,Hertford,Hoke,Hyde,Iredell,Jackson,Johnston,Jones,Lee,Lenoir,Lincoln,Macon,Madison,Martin,McDowell,Mecklenburg,Mitchell,Montgomery,Moore,Nash,New Hanover,Northampton,Onslow,Orange,Pamlico,Pasquotank,Pender,Perquimans,Person,Pitt,Polk,Randolph,Richmond,Robeson,Rockingham,Rowan,Rutherford,Sampson,Scotland,Stanly,Stokes,Surry,Swain,Transylvania,Tyrrell,Union,Vance,Wake,Warren,Washington,Watauga,Wayne,Wilkes,Wilson,Yadkin,Yancey'.split(',');
@@ -69,7 +70,7 @@ async function start() {
   const whole = 2657000, back = await get('roads2.json', n => busy(`Loading the secondary roads, ${Math.min(99, Math.round(n / whole * 100))}%`));
   await new Promise(r => setTimeout(r, 20));
   const y = unstep(back.y), net = new Net({ lines: back.g, year: y, cls: [...back.h].map(h => h > 3 ? 4 : 3), how: [...back.h].map(h => h & 3) });
-  map.painter.addNet('back', net); D.back = { net, y, h: back.h }; busy(''); map.ask(); tell(); about();
+  map.painter.addNet('back', net); D.back = { net, y, h: back.h }; busy(''); map.ask(); tell();
 }
 const seen = () => { try { if (sessionStorage.getItem('ran')) return true; sessionStorage.setItem('ran', 1); } catch {} return false; };
 
@@ -110,7 +111,7 @@ const drawn = (y, c) => { let s = 0; for (let k = 0; k <= y; k++) s += D.main.ad
 function tell() {
   const y = year();
   $('#grip').style.left = place(S.time) * 100 + '%';
-  if (told === y + String(!!D.back) + S.compare) return; told = y + String(!!D.back) + S.compare;
+  const now = [y, !!D.back, S.compare, S.playing].join(); if (told === now) return; told = now;
   $('#sign').textContent = y;
   const m = miles(y), c = Math.min(2020, Math.floor(y / 10) * 10), pop = D.counties.state[c], cells = [];
   if (m) { cells.push(['State roads', `${m.about ? 'about ' : ''}${num(m.about ? Math.round(m.total / 100) * 100 : m.total)} mi`], ['Paved', m.paved === null ? 'not known' : `${Math.round(m.paved / m.total * 100)}%`], ['Interstates', `${num(drawn(y, 0))} mi`]); }
@@ -123,20 +124,13 @@ function tell() {
   if (S.compare) { $('#split .l').textContent = y; $('#split .r').textContent = S.end - 1; }
 }
 function words(y) {
-  const span = y < 1840 ? 25 : y < 1920 ? 12 : S.playing ? 2 : 0, d = D.dates.filter(d => d.y <= y && y - d.y <= span).at(-1); if (d) return d.y === y ? d.t : `${d.y}: ${d.t}`;
+  const d = D.dates.filter(d => d.y <= y).at(-1); if (S.playing) return `${d.y}: ${d.t}`; // while it runs, one line at a time to read
+  if (y - d.y <= (y < 1840 ? 25 : y < 1920 ? 12 : 0)) return d.y === y ? d.t : `${d.y}: ${d.t}`;
   if (y < 1921) { const n = map.alive(y + 1).length, r = D.rail.reduce((s, k) => s + (k.y <= y ? k.m : 0), 0); return r ? `${n} counties and about ${num(r)} miles of railroad. The state had no road system of its own until 1921.` : `${n} ${n === 1 ? 'county' : 'counties'}. The state had no road system of its own until 1921.`; }
-  const a = D.main.add[y], b = D.back ? backMiles()[y] || 0 : 0, list = [[a[0], 'Interstate'], [a[1], 'US route'], [a[2], 'NC route'], [b, 'secondary road']].filter(k => k[0] >= .5);
-  if (!D.back && y >= TAKEOVER) return 'Loading the secondary roads.';
+  const a = D.main.add[y], b = D.main.sr.added[y] || 0, list = [[a[0], 'Interstate'], [a[1], 'US route'], [a[2], 'NC route'], [b, 'secondary road']].filter(k => k[0] >= .5);
   if (y === S.end - 1 && !S.playing) return `Every road on the state system, drawn in the year it was built or joined. Tap one for its date, or press play.`;
   return list.length ? `On file for ${y}: ${list.map(([n, t]) => `${num(n)} ${Math.round(n) === 1 ? 'mile' : 'miles'} of ${t}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : `Nothing on file for ${y}.`;
 }
-let byYear = null;
-const backMiles = () => { // from the lines themselves until the exact miles are loaded
-  if (byYear) return byYear; byYear = []; const { net, y } = D.back, { off, xy } = net;
-  for (let i = 0; i < net.n; i++) { let s = 0; for (let j = off[i] + 1; j < off[i + 1]; j++) s += Math.hypot(xy[j * 2] - xy[j * 2 - 2], xy[j * 2 + 1] - xy[j * 2 - 1]); byYear[y[i]] = (byYear[y[i]] || 0) + s / 5280; }
-  return byYear;
-};
-
 // --- the slider and the chart over it ----------------------------------------------------------------------------------------
 function track() {
   const bar = $('#bar'), svg = bar.querySelector('svg'), ns = t => document.createElementNS('http://www.w3.org/2000/svg', t);
@@ -146,8 +140,9 @@ function track() {
     const area = (i, r = rows) => `M${r[0][0]} ${h}` + r.map(k => `L${k[0].toFixed(1)} ${Y(k[i]).toFixed(1)}`).join('') + `L${r.at(-1)[0]} ${h}Z`, path = (cls, d) => { const p = ns('path'); p.setAttribute('class', cls); p.setAttribute('d', d); return p; };
     const text = (s, x, y, cls, end) => { const t = ns('text'); t.textContent = s; t.setAttribute('x', x); t.setAttribute('y', y); if (cls) t.setAttribute('class', cls); if (end) t.setAttribute('text-anchor', end); return t; };
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    svg.replaceChildren(path('dirt', area(1)), path('paved', area(2, rows.filter(r => r[2] !== null))), text('State road', 0, 15), text('miles', 0, 31), text('unpaved', X(1938), h - 22), text('paved', X(2000), h - 14, 'on', 'middle'));
-    const wide = w > 560; $('#ticks').replaceChildren(...(wide ? [1700, 1800, 1850, 1900, 1920, 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020] : [1700, 1900, 1940, 1960, 1980, 2000, 2020]).map(y => { const s = el('span', { textContent: y }); s.style.left = place(y + (y >= 1920 ? 1 : 0)) * 100 + '%'; return s; }));
+    svg.replaceChildren(path('dirt', area(1)), path('paved', area(2, rows.filter(r => r[2] !== null))), text('State road', 0, 15), text('miles', 0, 31), text('unpaved', X(1935), h * .36), text('paved', X(2000), h - 14, 'on', 'middle'));
+    const put = []; for (const y of [2020, 2000, 1980, 1960, 1940, 1920, 1700, 1800, 1850, 1900, 1930, 1950, 1970, 1990, 2010]) { const x = X(y + (y >= 1920 ? 1 : 0)); if (put.every(q => Math.abs(q[1] - x) > 39)) put.push([y, x]); }
+    $('#ticks').replaceChildren(...put.sort((a, b) => a[1] - b[1]).map(([y, x]) => { const s = el('span', { textContent: y }); s.style.left = x + 'px'; return s; }));
   };
   new ResizeObserver(draw).observe(bar); draw();
   const go = e => { const r = bar.getBoundingClientRect(); set(unplace(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))) - .5, true); };
@@ -171,7 +166,7 @@ function layers() {
     ['People'],
     ['towns', 'Towns', 'From the year incorporated, sized by population', '<svg viewBox="0 0 38 22" aria-hidden="true"><g fill="var(--town)" stroke="#14171a"><circle cx="13" cy="11" r="8"/><circle cx="29" cy="12" r="4"/></g></svg>'],
     ['homes', 'Homes by decade built', 'One dot for 40 homes standing today', '<svg viewBox="0 0 38 22" aria-hidden="true"><g fill="var(--home)" stroke="none"><circle cx="6" cy="7" r="1.7"/><circle cx="14" cy="13" r="1.7"/><circle cx="19" cy="6" r="1.7"/><circle cx="24" cy="15" r="1.7"/><circle cx="31" cy="8" r="1.7"/><circle cx="9" cy="17" r="1.7"/></g></svg>'],
-    ['people', 'People per square mile', 'By county, at the last census', `<svg viewBox="0 0 38 22" aria-hidden="true"><g stroke="none">${[1, 3, 5].map((k, i) => `<path d="M${1 + i * 12} 3h12v16h-12z" fill="${DENSITY[k][1]}"/>`).join('')}</g></svg>`],
+    ['people', 'People per square mile', 'By county, at the last census', `<svg viewBox="0 0 38 22" aria-hidden="true"><g stroke="none">${[1, 3, 5].map((k, i) => `<path d="M${1 + i * 12} 3h12v16h-12z" fill="var(--d${k})"/>`).join('')}</g></svg>`],
     ['Map'],
     ['counties', 'County lines', 'As they were that year', '<svg viewBox="0 0 38 22" aria-hidden="true"><path d="M1 6h15l4 10h17M16 6l3-5" fill="none" stroke="var(--county)" stroke-width="1.6"/></svg>'],
     ['relief', 'Shaded relief', '', '<svg viewBox="0 0 38 22" aria-hidden="true"><path d="M2 20L13 5l7 9 5-6 11 12z" fill="var(--county)" stroke="none"/></svg>'],
@@ -181,7 +176,7 @@ function layers() {
     if (!name) { box.append(el('h3', { textContent: id })); continue; }
     const input = el('input', { type: 'checkbox', id: `l-${id}`, checked: S.on[id] }), words = el('span', { textContent: name }); if (note) words.append(el('small', { textContent: note }));
     const label = el('label', { innerHTML: '' }, input); label.insertAdjacentHTML('beforeend', art); label.append(words); box.append(label);
-    if (id === 'people') box.append(el('div', { id: 'ramp', className: 'ramp', hidden: true, innerHTML: DENSITY.map(([n, c], i) => `<span><i style="background:${c}"></i>${i < DENSITY.length - 1 ? n : ''}</span>`).join('') }));
+    if (id === 'people') box.append(el('div', { id: 'ramp', className: 'ramp', hidden: true, innerHTML: DENSITY.map((n, i) => `<span><i style="background:var(--d${i})"></i>${i < DENSITY.length - 1 ? n : ''}</span>`).join('') }));
     input.addEventListener('change', async () => {
       S.on[id] = input.checked; if (id === 'people') $('#ramp').hidden = !input.checked;
       if (input.checked && (id === 'homes' || id === 'bridges') && !map.painter.dots.has(id)) { busy(`Loading the ${id}`); try { await (id === 'homes' ? homes() : bridges()); } catch { S.on[id] = input.checked = false; busy(''); hear(`The ${id} did not load.`); return; } busy(''); }
@@ -192,14 +187,14 @@ function layers() {
 const xyOf = (s, q) => { const a = []; unpack(s, q, a); return a; };
 const homes = () => later('homes.json', d => { map.painter.addDots('homes', xyOf(d.g, 40), [...d.y].map(c => c.charCodeAt(0) - 40 + 1939)); map.ask(); return d; });
 const bridges = () => later('bridges.json', d => { d.xy = xyOf(d.g, 20); d.year = unstep(d.y); map.painter.addDots('bridges', d.xy, d.year); map.ask(); return d; });
-const names = () => later('names.json', d => { d.num = unstep(d.r); d.k = unstep(d.k); byYear = []; d.m.forEach((m, i) => { const y = D.back.y[i]; byYear[y] = (byYear[y] || 0) + m / 100; }); return d; });
+const names = () => later('names.json', d => { d.num = unstep(d.r); d.k = unstep(d.k); return d; });
 
 function keyDates() {
-  $('#dates ol').append(...D.dates.map(d => { const b = el('button', { type: 'button' }, el('b', { textContent: d.y }), el('span', { textContent: d.t }, el('span', { className: 'src', textContent: d.s[0] }))); b.dataset.y = d.y; b.addEventListener('click', () => { panel(null); pick(null); set(d.y); if (d.v) { const [a, b, c, e] = d.v, p = toPlane(a, b), q = toPlane(c, e); map.fit([p[0], p[1], q[0], q[1]], 900); } else map.home(700); }); return el('li', {}, b); }));
+  $('#dates ol').append(...D.dates.map(d => { const b = el('button', { type: 'button' }, el('b', { textContent: d.y }), el('span', { textContent: d.t })); b.dataset.y = d.y; b.addEventListener('click', () => { panel(null); pick(null); set(d.y); if (d.v) { const [a, b, c, e] = d.v, p = toPlane(a, b), q = toPlane(c, e); map.fit([p[0], p[1], q[0], q[1]], 900); } else map.home(700); }); return el('li', {}, b, el('a', { href: d.s[1], target: '_blank', rel: 'noopener', textContent: d.s[0] })); }));
 }
 function panel(which) { // the sheet with layers or key dates, on a phone
-  const s = $('#side'), was = s.classList.contains('open') && s.dataset.on === which, go = which && !was;
-  s.classList.toggle('open', !!go); s.classList.toggle('only-dates', which === 'dates'); s.classList.toggle('only-layers', which === 'layers'); s.dataset.on = go ? which : '';
+  const s = $('#side'), was = s.dataset.on === which, go = which && !was; if (!which && !s.dataset.on) return;
+  $('main').classList.toggle('sheet', !!go); s.classList.toggle('only-dates', which === 'dates'); s.classList.toggle('only-layers', which === 'layers'); s.dataset.on = go ? which : '';
   $('#t-layers').setAttribute('aria-expanded', !!go && which === 'layers'); $('#t-dates').setAttribute('aria-expanded', !!go && which === 'dates'); if (go) s.scrollTop = 0;
 }
 
@@ -284,11 +279,13 @@ function table(open, c, q) {
   if (c) { TB.c = c; $$('#table .pick button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c === c)); } if (q !== undefined) $('#tq').value = q; TB.n = 150; rows();
 }
 function rows() {
-  const d = D.main; TB.rows ||= (() => { const m = new Map(); d.c.forEach((c, i) => { const h = +d.h[i], key = [d.r[i], d.k[i], h > 1 ? 'x' + h : d.y[i], d.d[i]].join(); const g = m.get(key); if (g) { g.m += d.m[i]; g.ids.push(i); } else m.set(key, { c, r: d.route[d.r[i]], k: COUNTIES[d.k[i] - 1], y: h > 1 ? 0 : d.y[i], m: d.m[i], d: d.doc[d.d[i]], ids: [i] }); }); return [...m.values()]; })();
-  const words = $('#tq').value.trim().toLowerCase().split(/\s+(?![^ ]*$)|,\s*/).filter(Boolean), q = $('#tq').value.trim().toLowerCase(), nat = (a, b) => a.localeCompare(b, 'en', { numeric: true });
-  const exact = d.route.some(r => r.toLowerCase() === q), list = TB.rows.filter(r => r.c === TB.c && (!q || (exact ? r.r.toLowerCase() === q : `${r.r} ${r.k} ${r.y || 'no date'} ${r.d}`.toLowerCase().includes(q)))); void words;
+  const d = D.main; TB.rows ||= (() => { // one row for a route, a county and a year, whatever projects it came from
+    const m = new Map(); d.c.forEach((c, i) => { const h = +d.h[i], y = h > 1 ? 0 : d.y[i], key = [d.r[i], d.k[i], y].join(), doc = d.doc[d.d[i]]; let g = m.get(key); if (!g) m.set(key, g = { c, r: d.route[d.r[i]], k: COUNTIES[d.k[i] - 1], y, m: 0, docs: new Set(), ids: [] }); g.m += d.m[i]; g.ids.push(i); if (doc) g.docs.add(doc); });
+    return [...m.values()].map(g => ({ ...g, d: [...g.docs].join('; ') })); })();
+  const q = $('#tq').value.trim().toLowerCase(), nat = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+  const exact = d.route.some(r => r.toLowerCase() === q), list = TB.rows.filter(r => r.c === TB.c && (!q || (exact ? r.r.toLowerCase() === q : `${r.r} ${r.k} ${r.y || 'no date'} ${r.d}`.toLowerCase().includes(q))));
   const s = TB.s; list.sort((a, b) => (s === 'y' ? (!a.y - !b.y) || (TB.up ? a.y - b.y : b.y - a.y) : (TB.up ? 1 : -1) * (s === 'm' ? a.m - b.m : nat(a[s] || '~', b[s] || '~'))) || nat(a.r, b.r) || nat(a.k, b.k));
-  $('#table tbody').replaceChildren(...list.slice(0, TB.n).map(r => { const b = el('button', { type: 'button', textContent: r.r }), tr = el('tr', {}, el('td', {}, b), el('td', { textContent: r.k }), el('td', { className: 'n', textContent: r.y || 'no date' }), el('td', { className: 'n', textContent: (r.m / 100).toFixed(r.m < 100 ? 2 : 1) }), el('td', { className: 'doc', textContent: r.d })); tr.addEventListener('click', () => { if (innerWidth < 900) table(false); if (r.y) set(r.y); else set(S.end - 1); many(d.net, r.ids, { main: r.ids[0], T: S.end }, 0); tr.setAttribute('aria-selected', 'true'); }); return tr; }));
+  $('#table tbody').replaceChildren(...list.slice(0, TB.n).map(r => { const b = el('button', { type: 'button', textContent: r.r }), tr = el('tr', {}, el('td', {}, b), el('td', { textContent: r.k }), el('td', { className: 'n', textContent: r.y || 'no date' }), el('td', { className: 'n', textContent: (r.m / 100).toFixed(r.m < 100 ? 2 : 1) }), el('td', { className: 'doc', textContent: r.d })); tr.addEventListener('click', () => { if (!DESK.matches) table(false); if (r.y) set(r.y); else set(S.end - 1); many(d.net, r.ids, { main: r.ids[0], T: S.end }, 0); tr.setAttribute('aria-selected', 'true'); }); return tr; }));
   $('#more').hidden = list.length <= TB.n; const total = list.reduce((a, r) => a + r.m, 0) / 100, none = list.reduce((a, r) => a + (r.y ? 0 : r.m), 0) / 100;
   $('#sum').textContent = `${num(list.length)} sections, ${num(total)} miles${none >= 1 ? `, ${num(none)} of them with no date on file` : ''}.`;
   $$('#table th').forEach(h => { h.querySelector('button').dataset.s === s ? h.setAttribute('aria-sort', TB.up ? 'ascending' : 'descending') : h.removeAttribute('aria-sort'); });
@@ -302,7 +299,7 @@ function moved() {
   $('#scale i').style.width = m * 5280 / ft + 'px'; $('#scale span').textContent = `${m} ${m === 1 ? 'mile' : 'miles'}`; if (!hovering) coords(map.cam.x, map.cam.y); clearTimeout(moved.t); moved.t = setTimeout(link, 400);
 }
 let hovering = 0; const hover = (x, y) => { hovering = 1; coords(x, y); };
-const coords = (x, y) => { const [lo, la] = toLonLat(x, y); $('#coords').textContent = `N ${num(y)}  E ${num(x)} ft  ·  ${Math.abs(la).toFixed(4)}° N ${Math.abs(lo).toFixed(4)}° W`; };
+const coords = (x, y) => { const [lo, la] = toLonLat(x, y); $('#coords').textContent = `N ${num(y)}  E ${num(x)} ft    ${Math.abs(la).toFixed(4)}° N ${Math.abs(lo).toFixed(4)}° W`; };
 // the page's own link: year, middle of the map in state plane feet, feet to a pixel, and the layers that differ from the start
 const ALL = Object.keys(S.on), PLAIN = { ...S.on };
 function link() { if (!map || S.playing) return; const off = ALL.map((k, i) => S.on[k] !== PLAIN[k] ? i.toString(36) : '').join(''), at = map.moved ? `-e${Math.round(map.cam.x)}-n${Math.round(map.cam.y)}-s${Math.round(map.feet())}` : ''; try { history.replaceState(null, '', `#y${year()}${at}${off ? '-l' + off : ''}`); } catch {} }
@@ -312,11 +309,10 @@ function open(h) {
   if (m[2]) map.fly({ x: +m[2], y: +m[3], k: 1 / Math.max(10, +m[4]) }, 0); return +m[1];
 }
 function about() {
-  const d = D.main; let all = d.m.reduce((a, b) => a + b, 0) / 100, none = d.m.reduce((a, b, i) => a + (+d.h[i] > 1 ? b : 0), 0) / 100;
-  if (D.back) { const { net } = D.back, { off, xy } = net; for (let i = 0; i < net.n; i++) { let s = 0; for (let j = off[i] + 1; j < off[i + 1]; j++) s += Math.hypot(xy[j * 2] - xy[j * 2 - 2], xy[j * 2 + 1] - xy[j * 2 - 1]); s /= 5280; all += s; if (net.how[i] > 1) none += s; } }
-  $('#a-undated').textContent = D.back ? `About ${Math.round(none / all * 100)}% of the ${num(Math.round(all / 100) * 100)} miles have no date on file, mostly older main roads. They are still drawn, from a stand-in year:` : 'Many older main roads have no date on file. They are still drawn, from a stand-in year:';
-  if (!D.back) return; let run = 0, low = 1, high = 0; const b = backMiles(); for (let y = 0; y <= 2024; y++) { run += D.main.add[y].reduce((p, q) => p + q, 0) + (b[y] || 0); const m = D.miles.get(y); if (y >= 1933 && m) { low = Math.min(low, run / m[3]); high = Math.max(high, run / m[3]); } }
-  $('#a-close').textContent = `Added up, the roads drawn for any year since 1933 come to between ${Math.floor(low * 100)}% and ${Math.min(100, Math.round(high * 100))}% of the miles NCDOT published for that year. The count runs low in the middle decades, because roads that have since left the state system aren’t in today’s file.`;
+  const d = D.main, sr = d.sr.added, all = d.m.reduce((a, b) => a + b, 0) / 100 + Object.values(sr).reduce((a, b) => a + b, 0), none = d.m.reduce((a, b, i) => a + (+d.h[i] > 1 ? b : 0), 0) / 100 + d.sr.undated;
+  $('#a-undated').textContent = `About ${Math.round(none / all * 100)}% of the ${num(Math.round(all / 100) * 100)} miles have no date on file, mostly older main roads. They are still drawn, from a stand-in year:`;
+  let run = 0, low = 9, high = 0; for (let y = 0; y <= 2024; y++) { run += d.add[y].reduce((p, q) => p + q, 0) + (sr[y] || 0); const m = D.miles.get(y); if (y >= 1933 && m) { low = Math.min(low, run / m[3]); high = Math.max(high, run / m[3]); } }
+  $('#a-close').textContent = `Added up, the roads drawn for any year since 1933 come to between ${Math.floor(low * 100)}% and ${Math.round(high * 100)}% of the miles NCDOT published for that year. The count runs low in the middle decades, because roads that have since left the state system aren’t in today’s file.`;
 }
 
 $('#play').addEventListener('click', () => play(!S.playing));
@@ -330,7 +326,7 @@ $('#t-compare').addEventListener('click', () => compare()); $('#t-about').addEve
 $('#card .x').addEventListener('click', () => { pick(null); $('#names').focus({ preventScroll: true }); });
 { const b = $('#split button'); b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); }); b.addEventListener('pointermove', e => { if (b.hasPointerCapture(e.pointerId)) { const r = $('#stage').getBoundingClientRect(); divide((e.clientX - r.left) / r.width); } }); b.addEventListener('keydown', e => { const s = { ArrowLeft: -.03, ArrowRight: .03 }[e.key]; if (s) { e.preventDefault(); divide(S.split + s); } }); }
 { const q = $('#q'); q.addEventListener('input', () => search(q.value)); q.addEventListener('focus', () => { if (q.value) { q.select(); search(q.value); } }); q.addEventListener('blur', () => setTimeout(() => { $('#hits').hidden = true; q.setAttribute('aria-expanded', false); }, 150)); q.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); mark = Math.max(0, Math.min(found.length - 1, mark + (e.key === 'ArrowDown' ? 1 : -1))); show(q.value.trim()); const li = $(`#h${mark}`); if (li) { q.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); } } else if (e.key === 'Enter') { e.preventDefault(); choose(Math.max(0, mark)); } else if (e.key === 'Escape') { q.value = ''; q.blur(); } }); $('#find').addEventListener('submit', e => e.preventDefault()); }
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#about').open) { if (!$('#table').hidden) table(false); else if ($('#side').classList.contains('open')) panel(null); else if (!$('#card').hidden) pick(null); } else if (e.key === ' ' && /^(BODY|CANVAS)$/.test(e.target.tagName)) { e.preventDefault(); play(!S.playing); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#about').open) { if (!$('#table').hidden) table(false); else if ($('#side').dataset.on) panel(null); else if (!$('#card').hidden) pick(null); } else if (e.key === ' ' && /^(BODY|CANVAS)$/.test(e.target.tagName)) { e.preventDefault(); play(!S.playing); } });
 addEventListener('hashchange', () => { const y = open(location.hash); if (y) set(y); });
 addEventListener('pointerdown', e => { if (S.playing && S.speed > 3 && S.speed < 4 && e.target.closest('#bar, #tools, #side')) play(false); }, true); // the opening run steps aside
 

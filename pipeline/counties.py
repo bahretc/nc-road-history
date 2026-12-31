@@ -138,10 +138,17 @@ def main():
     start, end = [when(d) for d in g.START_DATE], [when(d) for d in g.END_DATE]
     end = [9999 if e >= 2000.9 else e for e in end]
 
+    # the coast and the state line are drawn from a better source, so the county layer leaves them out
+    edge = shapely.boundary(shapely.unary_union(shapely.buffer(g.geometry[[e == 9999 for e in end]].values, 1)))
+    shapely.prepare(edge)
     arcs = []
     by = collections.defaultdict(list)
-    for line, (_, users) in zip(thin, lines):
+    for line, (whole, users) in zip(thin, lines):
         if line.is_empty or line.length < 50:
+            continue
+        for u in users:
+            by[u].append(line)
+        if shapely.dwithin(edge, shapely.line_interpolate_point(whole, .5, normalized=True), 60):
             continue
         span = []
         for s, e in sorted((start[u], end[u]) for u in users):
@@ -149,8 +156,6 @@ def main():
                 span[-1][1] = max(span[-1][1], e)
             else:
                 span.append([s, e])
-        for u in users:
-            by[u].append(line)
         arcs.append({"g": pack(shapely.get_coordinates(line)), "t": span})
     arcs = [a for a in arcs if a["g"]]
 
