@@ -2,6 +2,7 @@
 
     pip install playwright && playwright install chromium
     python tests/smoke.py
+    ENGINE=webkit python tests/smoke.py      (Safari's engine, after `playwright install webkit`; firefox works the same way)
 """
 import functools
 import http.server
@@ -30,12 +31,17 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/index.html"
     with sync_playwright() as p:
-        chrome = os.environ.get("CHROME")  # a browser that is already installed, if you'd rather use that
-        browser = p.chromium.launch(executable_path=chrome, args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox"])
-        plain = p.chromium.launch(executable_path=chrome, args=["--disable-3d-apis", "--no-sandbox"])  # a browser with 3D graphics turned off
-        for name, size, phone, use in (("phone", (390, 844), True, browser), ("small phone", (360, 640), True, browser), ("sideways", (844, 390), True, browser),
-                                       ("desktop", (1440, 900), False, browser), ("phone without 3D", (390, 844), True, plain), ("desktop without 3D", (1440, 900), False, plain)):
-            page = use.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=phone, is_mobile=phone, reduced_motion="reduce").new_page()
+        chrome, engine = os.environ.get("CHROME"), os.environ.get("ENGINE", "chromium")  # CHROME: a browser that is already installed, if you'd rather use that
+        cases = [("phone", (390, 844), True, 0), ("small phone", (360, 640), True, 0), ("sideways", (844, 390), True, 0), ("desktop", (1440, 900), False, 0)]
+        if engine == "chromium":
+            browsers = [p.chromium.launch(executable_path=chrome, args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox"]),
+                        p.chromium.launch(executable_path=chrome, args=["--disable-3d-apis", "--no-sandbox"])]  # the second has 3D graphics turned off
+            cases += [("phone without 3D", (390, 844), True, 1), ("desktop without 3D", (1440, 900), False, 1)]
+        else:
+            browsers = [getattr(p, engine).launch()]
+        for name, size, phone, which in cases:
+            mobile = {"is_mobile": phone} if engine != "firefox" else {}
+            page = browsers[which].new_context(viewport={"width": size[0], "height": size[1]}, has_touch=phone, reduced_motion="reduce", **mobile).new_page()
             bad = []
             page.on("pageerror", lambda e: bad.append(str(e)))
             page.on("console", lambda m: bad.append(m.text) if m.type == "error" else None)
@@ -44,7 +50,7 @@ def main():
             press = lambda at: page.touchscreen.tap(*at) if phone else page.mouse.click(*at)
             page.goto(url)
             page.wait_for_function("window.__map && window.__map.D.back", timeout=90000)
-            assert page.evaluate("!!__map.map.painter.gl") == (use is browser), "not the way of drawing this run is for"
+            assert engine != "chromium" or page.evaluate("!!__map.map.painter.gl") == (not which), "not the way of drawing this run is for"
             text = lambda q: page.text_content(q)
             sign = lambda: text("#sign")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "the page scrolls sideways"
@@ -89,8 +95,8 @@ def main():
             page.goto("about:blank"); page.goto(url + "#y2026-rSR1217c28"); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'SR 1217'", timeout=90000)
             assert not bad, bad
             print("ok", name)
-        browser.close()
-        plain.close()
+        for b in browsers:
+            b.close()
     server.shutdown()
 
 

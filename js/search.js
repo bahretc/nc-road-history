@@ -27,9 +27,15 @@ function score(name, q, words) {
 const split = q => q.split(' ').map((w, i, a) => ({ w, or: i === a.length - 1 ? last(w) : [] }));
 
 let index = null, wanted = null; // the names of roads and places, made alike once
+async function slices(n, f, size = 4000) { for (let i = 0; i < n; i += size) { f(i, Math.min(n, i + size)); await new Promise(r => setTimeout(r)); } } // long lists a bit at a time, so typing stays quick
+async function likened(list) { const out = []; await slices(list.length, (a, b) => { for (; a < b; a++) out.push(alike(list[a])); }); return out; }
 function ready() {
   if (index?.roads && index?.places && D.back) return; index ||= { towns: D.towns.map(t => alike(t.n)), counties: COUNTIES.map(alike) };
-  wanted ||= Promise.allSettled([places().then(d => { index.places = d.n.map(alike); }), names().then(d => { index.streets = d.s.map(alike); const by = index.roads = new Map(); d.num.forEach((n, i) => { const key = n * 1000 + d.k[i], g = by.get(key); g ? g.push(i) : by.set(key, [i]); }); index.byStreet = new Map(); for (const [key, ids] of by) for (const s of new Set(ids.map(i => d.n[i]))) if (s) (index.byStreet.get(s) || index.byStreet.set(s, []).get(s)).push(key); }), app.whole])
+  wanted ||= Promise.allSettled([places().then(async d => { index.places = await likened(d.n); }), names().then(async d => {
+    const streets = await likened(d.s), by = new Map(), of = new Map(); // pieces by road, and roads by street name
+    await slices(d.num.length, (a, b) => { for (; a < b; a++) { const key = d.num[a] * 1000 + d.k[a], g = by.get(key), s = d.n[a]; g ? g.push(a) : by.set(key, [a]); if (s) (of.get(s) || of.set(s, new Set()).get(s)).add(key); } }, 12000);
+    index.streets = streets; index.roads = by; index.byStreet = of;
+  }), app.whole])
     .then(r => { if (r.some(k => k.status === 'rejected')) { wanted = null; } if (document.activeElement === $('#q')) search($('#q').value); });
 }
 
@@ -70,7 +76,7 @@ function placesLike(q, out, pl) {
   const words = split(q), name = q.replace(/ nc$/, ''), wn = split(name);
   if (!pl) { index.towns.forEach((n, i) => { const v = score(n, name, wn), t = D.towns[i]; if (v) out.push({ v: v + 14 + Math.log10(1 + t.p.at(-1)) * 5, t: t.n, n: `Town, ${t.c} County`, icon: 'town', act: { k: 'town', v: t.n } }); });
     COUNTIES.forEach((c, i) => { const v = Math.max(score(index.counties[i], name, wn), score(`${index.counties[i]} co`, name, wn)); if (v) out.push({ v: v + 22, t: `${c} County`, n: 'County', icon: 'county', act: { k: 'county', v: c } }); }); }
-  if (!index.places) return; const d = loaded('places.json'), town = new Set();
+  if (!index.places || q.length < 2) return; const d = loaded('places.json');
   index.places.forEach((n, i) => {
     const v = score(n, name, wn); if (!v) return; const x = d.xy[i * 2], y = d.xy[i * 2 + 1], k = d.c.charCodeAt(i) - 41, kind = d.k[i], size = d.p.charCodeAt(i) - 48; if (pl && !near(pl, x, y, k)) return;
     if (kind === 't' && D.towns.some(t => Math.abs(t.at[0] - x) < 16000 && Math.abs(t.at[1] - y) < 16000 && alike(t.n) === n)) return;
@@ -130,7 +136,7 @@ async function locate(a) {
 }
 
 // --- putting the list together ---
-let found = [], mark = -1, turn = 0, timer = 0;
+let found = [], mark = -1, turn = 0, timer = 0, soon = 0, eager = 0; // eager: Enter was pressed before the answers came
 function gather(raw) {
   const q = alike(raw), out = [], at = coordinates(raw); if (at) return [at]; crossings(raw, out);
   roadsLike(q, null, out); placesLike(q, out); const tail = tailPlace(q); if (tail?.head) { roadsLike(tail.head, tail.p, out); placesLike(tail.head, out, tail.p); }
@@ -138,10 +144,10 @@ function gather(raw) {
 }
 const best = (list, n = 12) => { const seen = new Set(); return list.sort((a, b) => b.v - a.v).filter(r => { const k = `${r.t}|${r.n}`; return !seen.has(k) && seen.add(k); }).slice(0, n); };
 export function search(raw) {
-  const my = ++turn, s = raw.trim(); clearTimeout(timer); $('#clear').hidden = !raw; ready(); if (!s) { asking?.abort(); return list(start()); }
+  const my = ++turn, s = raw.trim(); clearTimeout(timer); clearTimeout(soon); soon = 0; $('#clear').hidden = !raw; ready(); if (!s) { asking?.abort(); return list(start()); }
   const local = gather(s); let out = best(local); const top = out[0]?.v || 0, street = /^\d+[a-z]? +[a-z]/i.test(s) && !coordinates(s), want = s.length > 3 && (street || top < 62);
   if (!out.length && !street) out = best(slips(alike(s)), 6); list(out, want && !out.length ? 'Looking…' : '');
-  if (want) timer = setTimeout(async () => { const more = await addresses(s); if (my !== turn) return; let all = best([...local, ...more]); if (!all.length) all = best(slips(alike(s)), 6); list(all, all.length ? '' : index.roads && index.places ? 'Nothing by that name in North Carolina' : 'Looking…'); }, 260);
+  if (want) timer = setTimeout(async () => { const more = await addresses(s); if (my !== turn) return; let all = best([...local, ...more]); if (!all.length) all = best(slips(alike(s)), 6); list(all, all.length ? '' : index.roads && index.places ? 'Nothing by that name in North Carolina' : 'Looking…'); if (eager === my && all.length) choose(0); }, 260);
 }
 function slips(q) { // when nothing matches: names one or two letters off
   if (q.length < 4) return []; const out = [], most = q.length > 7 ? 2 : 1, far = n => { if (Math.abs(n.length - q.length) > most || (n[0] !== q[0] && n[1] !== q[1])) return 9; let a = Array.from({ length: q.length + 1 }, (_, i) => i), z = []; for (let i = 1; i <= n.length; i++) { const b = [i]; for (let j = 1; j <= q.length; j++) { b[j] = Math.min(a[j] + 1, b[j - 1] + 1, a[j - 1] + (n[i - 1] !== q[j - 1])); if (i > 1 && j > 1 && n[i - 1] === q[j - 2] && n[i - 2] === q[j - 1]) b[j] = Math.min(b[j], z[j - 2] + 1); } z = a; a = b; } return a[q.length]; };
@@ -160,7 +166,7 @@ function list(rows, note = '') {
 function fitList() { const v = window.visualViewport, ul = $('#hits'); if (!ul.hidden) ul.style.maxHeight = Math.max(150, (v ? v.height + v.offsetTop : innerHeight) - ul.getBoundingClientRect().top - 8) + 'px'; }
 window.visualViewport?.addEventListener('resize', fitList);
 export function choose(i) {
-  const r = found[i]; if (!r) return; const q = $('#q'); turn++; asking?.abort(); clearTimeout(timer); q.value = r.act.k === 'me' ? '' : r.t; $('#clear').hidden = !q.value; q.blur(); $('#hits').hidden = true; q.setAttribute('aria-expanded', false);
+  const r = found[i]; if (!r) return; clearTimeout(soon); const q = $('#q'); turn++; asking?.abort(); clearTimeout(timer); q.value = r.act.k === 'me' ? '' : r.t; $('#clear').hidden = !q.value; q.blur(); $('#hits').hidden = true; q.setAttribute('aria-expanded', false);
   if (r.act.k !== 'me') { const { ids, ...act } = r.act, keep = { t: r.t, n: r.n, act }; store.set('recent', [keep, ...(store.get('recent') || []).filter(k => k.t !== r.t || k.n !== r.n)].slice(0, 5)); }
   go(r.act);
 }
@@ -192,10 +198,10 @@ export function me() {
 }
 
 export function wire() {
-  const q = $('#q'); q.addEventListener('input', () => search(q.value)); q.addEventListener('focus', () => { if (q.value) q.select(); search(q.value); }); q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== q) { $('#hits').hidden = true; q.setAttribute('aria-expanded', false); } }, 150));
+  const q = $('#q'); q.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(search, 50, q.value); }); q.addEventListener('focus', () => { if (q.value) q.select(); search(q.value); }); q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== q) { $('#hits').hidden = true; q.setAttribute('aria-expanded', false); } }, 150));
   q.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!found.length) return; mark = (mark + (e.key === 'ArrowDown' ? 1 : -1) + found.length + (mark < 0 && e.key === 'ArrowUp' ? 1 : 0)) % found.length; [...$('#hits').children].forEach((li, i) => { li.setAttribute('aria-selected', i === mark); if (i === mark) { q.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); } }); }
-    else if (e.key === 'Enter') { e.preventDefault(); choose(Math.max(0, mark)); } else if (e.key === 'Escape') { e.stopPropagation(); if (q.value) { q.value = ''; search(''); } else q.blur(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (soon) search(q.value); if (found.length) choose(Math.max(0, mark)); else eager = turn; } else if (e.key === 'Escape') { e.stopPropagation(); if (q.value) { q.value = ''; search(''); } else q.blur(); }
   });
   $('#find').addEventListener('submit', e => e.preventDefault()); $('#clear').addEventListener('pointerdown', e => e.preventDefault()); $('#clear').addEventListener('click', () => { q.value = ''; q.focus(); search(''); pick(null); }); $('#me').addEventListener('click', me); if (!navigator.geolocation) $('#me').hidden = true;
   addEventListener('keydown', e => { if (e.key === '/' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !$('#about').open) { e.preventDefault(); q.focus(); } });

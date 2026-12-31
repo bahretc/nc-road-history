@@ -32,7 +32,7 @@ function whence(road, i) { // where a section's own year comes from
   if (road.kind === 'sr') return h === 3 ? 'This section has no date on file. It is drawn from 1931, when the state took over the county roads.' : y === TAKEOVER ? 'On file from the end of 1930, just before the takeover.' : '';
   const d = D.main, doc = d.doc[d.d[i]];
   if (h === 0) return `NCDOT’s file dates this section ${y}${doc ? `, project ${doc}` : ''}.`;
-  if (h === 1) return `Opened ${y}. ${doc}.`;
+  if (h === 1) return 'That is a published opening date. NCDOT’s file has none here, or one that is years off.';
   if (h === 2) return `This section has no date on file. It is drawn from ${y}, like the nearest dated freeway on the route.`;
   return `This section has no date on file. It is drawn from ${y}, ${road.kind === 'us' ? 'when the state highway system began' : y < TAKEOVER ? 'when the number was first used' : 'when the state took over the county roads'}.`;
 }
@@ -84,7 +84,7 @@ function nearby(x, y, what) {
   const fill = d => {
     const seen = new Set(), rows = []; for (const h of list) { const n = h.back ? `SR ${d.num[h.i]}` : h.n; if (seen.has(n)) continue; seen.add(n); rows.push([h, n]); if (rows.length === 4) break; }
     const [h, n] = rows[0], far = h.d < 1000 ? `${num(Math.max(1, Math.round(h.d / 10)) * 10)} feet` : `${(h.d / 5280).toFixed(1)} miles`, how = h.back ? D.back.net.how[h.i] : D.main.net.how[h.i], yr = h.back ? D.back.y[h.i] : D.main.y[h.i], street = h.back ? d.s[d.n[h.i]] : '';
-    box.replaceChildren(p('', tidy(`The nearest state road is ${n}${street ? `, ${street}` : ''}${h.d < 60 ? '' : `, ${far} away`}. ${how < 2 ? `It was built, or joined the system, in ${yr}.` : 'It has no date on file there.'}`)), el('div', { className: 'chips' }, el('span', { textContent: 'Roads here' }), ...rows.map(([h, n]) => chip(n, () => pick(h.back ? { back: h.i, T: S.end } : { main: h.i, as: h.n, T: S.end }, [h.x, h.y])))));
+    box.replaceChildren(p('', tidy(`The nearest state road is ${n}${street ? `, ${street}` : ''}${h.d < 60 ? '' : `, ${far} away`}. ${how < 2 ? `It was built, or joined the system, in ${yr}.` : 'It has no date on file there.'}`)), el('div', { className: 'chips' }, el('span', { textContent: 'Nearby' }), ...rows.map(([h, n]) => chip(n, () => pick(h.back ? { back: h.i, T: S.end } : { main: h.i, as: h.n, T: S.end }, [h.x, h.y])))));
   };
   const d = list.some(h => h.back) ? null : {}; if (d) fill(d); else names().then(fill, () => box.remove()); return box;
 }
@@ -103,7 +103,7 @@ async function road(what, at, my) {
   // the year to show, and what happened to the road then
   let e = i < 0 ? s.ev[0] : eventFor(r, s, i);
   if (r.kind === 'sr') e = y > TAKEOVER ? { y, t: 'Built here, or handed over to the state.' } : { y: TAKEOVER, t: 'The state takes over the county roads, about 47,000 miles of them, and this is one.' };
-  e ||= { y: y || r.net.year[i], t: y ? 'This section is built, or joins the state system.' : 'The first year it is drawn on this map.' };
+  e ||= { y: i < 0 ? TAKEOVER : r.net.year[i], t: 'The first year it is drawn on this map.' };
   const len = i < 0 ? 0 : r.kind === 'sr' ? D.back.mi?.[i] ?? 0 : d.m[i] / 100, also = st ? meanwhile(st, e.y) : [], ys = span(r), up = mainOf(r), counties = r.kind === 'sr' ? 1 : new Set(r.ids.map(q => d.k[q])).size;
   const sub = p('sub'); if (r.street) sub.append(`${r.street}, `); if (k >= 0) sub.append(countyButton(COUNTIES[k], ...(at || c)), ...(len ? [`, ${mi(len)} in this section`] : [])); else sub.append(`${mi(lengthOf(r))} in ${counties > 1 ? `${counties} counties` : `${COUNTIES[r.kind === 'sr' ? r.k : d.k[r.ids[0]] - 1]} County`}`);
   const chips = el('div', { className: 'chips' }), others = new Set([up, ...(i >= 0 && r.kind !== 'sr' ? [d.route[d.r[i]], ...d.shared[i]] : []), ...(what.also || [])].filter(n => n && n !== r.name));

@@ -1,7 +1,7 @@
 // The full story of a road: a timeline beside the map. Reading down it, or pressing play, runs the year and moves the map along.
 import { $, el, S, D, app, DESK, CALM, END, hear, say, boxOf } from './core.js';
 import { shield } from './shield.js';
-import { stories, full, route, meanwhile, placeOf, mainOf, eventFor } from './stories.js';
+import { stories, full, route, meanwhile, placeOf, mainOf, eventFor, yearsFrom } from './stories.js';
 import { light, pick, tidy, alsoList, chip } from './card.js';
 
 const box = $('#side'), main = $('main'), PLAY = 'M7 4.5v15l13-7.5z', PAUSE = 'M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z';
@@ -14,8 +14,7 @@ export async function tale(road, { from = null, play = false, push = true, upTo 
   if (!s.ev.length) return say('There is no story for this road yet.');
   const was = T?.was || { time: S.time, cam: { ...app.map.cam }, moved: app.map.moved }, card = T?.card || S.pick; if (T) stop();
   app.clear(); $('#card').hidden = true; S.pick = null;
-  const fix = new Map(); if (road.kind !== 'sr') for (const e of s.ev) for (const i of road.ids) if (e.at.includes(D.main.k[i] - 1) && road.net.how[i] < 2 && road.net.year[i] === e.y + 1) fix.set(i, e.y); // NCDOT often files a road the year after it opens
-  light(road, true, fix);
+  light(road, true, yearsFrom(road, s));
   const used = new Set(), rows = s.ev.map((e, i) => {
     const b = el('button', { type: 'button' }, el('b', { textContent: e.when }), el('span', { textContent: tidy(e.t) })), li = el('li', {}, b), also = meanwhile(st, e.y, 1, used, i % 2 === 1);
     if (from && e.y === from.y && e.t === from.t) b.append(el('small', { textContent: 'The part you tapped' }));
@@ -57,9 +56,9 @@ function go(i, { scroll = true, wait = 0, ms = 900 } = {}) {
   T.fly = setTimeout(() => { if (T === my) app.map.fit(placeOf(T.road, e), ms, 1 / { i: 240, us: 220, nc: 170, sr: 80 }[T.road.kind]); }, wait); if (scroll) bring(T.rows[i]); hear(`${e.when}. ${e.t}`);
 }
 const top = () => $('#story > header').offsetHeight;
-function bring(li) { const r = box.getBoundingClientRect(), by = li.getBoundingClientRect().top - r.top - top() - (r.height - top()) * .16; if (Math.abs(by) < 3) return; T.quiet = performance.now() + (CALM.matches ? 80 : 900); box.scrollBy({ top: by, behavior: CALM.matches ? 'auto' : 'smooth' }); }
+function bring(li) { const r = box.getBoundingClientRect(), by = li.getBoundingClientRect().top - r.top - top() - (r.height - top()) * .2; if (Math.abs(by) < 3) return; T.quiet = performance.now() + (CALM.matches ? 300 : 900); box.scrollBy({ top: by, behavior: CALM.matches ? 'auto' : 'smooth' }); }
 box.addEventListener('scroll', () => { if (T && !frame) frame = requestAnimationFrame(() => {
-  frame = 0; if (!T || performance.now() < T.quiet) return; const r = box.getBoundingClientRect(), line = r.top + top() + (r.height - top()) * .42; let k = 0;
+  frame = 0; if (!T || performance.now() < T.quiet) return; const r = box.getBoundingClientRect(), line = r.top + top() + (r.height - top()) * .32; let k = 0; // bring() leaves an event just above this line
   T.rows.forEach((li, i) => { if (li.getBoundingClientRect().top <= line) k = i; }); if (box.scrollTop + box.clientHeight >= box.scrollHeight - 3) k = T.rows.length - 1; if (k !== T.at) go(k, { scroll: false, wait: 170 });
 }); }, { passive: true });
 
@@ -73,4 +72,4 @@ export const toggle = () => { if (T) T.playing ? stop() : start(); };
 $('#s-play').addEventListener('click', toggle); $('#s-back').addEventListener('click', shut);
 for (const [q, e] of [['#side', 'wheel'], ['#side', 'touchmove'], ['#names', 'pointerdown'], ['#names', 'wheel']]) $(q).addEventListener(e, () => { if (T?.playing) stop(); }, { passive: true }); // your hand on it stops the play
 export { shut };
-export function jump(i) { const e = T && eventFor(T.road, T, i); if (e) { stop(); go(T.ev.indexOf(e)); } } // a tap on the road, on the map, goes to that part of its story
+export function jump(i) { if (!T) return; const e = eventFor(T.road, T, i), far = q => Math.abs(q.y - e.y) + (q.at.some(k => e.at.includes(k)) ? 0 : 30); stop(); go(T.ev.includes(e) ? T.ev.indexOf(e) : T.ev.reduce((a, q, j) => far(q) < far(T.ev[a]) ? j : a, 0)); } // a tap on the road, on the map, goes to that part of its story

@@ -100,11 +100,16 @@ export async function full(road, st) { // everything, for the long version
   return { ...s, ev: ev.sort((a, b) => a.y - b.y) };
 }
 
-// the event that best fits one section of the road: its own year and county first
+// the event that best fits one section of the road: the same county, and within a year of the date on file
+const apart = (e, y) => e.when.endsWith('s') && y >= e.y - 5 && y < e.y + 5 ? .5 : Math.abs(e.y - y);
 export function eventFor(road, s, i) {
   if (road.kind === 'sr') return null;
-  const d = D.main, k = d.k[i] - 1, y = dated(road, i) ? d.y[i] : 0, here = s.ev.filter(e => e.at.includes(k));
-  if (y) { const e = here.map(e => [Math.abs(e.y - y), e]).sort((a, b) => a[0] - b[0])[0]; return e && e[0] <= 2 ? e[1] : null; }
+  const d = D.main, k = d.k[i] - 1, how = road.net.how[i], y = road.net.year[i], here = s.ev.filter(e => e.at.includes(k)), own = t => ({ y, when: String(y), t, at: [k], own: true });
+  if (how < 3) {
+    const e = here.filter(e => apart(e, y) <= 1).sort((a, b) => apart(a, y) - apart(b, y))[0], alone = road.ids.every(q => d.k[q] === k + 1); // on a loop inside one county, the county says little about which part
+    if (how === 1) return e && e.y === y && !alone ? e : own(`This section opens: ${d.doc[d.d[i]]}.`);
+    return e || (how === 2 ? own('The nearest dated piece of this freeway is built, or joins the state system.') : own('This section is built, or joins the state system.'));
+  }
   return here.find(e => e.kin) || s.ev.find(e => !e.at.length || e.at.includes(k)) || s.ev[0] || null; // no date usually means the oldest line of the road
 }
 
@@ -116,6 +121,19 @@ export function placeOf(road, e) {
   const here = road.ids.filter(i => e.at.includes(k(i))), then = here.filter(i => dated(road, i) && Math.abs(road.net.year[i] - e.y) <= (e.when.endsWith('s') ? 5 : 1));
   if (then.length) return boxOf(road.net, then); if (here.length) return boxOf(road.net, here);
   return e.at.reduce((r, c) => grow(r, boxOfCounty(c)), NOWHERE);
+}
+// years that let the map keep step with a story: NCDOT often files a road the year after it opens, and a section with no date
+// joins when the story first takes the route into its county
+const COMES = /^(Extended|On the map|Numbered|Comes in|Starts|Built|Takes over|One of the first|On the first)/;
+export function yearsFrom(road, s) {
+  const fix = new Map(); if (road.kind === 'sr') return fix;
+  const d = D.main, whole = s.ev.find(e => !e.at.length && COMES.test(e.t));
+  for (const i of road.ids) {
+    const k = d.k[i] - 1, y = road.net.year[i], here = s.ev.filter(e => e.at.includes(k) && !e.kin);
+    if (dated(road, i)) { const e = here.find(e => e.y === y - 1); if (e && !here.some(q => q.y === y)) fix.set(i, e.y); }
+    else if (road.net.how[i] === 3) { const e = here[0] && (!whole || here[0].y < whole.y) ? here[0] : whole; if (e && COMES.test(e.t)) fix.set(i, e.y); }
+  }
+  return fix;
 }
 export const span = road => { const y = road.ids.filter(i => dated(road, i)).map(i => road.net.year[i]); return y.length ? [Math.min(...y), Math.max(...y)] : null; };
 export const lengthOf = road => road.kind === 'sr' ? road.miles : road.ids.reduce((s, i) => s + D.main.m[i], 0) / 100;
