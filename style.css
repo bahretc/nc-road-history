@@ -50,7 +50,7 @@ main { position: fixed; inset: 0; display: grid; grid-template: "stage" minmax(0
 /* the title and the year, on a sign */
 #head { grid-area: head; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-content: start; padding: 11px 14px 0; border-top: 1.5px solid var(--line); background: var(--paper); }
 h1 { font-size: 1.1875rem; line-height: 1.2; font-weight: 800; padding-top: 2px; }
-#caption { font-size: .9375rem; line-height: 1.3; min-height: 3.9em; padding-top: 2px; }
+#caption { font-size: .9375rem; line-height: 1.3; height: calc(5.2em + 2px); overflow: auto; padding-top: 2px; } /* always four lines, so the map doesn’t jump while the years run */
 #sign { grid-column: 2; grid-row: 1 / 3; align-self: start; width: 5.4rem; text-align: center; font-size: 1.6875rem; font-weight: 750; line-height: 1; padding: 16px 0 11px; color: #fff; background: var(--sign); border-radius: 7px; box-shadow: inset 0 0 0 2.5px var(--sign), inset 0 0 0 4.5px #fff; }
 
 /* the map */
@@ -110,6 +110,8 @@ h1 { font-size: 1.1875rem; line-height: 1.2; font-weight: 800; padding-top: 2px;
 /* about */
 dialog { margin: auto; border: 1.5px solid var(--line); border-radius: 3px; background: var(--paper); color: var(--ink); width: min(680px, calc(100% - 20px)); max-height: calc(100% - 20px); padding: 0; overflow: hidden; } dialog[open] { display: flex; flex-direction: column; } dialog::backdrop { background: rgb(0 0 0 / .45); } dialog header { display: flex; justify-content: space-between; align-items: center; padding: 6px 6px 6px 18px; border-bottom: 1.5px solid var(--line); } .body { overflow: auto; padding: 6px 18px 22px; } .body h3 { font-size: 1.0625rem; font-weight: 750; margin: 16px 0 3px; } .body p, .body li { max-width: 66ch; } .body p + p, .body ul + p { margin-top: 9px; } .body ul { padding-left: 1.1em; margin-top: 6px; } .body li + li { margin-top: 5px; }
 
+@media (max-width: 380px) { #caption { font-size: .875rem; } #stats dd { font-size: .9375rem; } #tools button { font-size: .875rem; padding-inline: 3px; } }
+@media (max-width: 340px) { #caption { font-size: .8125rem; height: calc(6.5em + 2px); } #stats { gap: 0 5px; } #stats dt { font-size: .75rem; } #stats dd { font-size: .8125rem; } }
 @media (min-width: 480px) { #time { grid-template-columns: 48px minmax(0, 1fr) auto; } #speed { display: block; } }
 @media (min-width: 700px) { .doc { display: table-cell; } #table header { grid-template-columns: auto auto minmax(120px, 280px) minmax(0, 1fr) 44px; } #table .x { grid-column: 5; } #tq { grid-column: 3; } #sum { padding-bottom: 6px; } }
 
@@ -127,7 +129,7 @@ dialog { margin: auto; border: 1.5px solid var(--line); border-radius: 3px; back
 /* a phone on its side: panel on the left, map on the right */
 @media (max-height: 560px) and (min-width: 600px) {
   main { grid-template: "head stage" auto "time stage" auto "tools stage" minmax(0, 1fr) / 340px minmax(0, 1fr); } main.sheet { grid-template: "side stage" minmax(0, 1fr) / 340px minmax(0, 1fr); } main.sheet #side { border-top: 0; }
-  #head { border: 0; padding-top: 8px; padding-left: calc(14px + env(safe-area-inset-left)); } #caption { min-height: 2.6em; } #sign { font-size: 1.4rem; width: 4.5rem; padding: 12px 0 7px; } #time { grid-template-columns: 48px minmax(0, 1fr); padding-left: calc(14px + env(safe-area-inset-left)); } #speed { display: none; } #bar { height: 48px; } #stats { grid-template-columns: repeat(2, auto); gap: 4px 12px; padding-bottom: 4px; } #tools { padding-left: env(safe-area-inset-left); align-items: start; } #tools button { padding-inline: 3px; font-size: .875rem; } #stage { border-left: 1.5px solid var(--line); } #find { left: 10px; }
+  #head { border: 0; padding-top: 8px; padding-left: calc(14px + env(safe-area-inset-left)); } #caption { font-size: .875rem; } #sign { font-size: 1.4rem; width: 4.5rem; padding: 12px 0 7px; } #time { grid-template-columns: 48px minmax(0, 1fr); padding-left: calc(14px + env(safe-area-inset-left)); } #speed { display: none; } #bar { height: 48px; } #stats { grid-template-columns: repeat(2, auto); gap: 4px 12px; padding-bottom: 4px; } #tools { padding-left: env(safe-area-inset-left); align-items: start; } #tools button { padding-inline: 3px; font-size: .875rem; } #stage { border-left: 1.5px solid var(--line); } #find { left: 10px; }
 }
 @media (forced-colors: active) { #grip::before, #grip i, #sign { forced-color-adjust: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

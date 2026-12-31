@@ -114,11 +114,11 @@ function tell() {
   const now = [y, !!D.back, S.compare, S.playing].join(); if (told === now) return; told = now;
   $('#sign').textContent = y;
   const m = miles(y), c = Math.min(2020, Math.floor(y / 10) * 10), pop = D.counties.state[c], cells = [];
-  if (m) { cells.push(['State roads', `${m.about ? 'about ' : ''}${num(m.about ? Math.round(m.total / 100) * 100 : m.total)} mi`], ['Paved', m.paved === null ? 'not known' : `${Math.round(m.paved / m.total * 100)}%`], ['Interstates', `${num(drawn(y, 0))} mi`]); }
+  if (m) { cells.push(['State roads', `${m.about ? 'about ' : ''}${num(m.about ? Math.round(m.total / 100) * 100 : m.total)} mi`], ['Paved', m.paved === null ? 'no data' : `${Math.round(m.paved / m.total * 100)}%`], ['Interstates', `${num(drawn(y, 0))} mi`]); }
   else { cells.push(['Counties', num(map.alive(y + 1).length)], ['Towns', num(D.towns.filter(t => t.y && t.y <= y).length)], ['Railroads', `${num(D.rail.reduce((s, r) => s + (r.y <= y ? r.m : 0), 0))} mi`]); }
   cells.push([pop ? `People, ${c}` : 'People', pop ? (pop > 999999 ? `${(pop / 1e6).toFixed(2)} million` : num(pop)) : 'no census']);
   $('#stats').replaceChildren(...cells.map(([a, b]) => el('div', {}, el('dt', { textContent: a }), el('dd', { textContent: b }))));
-  $('#caption').textContent = words(y);
+  $('#caption').textContent = words(y).replace(/\b(I|US|NC|SR)([- ])(?=\d)/g, (_, a, b) => b === '-' ? `${a}-\u2060` : `${a}\u00a0`); // keeps “I-85” and “NC 12” on one line
   const bar = $('#bar'); bar.setAttribute('aria-valuenow', y); bar.setAttribute('aria-valuetext', `${y}. ${cells.map(k => k.join(' ')).join(', ')}`);
   $$('#dates button').forEach(b => { +b.dataset.y === y ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); });
   if (S.compare) { $('#split .l').textContent = y; $('#split .r').textContent = S.end - 1; }
