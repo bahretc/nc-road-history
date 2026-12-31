@@ -12,7 +12,7 @@ const COUNTIES = 'Alamance,Alexander,Alleghany,Anson,Ashe,Avery,Beaufort,Bertie,
 
 // `time` runs on past the slider's whole years: 1958 on the slider is the end of 1958, or 1959.0 here
 const S = { time: 2027, end: 2027, playing: false, speed: 1, compare: false, split: .5, pick: null, on: { i: true, us: true, nc: true, sr: true, undated: true, plan: false, rail: true, bridges: false, towns: true, homes: false, people: false, counties: true, relief: true } };
-const D = {}; let map, frame = 0, last = 0;
+const D = {}; let map, frame = 0, last = 0, pace = 0;
 const year = () => Math.min(S.end - 1, Math.max(FIRST, Math.ceil(S.time - 1.0001)));
 const hear = t => { $('#hear').textContent = t; };
 
@@ -84,7 +84,8 @@ function wake() { if (!frame) frame = requestAnimationFrame(tick); }
 function tick(now) {
   frame = 0;
   if (S.playing) {
-    const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
+    const gap = Math.min(1.5, Math.max(0, now - last) / 1000), dt = Math.min(gap, Math.max(.1, pace * 1.5)); pace += (gap - pace) * .2; last = now; // one long frame is a hiccup, many are a slow device
+    if (pace > .5 && S.speed > 3 && S.speed < 4) { S.time = S.end; return play(false); } // too slow for the opening run, so go to the finished map
     let t = unplace(Math.min(1, place(S.time) + dt / 52 * S.speed));
     if (!D.back && t > TAKEOVER - .02) t = Math.min(t, Math.max(S.time, TAKEOVER - .02)); // wait for the county roads
     if (t >= S.end - .001) { S.time = S.end; play(false); } else S.time = t;
@@ -94,7 +95,7 @@ function tick(now) {
 }
 function play(go) {
   if (go && S.time >= S.end) S.time = 1920.4;
-  S.playing = go; last = performance.now();
+  S.playing = go; last = performance.now(); pace = 0;
   const b = $('#play'); b.setAttribute('aria-label', go ? 'Pause' : 'Play'); b.querySelector('path').setAttribute('d', go ? 'M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z' : 'M7 4.5v15l13-7.5z');
   if (!go) { S.time = year() + 1; if (S.speed > 3 && S.speed < 4) S.speed = 1; tell(); hear(`${year()}. ${$('#caption').textContent}`); link(); }
   map?.ask(); wake();

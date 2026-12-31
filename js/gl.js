@@ -3,7 +3,7 @@ import { unpack } from './geo.js';
 
 const STRIDE = 24, CHUNK = 2048;
 
-// A set of roads: their points, and the short straight pieces the graphics card draws, in two levels of detail.
+// A set of roads: their points, and the short straight pieces the graphics card draws, in three levels of detail.
 export class Net {
   constructor({ lines, year, cls, how }) {
     const n = this.n = lines.length;
@@ -24,6 +24,7 @@ export class Net {
     this.xy = xy.slice(0, at);
     this.near = this.#pieces(0);
     this.far = this.#pieces(1100);
+    this.state = this.#pieces(4500);
   }
 
   // skip points closer than `gap` feet to the last one kept; the ends always stay
@@ -53,7 +54,8 @@ export class Net {
       for (let j = c; j < Math.min(k, c + CHUNK); j++) { const o = j * 6; x0 = Math.min(x0, f[o], f[o + 2]); x1 = Math.max(x1, f[o], f[o + 2]); y0 = Math.min(y0, f[o + 1], f[o + 3]); y1 = Math.max(y1, f[o + 1], f[o + 3]); }
       boxes.push([x0, y0, x1, y1]);
     }
-    return { n: k, f: f.slice(0, k * 6), bytes: buf.slice(0, k * STRIDE), road: road.slice(0, k), boxes };
+    const bytes = buf.slice(0, k * STRIDE);
+    return { n: k, f: new Float32Array(bytes), bytes, road: gap ? null : road.slice(0, k), boxes };
   }
 
   // the road nearest a spot, among those `ok` lets through
@@ -77,7 +79,7 @@ export class Net {
 const ROAD_VS = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 a_seg; layout(location=1) in float a_year; layout(location=2) in vec2 a_t; layout(location=3) in vec2 a_kind;
-uniform vec2 u_cam, u_size; uniform float u_k, u_time, u_wide, u_dated, u_grow; uniform float u_w[5]; uniform vec4 u_c[5]; uniform vec4 u_new, u_edge;
+uniform vec2 u_cam, u_size; uniform float u_k, u_time, u_wide, u_dated, u_grow, u_dpr; uniform float u_w[5]; uniform vec4 u_c[5]; uniform vec4 u_new, u_edge;
 out vec2 v_p; flat out float v_len; flat out float v_w; flat out float v_go; flat out vec2 v_tt; flat out vec4 v_col;
 void main() {
   float age = u_time - a_year; int c = int(a_kind.x);
@@ -86,7 +88,7 @@ void main() {
   vec2 a = (a_seg.xy - u_cam) * u_k, b = (a_seg.zw - u_cam) * u_k, d = b - a;
   float len = length(d); vec2 dir = len > 1e-4 ? d / len : vec2(1., 0.), nor = vec2(-dir.y, dir.x);
   float fresh = 1. - smoothstep(5., 5.5, age);
-  float w = u_w[c] * .5 * (1. + .35 * fresh) + u_wide, ext = w + 1.;
+  float w = u_w[c] * .5 * (1. + .35 * fresh) + u_wide, ext = w + .5 / u_dpr;
   float side = (gl_VertexID & 1) == 0 ? -1. : 1.; bool end = gl_VertexID > 1;
   vec2 p = (end ? b + dir * ext : a - dir * ext) + nor * side * ext;
   v_p = vec2(end ? len + ext : -ext, side * ext); v_len = len; v_w = w; v_tt = a_t;
@@ -161,7 +163,7 @@ export class Painter {
       for (let i = 0; i < 4; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); }
       return { buf, vao, n: d.n, boxes: d.boxes };
     };
-    if (gl) this.nets.set(key, { net, near: lod(net.near), far: lod(net.far) });
+    if (gl) this.nets.set(key, { net, near: lod(net.near), far: lod(net.far), state: lod(net.state) });
   }
 
   addDots(key, xy, year) {
@@ -189,7 +191,7 @@ export class Painter {
   // wide > 0 draws a halo that much wider than the road, in the edge color
   roads(cam, time, key, style, wide = 0) {
     const gl = this.gl, N = this.nets.get(key); if (!gl || !N) return;
-    const { p, u } = this.road, d = 1 / cam.k > 420 ? N.far : N.near;
+    const { p, u } = this.road, ft = 1 / cam.k, d = ft > 1800 ? N.state : ft > 420 ? N.far : N.near;
     gl.useProgram(p); this.#common(u, cam, time);
     gl.uniform1fv(u.u_w, style.w); gl.uniform4fv(u.u_c, style.c.flat()); gl.uniform4fv(u.u_new, style.fresh); gl.uniform4fv(u.u_edge, style.edge);
     gl.uniform1f(u.u_wide, wide); gl.uniform1f(u.u_dated, style.dated ? 1 : 0); gl.uniform1f(u.u_grow, style.grow ? 1 : 0);
