@@ -8,6 +8,6 @@ import subprocess
 import sys
 
 here = pathlib.Path(__file__).parent
-for step in ("fetch", "miles", "roads", "counties", "context", "places", "relief", "pack", "check"):
+for step in ("fetch", "miles", "roads", "counties", "context", "places", "relief", "pack", "check", "stamp"):
     print(f"--- {step}", flush=True)
     subprocess.run([sys.executable, "-W", "ignore", str(here / f"{step}.py")], check=True)

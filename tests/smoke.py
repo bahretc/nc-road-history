@@ -9,6 +9,8 @@ import http.server
 import os
 import pathlib
 import re
+import subprocess
+import sys
 import threading
 
 from playwright.sync_api import sync_playwright
@@ -27,12 +29,16 @@ YEAR = r"(About |By |After )?\d{4}s?( to \d{4})?"
 UNDATED = """async () => { const C = await import('./js/clues.js'), S = await import('./js/stories.js'), K = await import('./js/card.js'), c = await C.clues(), r = S.route('US 321'), i = r.ids.find(i => C.clue(c, r, i)?.why === 'g'), p = r.net.points(i), j = (p.length >> 2) * 2; K.pick({ main: i }, [p[j], p[j + 1]]); }"""
 
 
+SCANS = "prd-tnm.s3.amazonaws.com"  # the old maps; the tests get by without them
+
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
 
 def main():
+    subprocess.run([sys.executable, str(ROOT / "pipeline" / "stamp.py"), "check"], check=True)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/index.html"
@@ -49,10 +55,10 @@ def main():
             mobile = {"is_mobile": phone} if engine != "firefox" else {}
             page = browsers[which].new_context(viewport={"width": size[0], "height": size[1]}, has_touch=phone, reduced_motion="reduce", **mobile).new_page()
             bad = []
-            page.on("pageerror", lambda e: bad.append(str(e)))
-            page.on("console", lambda m: bad.append(m.text) if m.type == "error" else None)
+            page.on("pageerror", lambda e, bad=bad: bad.append(str(e)))
+            page.on("console", lambda m, bad=bad: bad.append(m.text) if m.type == "error" and SCANS not in m.location.get("url", "") and SCANS not in m.text else None)
             away = set()  # other sites the page talks to
-            page.on("request", lambda r: away.add(r.url.split("/")[2]) if not r.url.startswith((url.rsplit("/", 1)[0], "blob:", "data:")) else None)
+            page.on("request", lambda r, away=away: away.add(r.url.split("/")[2]) if not r.url.startswith((url.rsplit("/", 1)[0], "blob:", "data:")) else None)
             press = lambda at: page.touchscreen.tap(*at) if phone else page.mouse.click(*at)
             page.goto(url)
             page.wait_for_function("window.__map && window.__map.D.back", timeout=90000)
@@ -90,6 +96,21 @@ def main():
             page.evaluate(UNDATED); page.wait_for_selector("#card .proof li:nth-child(2) a[href*='archive.org']", timeout=10000)
             assert "No date on file" in text("#card .proof h3") and re.fullmatch(YEAR, text("#card .then b")), text("#card")
             page.click("#card .main"); page.wait_for_selector("#s-list .from a[href*='archive.org']"); page.click("#s-back"); page.wait_for_selector("main:not(.story)"); page.wait_for_timeout(300); page.click("#card > .x")
+            # before the Interstate: from a road's pop-up, along the road, to a place on the list, and back
+            page.route(f"https://{SCANS}/**", lambda r: r.abort())
+            press(page.evaluate(SPOT, "I-26")); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'I-26'", timeout=10000)
+            page.get_by_role("button", name="What was here before").click(); page.wait_for_function("/^1\\d{3}$/.test(document.querySelector('#b-year').textContent)", timeout=20000); page.wait_for_timeout(400)
+            assert "I-26" in text("#b-name") and re.search(r"dates from \d{4}", text("#b-text")) and page.evaluate("location.hash").endswith("-rI26-b"), (text("#b-text"), page.evaluate("location.hash"))
+            page.click("#b-now"); assert text("#split .r") == "2026" and text("#split .l") == text("#b-year"); page.click("#b-now")
+            was = page.evaluate("__map.map.cam.x + __map.map.cam.y"); page.click("#b-ride"); page.wait_for_timeout(1800); assert abs(page.evaluate("__map.map.cam.x + __map.map.cam.y") - was) > 100, "the map does not follow the road"
+            page.click("#b-ride"); page.click("#b-hide"); assert text("#b-hide") == "Show road"; page.click("#b-hide")
+            page.locator("#b-list button").first.click(); page.wait_for_function("document.querySelector('#b-name').textContent.includes('NC 147')", timeout=10000)
+            page.click("#b-back"); page.wait_for_selector("main:not(.before)"); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'I-26'", timeout=5000); page.click("#card > .x")
+            press(page.evaluate(SPOT, "I-26")); page.get_by_role("button", name="What was here before").click(); page.wait_for_selector("main.before"); page.wait_for_timeout(300)
+            page.click("#b-full"); page.wait_for_selector("main.story:not(.before) #s-list li"); page.wait_for_timeout(300); page.go_back()  # one press of Back closes the story
+            page.wait_for_selector("main:not(.story):not(.before)", timeout=5000); page.wait_for_timeout(500)
+            if page.locator("#card:not([hidden])").count():
+                page.click("#card > .x")
             page.click("#t-table")
             assert "1,465 miles" in text("#sum"), text("#sum")
             page.click("#table .pick button:nth-child(3)"); page.fill("#tq", "NC 540"); assert "2024" in text("#table tbody"), text("#table tbody")
@@ -103,8 +124,9 @@ def main():
             # a link that opens a story, and one that opens a secondary road
             page.goto("about:blank"); page.goto(url + "#y1999-rNC12-t"); page.wait_for_function("document.querySelector('main.story #s-name')?.textContent === 'NC 12'", timeout=90000)
             page.goto("about:blank"); page.goto(url + "#y2026-rSR1217c28"); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'SR 1217'", timeout=90000)
+            page.goto("about:blank"); page.goto(url + "#y2026-rI40-b"); page.wait_for_function("document.querySelector('main.before #b-name')?.textContent.includes('I-40')", timeout=90000)
             assert not bad, bad
-            print("ok", name)
+            page.context.close(); print("ok", name)
         for b in browsers:
             b.close()
     server.shutdown()

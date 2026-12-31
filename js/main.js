@@ -9,6 +9,7 @@ import { clues } from './clues.js';
 import { pick, follow, covered, mark as part } from './card.js';
 import { tale, leave, shut, jump, open as told_, justClosed, toggle } from './tale.js';
 import { wire } from './search.js';
+import * as old from './before.js';
 
 const COUNTY_MILES = 46826; // secondary miles in NCDOT's 1933 row, used for 1931 and 1932
 let map, frame = 0, last = 0, pace = 0;
@@ -37,7 +38,7 @@ async function start() {
   app.map = map = createMap($('#stage'), S, D, { wake, tap, touch, hover, moved, covered, drawn: follow, colors: (...c) => { paper = c; tinted(); } });
   map.painter.addNet('first', new Net(tasks.first(d.roads))); map.colors();
   layers(); keyDates(); track(); wire();
-  const hash = location.hash, sent = open(hash), show = !sent && !CALM.matches && !seen();
+  D.old = d.old; const hash = location.hash, sent = open(hash), show = !sent && !CALM.matches && !seen();
   if (show) { S.time = 1920.4; S.speed = 3.2; play(true); } else set(sent || S.end - 1);
   moved(); document.fonts?.load('700 14px Overpass').then(() => { map.colors(); });
   app.main = made('roads1.json', 'main').then(d => { D.main = readMain(d); D.marks = d.marks; map.painter.addNet('main', D.main.net); map.painter.dropNet('first'); map.ask(); about(); return D.main; });
@@ -51,7 +52,7 @@ const roomy = () => { const c = navigator.connection; return navigator.onLine !=
 async function relief(name, m) { try { hills = { b: await pull(name), m }; await tinted(); } catch {} } // the map is fine without it
 async function tinted() { if (!hills || !paper) return; const h = hills, p = paper, b = await work('relief', h.b, ...p).catch(() => here('relief', [h.b, ...p])); if (h === hills && p === paper) map.relief(b, h.m); }
 function closer() { // what looking closely takes
-  const ft = map.feet(); if (!ran) return; if (ft * 2.5 / Math.min(2.5, devicePixelRatio || 1) < 4500 && !sharp && hills) { sharp = true; relief('relief.webp', hills.m); }
+  const ft = map.feet(); if (!ran || (S.before && !S.compare)) return; if (ft * 2.5 / Math.min(2.5, devicePixelRatio || 1) < 4500 && !sharp && hills) { sharp = true; relief('relief.webp', hills.m); }
   if (ft < 1100) { fine().catch(() => {}); if (!D.back && S.on.sr) { if (ft < 420) busy('Loading the secondary roads'); back().then(() => busy(''), () => say('The secondary roads did not all load. Zoom again to retry.')); } }
 }
 const seen = () => { try { if (sessionStorage.getItem('ran')) return true; sessionStorage.setItem('ran', 1); } catch {} return false; };
@@ -104,7 +105,7 @@ function tell() {
   $('#caption').textContent = words(y).replace(/\b(I|US|NC|SR)([- ])(?=\d)/g, (_, a, b) => b === '-' ? `${a}-\u2060` : `${a}\u00a0`); // keeps “I-85” and “NC 12” on one line
   const bar = $('#bar'); bar.setAttribute('aria-valuenow', y); bar.setAttribute('aria-valuetext', `${y}. ${cells.map(k => k.join(' ')).join(', ')}`);
   $$('#dates button').forEach(b => { +b.dataset.y === y ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); });
-  if (S.compare) { $('#split .l').textContent = y; $('#split .r').textContent = S.end - 1; }
+  if (S.compare && !S.before) { $('#split .l').textContent = y; $('#split .r').textContent = S.end - 1; }
 }
 function words(y) {
   const d = D.dates.filter(d => d.y <= y).at(-1); if (S.playing) return `${d.y}: ${d.t}`; // while it runs, one line at a time to read
@@ -192,6 +193,7 @@ function under(x, y, px, T) {
 }
 let taps = 0;
 async function tap(x, y, px) {
+  if (S.before) return S.before.tap(x, y, px);
   if (opening()) set(S.end - 1); else if (S.playing) play(false);
   const ft = map.feet(), on = S.on, T = timeAt(x), telling = told_(), my = ++taps; spot = null; unhover(); panel(null); $('#q').blur(); $('#q').value = ''; $('#clear').hidden = true;
   let town = null, far = px * ft; if (on.towns && !telling) for (const t of D.towns) if (t.from <= T - 1) { const q = Math.hypot(t.at[0] - x, t.at[1] - y); if (q < far) { far = q; town = t; } }
@@ -213,12 +215,12 @@ async function tap(x, y, px) {
   try { await rings(); } catch { return; } if (my !== taps) return; const u = unitAt(x, y, T); pick(u ? { unit: u, T } : null, [x, y]);
 }
 // the road under a finger lights up at once, before it is clear whether this is a tap or the first half of a double tap
-function touch(x, y, px) { if (x === undefined) return unhover(); const h = !told_() && !S.playing && under(x, y, px, timeAt(x))[0]; if (!h) return; S.over = { key: 'touch' }; part(h.back ? D.back.net : D.main.net, [h.i], 'over', map.ROADS); }
+function touch(x, y, px) { if (x === undefined) return unhover(); const h = !told_() && !S.before && !S.playing && under(x, y, px, timeAt(x))[0]; if (!h) return; S.over = { key: 'touch' }; part(h.back ? D.back.net : D.main.net, [h.i], 'over', map.ROADS); }
 // a mouse over a road lights it up and says its name
 let spot = null, looking = 0;
 function hover(x, y, p) {
   if (x === undefined) { spot = null; return unhover(); } hovering = 1; coords(x, y); spot = [x, y, p]; looking ||= requestAnimationFrame(() => {
-    looking = 0; if (!spot || S.playing || S.gliding || !D.main) return unhover(); const [x, y, p] = spot, h = under(x, y, 8, timeAt(x))[0]; if (!h) return unhover();
+    looking = 0; if (!spot || S.playing || S.gliding || !D.main || S.before) return unhover(); const [x, y, p] = spot, h = under(x, y, 8, timeAt(x))[0]; if (!h) return unhover();
     const key = `${h.back}${h.i}`, tip = $('#tip'), net = h.back ? D.back.net : D.main.net;
     if (S.over?.key !== key) { const d = h.back && loaded('names.json'); if (h.back && !d) names().catch(() => {}); S.over = { key }; part(net, [h.i], 'over', map.ROADS); tip.textContent = `${h.back ? d ? `SR ${d.num[h.i]}${d.s[d.n[h.i]] ? ` ${d.s[d.n[h.i]]}` : ''}` : 'Secondary road' : h.n}, ${net.how[h.i] < 2 ? net.year[h.i] : 'no date'}`; tip.hidden = false; $('#names').classList.add('over'); }
     const w = tip.offsetWidth; tip.style.translate = `${Math.round(p.x + 16 + w > map.size[0] ? p.x - w - 12 : p.x + 16)}px ${Math.round(Math.max(4, p.y - 34))}px`;
@@ -252,16 +254,16 @@ let ruler = '';
 function moved() {
   if (!map) return; const ft = map.feet(), m = [.1, .25, .5, 1, 2, 5, 10, 20, 50, 100].filter(s => s * 5280 / ft < 130).at(-1) || .1, px = Math.round(m * 5280 / ft), now = `${m} ${px}`;
   if (now !== ruler) { ruler = now; $('#scale i').style.width = px + 'px'; $('#scale span').textContent = `${m} ${m === 1 ? 'mile' : 'miles'}`; } // only what changed, since this runs on every frame of a drag
-  if (DESK.matches && !hovering) coords(map.cam.x, map.cam.y); clearTimeout(moved.t); moved.t = setTimeout(() => { link(); closer(); }, 250);
+  if (DESK.matches && !hovering) coords(map.cam.x, map.cam.y); old.moved(); clearTimeout(moved.t); moved.t = setTimeout(() => { link(); closer(); }, 250);
 }
 let hovering = 0;
 const coords = (x, y) => { const [lo, la] = toLonLat(x, y); $('#coords').textContent = `N ${num(y)}  E ${num(x)} ft    ${Math.abs(la).toFixed(4)}° N ${Math.abs(lo).toFixed(4)}° W`; };
 // the page's own link: year, middle of the map in state plane feet, feet to a pixel, the layers that differ from the start, the road, and -t for its story
-const ALL = Object.keys(S.on), PLAIN = { ...S.on }, LINK = /^#y(\d{4})(?:-e(\d+)-n(\d+)-s(\d+))?(?:-l([0-9a-z]+))?(?:-r([A-Za-z0-9]+))?(-t)?$/;
+const ALL = Object.keys(S.on), PLAIN = { ...S.on }, LINK = /^#y(\d{4})(?:-e(\d+)-n(\d+)-s(\d+))?(?:-l([0-9a-z]+))?(?:-r([A-Za-z0-9]+))?(-[tb])?$/;
 const code = r => r.kind === 'sr' ? `SR${r.n}c${r.k + 1}` : r.name.replace(/[ -]/g, '');
 function link() {
-  if (!map || S.playing || S.gliding) return; const off = ALL.map((k, i) => S.on[k] !== PLAIN[k] ? i.toString(36) : '').join(''), at = map.moved ? `-e${Math.max(0, Math.round(map.cam.x))}-n${Math.max(0, Math.round(map.cam.y))}-s${Math.round(map.feet())}` : '', r = S.focus?.road;
-  try { history.replaceState(history.state, '', `#y${year()}${at}${off ? '-l' + off : ''}${r ? '-r' + code(r) : ''}${told_() ? '-t' : ''}`); } catch {}
+  if (!map || S.playing || S.gliding) return; const off = ALL.map((k, i) => S.on[k] !== PLAIN[k] ? i.toString(36) : '').join(''), at = map.moved ? `-e${Math.max(0, Math.round(map.cam.x))}-n${Math.max(0, Math.round(map.cam.y))}-s${Math.round(map.feet())}` : '', r = S.before ? old.open().road : S.focus?.road;
+  try { history.replaceState(history.state, '', `#y${year()}${at}${off ? '-l' + off : ''}${r ? '-r' + code(r) : ''}${told_() ? '-t' : S.before ? '-b' : ''}`); } catch {}
 }
 function open(h) {
   const m = h.match(LINK); if (!m) return 0;
@@ -269,15 +271,15 @@ function open(h) {
   if (m[2]) map.fly({ x: +m[2], y: +m[3], k: 1 / Math.max(10, +m[4]) }, 0); return +m[1];
 }
 async function arrive(h) { // the road in a link, once the roads are here
-  const m = h.match(LINK), [, kind, n, tail] = m?.[6]?.match(/^(I|US|NC|SR)(\d+)(.*)$/) || []; if (!kind) return;
+  const m = h.match(LINK), [, kind, n, tail] = m?.[6]?.match(/^(I|US|NC|SR)(\d+)(.*)$/) || []; if (!kind) return m?.[7] === '-b' && old.before(null, { push: false, view: !m[2] });
   const r = kind === 'SR' ? secondary(await names(), +n, +tail.slice(1)) : route(`${kind}${kind === 'I' ? '-' : ' '}${n}${tail ? ' ' + tail : ''}`); if (!r) return;
-  if (m[7]) return tale(r, { push: false, upTo: +m[1] }); pick({ road: r, T: S.end }); if (!m[2]) requestAnimationFrame(() => map.fit(boxOf(r.net, r.ids), 0));
+  if (m[7] === '-b' && kind !== 'SR') return old.before(r, { push: false, view: !m[2] }); if (m[7]) return tale(r, { push: false, upTo: +m[1] }); pick({ road: r, T: S.end }); if (!m[2]) requestAnimationFrame(() => map.fit(boxOf(r.net, r.ids), 0));
 }
 function about() {
   const d = D.main, sr = D.sr.added, all = d.m.reduce((a, b) => a + b, 0) / 100 + Object.values(sr).reduce((a, b) => a + b, 0), none = d.m.reduce((a, b, i) => a + (+d.h[i] > 1 ? b : 0), 0) / 100 + D.sr.undated;
   $('#a-undated').textContent = `About ${Math.round(none / all * 100)}% of the ${num(Math.round(all / 100) * 100)} miles have no date on file. Half of that is US and NC routes, because the file has almost no dates for them before 1960. The rest is secondary roads, nearly all in 29 counties in the mountains and the western Piedmont where the file is mostly blank. They are still drawn, from a stand-in year:`;
   let run = 0, low = 9, high = 0; for (let y = 0; y <= 2024; y++) { run += D.add[y].reduce((p, q) => p + q, 0) + (sr[y] || 0); const m = D.miles.get(y); if (y >= 1933 && m) { low = Math.min(low, run / m[3]); high = Math.max(high, run / m[3]); } }
-  $('#a-close').textContent = `Added up, the roads drawn for any year since 1933 come to between ${Math.floor(low * 100)}% and ${Math.round(high * 100)}% of the miles NCDOT published for that year. The count runs low in the middle decades, because roads that have since left the state system aren’t in today’s file.`;
+  $('#a-close').textContent = `Added up, the roads drawn for any year since 1933 come to between ${Math.round(low * 100)}% and ${Math.round(high * 100)}% of the miles NCDOT published for that year. The count runs low in the middle decades, because roads that have since left the state system aren’t in today’s file.`;
 }
 
 $('#play').addEventListener('click', () => told_() ? toggle() : play(!S.playing));
@@ -287,11 +289,11 @@ $('#t-layers').addEventListener('click', () => panel('layers')); $('#t-dates').a
 $('#t-table').addEventListener('click', () => table()); $('#table .x').addEventListener('click', () => { table(false); $('#t-table').focus(); });
 $$('#table .pick button').forEach(b => b.addEventListener('click', () => table(true, +b.dataset.c))); $('#tq').addEventListener('input', () => { TB.n = 150; rows(); }); $('#more').addEventListener('click', () => { TB.n += 300; rows(); });
 $$('#table th button').forEach(b => b.addEventListener('click', () => { const s = b.dataset.s; if (TB.s === s) TB.up = !TB.up; else { TB.s = s; TB.up = s === 'r' || s === 'k' || s === 'd'; } rows(); }));
-$('#t-compare').addEventListener('click', () => compare()); $('#t-about').addEventListener('click', () => $('#about').showModal()); $('#about .x').addEventListener('click', () => $('#about').close()); $('#about').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$('#t-compare').addEventListener('click', () => compare()); $('#t-before').addEventListener('click', () => old.before()); $('#t-about').addEventListener('click', () => $('#about').showModal()); $('#about .x').addEventListener('click', () => $('#about').close()); $('#about').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 $('#card > .x').addEventListener('click', () => { pick(null); $('#names').focus({ preventScroll: true }); });
 { const b = $('#split button'); b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); }); b.addEventListener('pointermove', e => { if (b.hasPointerCapture(e.pointerId)) { const r = $('#stage').getBoundingClientRect(); divide((e.clientX - r.left) / r.width); } }); b.addEventListener('keydown', e => { const s = { ArrowLeft: -.03, ArrowRight: .03 }[e.key]; if (s) { e.preventDefault(); divide(S.split + s); } }); }
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#about').open) { if (!$('#table').hidden) table(false); else if ($('#side').dataset.on) panel(null); else if (!$('#card').hidden) pick(null); else if (told_()) shut(); } else if (e.key === ' ' && (e.target === document.body || e.target.id === 'names')) { e.preventDefault(); told_() ? toggle() : play(!S.playing); } });
-addEventListener('hashchange', () => { if (justClosed()) return; const h = location.hash, y = open(h); if (!y) return; if (told_()) leave(false); else pick(null); set(y); arrive(h); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#about').open) { if (!$('#table').hidden) table(false); else if ($('#side').dataset.on) panel(null); else if (!$('#card').hidden) pick(null); else if (told_()) shut(); else if (S.before) old.shut(); } else if (e.key === ' ' && (e.target === document.body || e.target.id === 'names')) { e.preventDefault(); if (!S.before) told_() ? toggle() : play(!S.playing); } });
+addEventListener('hashchange', () => { if (justClosed() || old.justClosed()) return; const h = location.hash, y = open(h); if (!y) return; if (told_()) leave(false); else if (S.before) old.leave(false); else pick(null); set(y); arrive(h); });
 // A copy of the site stays on the device (sw.js), so the next visit starts at once, even with no signal. A newer version comes in by itself if nothing has been touched yet.
 let touched = false; for (const e of ['pointerdown', 'keydown', 'wheel']) addEventListener(e, () => { touched = true; }, { once: true, passive: true, capture: true });
 function keep() {
@@ -304,6 +306,6 @@ function keep() {
 const opening = () => S.playing && S.speed > 3 && S.speed < 4; // the run from 1921 to today that greets a first visit
 addEventListener('pointerdown', e => { if (!opening()) return; if (e.target.closest('#bar, #tools, #side')) play(false); else if (e.target.closest('#find, #me')) set(S.end - 1); }, true); // it steps aside
 
-Object.assign(app, { back, set, play, panel, table, link, tell, tale, ticks, clear() { panel(null); if (!$('#table').hidden && !DESK.matches) table(false); if (S.compare) compare(false); if (told_()) leave(false); } });
+Object.assign(app, { back, divide, before: old.before, set, play, panel, table, link, tell, tale, ticks, clear() { panel(null); if (!$('#table').hidden && !DESK.matches) table(false); if (S.before) old.leave(false); if (S.compare) compare(false); if (told_()) leave(false); } });
 start().catch(e => { console.error(e); busy('The map data did not load. Reload the page to try again.'); });
 window.__map = { S, D, set, play, pick, tale, app, under, get map() { return map; } }; // for the tests

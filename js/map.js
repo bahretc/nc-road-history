@@ -129,15 +129,17 @@ export function createMap(stage, S, D, on) {
 
   // --- drawing ---
   const flat = (c, d) => c.setTransform(d, 0, 0, d, M * d, M * d), world = (c, d) => c.setTransform(cam.k * d, 0, 0, -cam.k * d, (M + w / 2 - cam.x * cam.k) * d, (M + h / 2 + cam.y * cam.k) * d);
-  const split = () => S.compare ? [[0, S.split * w, S.time], [S.split * w, w, S.end]] : [[-M, w + M, S.time]], room = (c, d) => { const W = Math.round((w + 2 * M) * d), H = Math.round((h + 2 * M) * d); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } };
-  const landKey = () => split().map(([a, b, t]) => [a | 0, b | 0, since(cuts, t), since(railYears, t), D.base.lakes.filter(k => k.y < t).length, S.on.people ? census(t) : 0, t >= S.end]).join() + [w, h, dpr, JSON.stringify(S.on), !!hills, !!D.counties.pop];
+  const split = () => S.compare ? [[0, S.split * w, S.time], [S.split * w, w, S.end, true]] : [[-M, w + M, S.time]], room = (c, d) => { const W = Math.round((w + 2 * M) * d), H = Math.round((h + 2 * M) * d); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } };
+  const landKey = () => split().map(([a, b, t]) => [a | 0, b | 0, since(cuts, t), since(railYears, t), D.base.lakes.filter(k => k.y < t).length, S.on.people ? census(t) : 0, t >= S.end]).join() + [w, h, dpr, JSON.stringify(S.on), !!hills, !!D.counties.pop, S.before?.key];
 
   function drawLand() {
-    const d = Math.min(dpr, 1.75), ft = feet(); room(land, d);
+    const d = Math.min(dpr, S.before ? 2.25 : 1.75), ft = feet(); room(land, d);
     flat(L, d); L.fillStyle = C.sea; L.fillRect(-M, -M, w + 2 * M, h + 2 * M); L.lineJoin = 'round';
     world(L, d); L.fillStyle = C.away; L.fill(shape.away); L.strokeStyle = C.state; L.globalAlpha = .45; L.lineWidth = .8 * ft; L.stroke(shape.away); L.globalAlpha = 1;
-    for (const [x0, x1, t] of split()) {
-      L.save(); flat(L, d); L.beginPath(); L.rect(x0, -M, x1 - x0, h + 2 * M); L.clip(); world(L, d);
+    for (const [x0, x1, t, now] of split()) {
+      L.save(); flat(L, d); L.beginPath(); L.rect(x0, -M, x1 - x0, h + 2 * M); L.clip();
+      if (S.before && !now) { L.fillStyle = S.before.paper; L.fillRect(x0, -M, x1 - x0, h + 2 * M); S.before.paint(L, { ...cam, d, ox: M + w / 2, oy: M + h / 2, box: [...toWorld(x0, h + M), ...toWorld(x1, -M)] }); L.restore(); continue; } // before.js puts the old maps here
+      world(L, d);
       L.save(); L.clip(shape.nc, 'evenodd');
       flat(L, d); L.fillStyle = C.land; L.fillRect(x0, -M, x1 - x0, h + 2 * M);
       if (hills && S.on.relief) { const m = hills.m, [rx, ry] = toScreen(m.x, m.y); L.globalAlpha = clamp((ft - 60) / 440, .2, 1); L.imageSmoothingQuality = 'medium'; L.drawImage(hills.b, rx, ry, m.w * m.step * cam.k, m.h * m.step * cam.k); L.globalAlpha = 1; } // it blurs up close, so it steps back
@@ -167,8 +169,8 @@ export function createMap(stage, S, D, on) {
     const style = { w: W, c: [col('i', S.on.i, 1, .4), col('us', S.on.us, 1, .4), col('nc', S.on.nc, mix(.8, 1, clamp(z * 2.4, 0, 1)), .4), col('sr', S.on.sr, a, .3), col('dirt', S.on.sr, a, .3)], fresh: hex(C.new, F?.alone ? 0 : 1), edge: hex(C.land, F?.alone ? .3 : .75), dated: !S.on.undated, grow };
     const one = F && { w: W.map(v => Math.max(v, F.alone ? 3 : 2.2)), c: ['i', 'us', 'nc', 'sr', 'dirt'].map(k => hex(C[k])), fresh: hex(C.new), edge: hex(C.mark), dated: false, grow };
     const ghost = F?.alone && { ...one, w: Array(5).fill(mix(1.8, 4, z)), c: Array(5).fill(pale(C.soft, .58)), grow: false }; // where it will run
-    for (const [x0, x1, t] of split()) {
-      P.slice(x0 + M, x1 + M);
+    for (const [x0, x1, t, now] of split()) {
+      P.slice(x0 + M, x1 + M); if (S.before && !now) { S.before.band(P, cam, 1.7); continue; }
       if (S.on.homes) P.points(cam, t, 'homes', { px: clamp(1.05 + z * 4, 1, 4), col: hex(C.home, far ? .6 : .75), fresh: hex(C.home, .95) });
       if (S.over) P.roads(cam, 9999, 'over', { ...style, edge: hex(C.mark), dated: false, c: style.c.map(() => [1, 1, 1, 1]) }, mix(2.4, 4, z));
       if (S.on.sr) P.roads(cam, t, back, style);
@@ -190,40 +192,41 @@ export function createMap(stage, S, D, on) {
   function drawNames() {
     const d = dpr, ft = feet();
     room(words, d); T.setTransform(1, 0, 0, 1, 0, 0); T.clearRect(0, 0, words.width, words.height); flat(T, d); T.lineJoin = 'round'; T.textBaseline = 'middle';
-    for (const [x0, x1, t] of split()) {
-      T.save(); T.beginPath(); T.rect(x0, -M, x1 - x0, h + 2 * M); T.clip();
+    for (const [x0, x1, t, now] of split()) {
+      const old = S.before && !now; T.save(); T.beginPath(); T.rect(x0, -M, x1 - x0, h + 2 * M); T.clip();
       const taken = [], free = (a, b, c, e, pad = 0) => { for (const q of taken) if (a - pad < q[2] && c + pad > q[0] && b - pad < q[3] && e + pad > q[1]) return false; return true; };
       const text = (s, x, y, font, fill, halo = C.land, width = 3) => { T.font = font; T.strokeStyle = halo; T.lineWidth = width; T.strokeText(s, x, y); T.fillStyle = fill; T.fillText(s, x, y); };
       T.textAlign = 'center';
-      for (const [s, x, y, sea, a, b] of WORDS) if (ft < a && ft > b) { const [px, py] = toScreen(x, y); if (px < x0 - 80 || px > x1 + 80 || py < -M - 20 || py > h + M + 20 || (S.compare && (px < x0 + 60 || px > x1 - 60))) continue; T.font = `${sea ? 500 : 600} ${sea ? 14 : 15}px Overpass, Arial, sans-serif`; T.fillStyle = sea ? C.seaink : C.soft; T.globalAlpha = sea ? .95 : .7; T.fillText(s, px, py); T.globalAlpha = 1; const q = T.measureText(s).width / 2; taken.push([px - q, py - 9, px + q, py + 9]); }
       if (S.pick?.xy) { T.beginPath(); for (const xy of S.pick.xy) for (let i = 0; i < xy.length; i += 2) { const [px, py] = toScreen(xy[i], xy[i + 1]); i ? T.lineTo(px, py) : T.moveTo(px, py); } T.lineCap = 'round'; T.globalAlpha = .55; T.strokeStyle = C.mark; T.lineWidth = Math.max(9, mix(1.9, 9, at() ** 1.25) + 8); T.stroke(); T.globalAlpha = 1; }
       // towns first, biggest first; then route markers and county names where there is room
-      if (S.on.towns) {
+      if (S.on.towns && (!old || ft > 900)) {
         const y = t - 1, dec = Math.min(2020, Math.floor(y / 10) * 10), seen = [];
         for (const k of D.towns) {
           if (!(k.from <= y)) continue;
           const [px, py] = toScreen(k.at[0], k.at[1]); if (px < x0 - 40 || px > x1 + 40 || py < -M - 40 || py > h + M + 40) continue;
           seen.push({ k, px, py, n: k.count(Math.min(y, 2020)), rank: k.count(dec) });
         }
-        seen.sort((a, b) => b.rank - a.rank); const top = seen.length ? Math.max(...D.towns.map(k => k.from <= y ? k.count(dec) : 0)) : 0, floor = top / (ft > 5000 ? 45 : ft > 2000 ? 160 : ft > 1100 ? 700 : 1e9);
-        while (seen.length > 12 && seen.at(-1).rank < floor) seen.pop(); // far out, only towns that matter next to the biggest one of the day
+        seen.sort((a, b) => b.rank - a.rank); const top = seen.length ? Math.max(...D.towns.map(k => k.from <= y ? k.count(dec) : 0)) : 0, floor = top / (old ? 14 : ft > 5000 ? 45 : ft > 2000 ? 160 : ft > 1100 ? 700 : 1e9);
+        while (seen.length > (old ? 6 : 12) && seen.at(-1).rank < floor) seen.pop(); // far out, only towns that matter next to the biggest one of the day
         T.strokeStyle = C.dark ? '#0d1113' : '#14171a';
-        for (const s of seen) { s.r = size(s.n, ft); T.beginPath(); T.arc(s.px, s.py, s.r, 0, 7); T.globalAlpha = .82; T.fillStyle = C.town; T.fill(); T.globalAlpha = 1; T.lineWidth = s.r > 2 ? 1 : .6; T.stroke(); }
+        for (const s of seen) { s.r = old ? 2.6 : size(s.n, ft); T.beginPath(); T.arc(s.px, s.py, s.r, 0, 7); T.globalAlpha = .82; T.fillStyle = C.town; T.fill(); T.globalAlpha = 1; T.lineWidth = s.r > 2 ? 1 : .6; T.stroke(); }
         for (const s of seen.slice(0, 260)) {
           if (ft > 900 && s.rank * 60 < seen[0].rank) break;
           const f = s.rank > 150000 ? '750 15px' : s.rank > 40000 ? '700 14px' : '600 13px'; T.font = f + ' Overpass, Arial, sans-serif'; s.k.wide ||= {}; const tw = s.k.wide[f] ||= T.measureText(s.k.n).width, pad = ft > 900 ? 5 : 2;
           for (const side of [1, -1]) { const a = side > 0 ? s.px + s.r + 4 : s.px - s.r - 4 - tw, b = [a, s.py - 8, a + tw, s.py + 8]; if (b[2] < x0 || b[0] > x1 || (S.compare && (b[0] < x0 + 3 || b[2] > x1 - 3)) || !free(...b, pad)) continue; T.textAlign = 'left'; text(s.k.n, a, s.py + 1, T.font, C.ink); taken.push(b, [s.px - s.r, s.py - s.r, s.px + s.r, s.py + s.r]); break; }
         }
       }
+      // seas and neighbor states, where the towns leave room
+      for (const [s, x, y, sea, a, b] of WORDS) if (!old && ft < a && ft > b) { const [px, py] = toScreen(x, y); if (px < x0 - 80 || px > x1 + 80 || py < -M - 20 || py > h + M + 20 || (S.compare && (px < x0 + 60 || px > x1 - 60))) continue; T.textAlign = 'center'; T.font = `${sea ? 500 : 600} ${sea ? 14 : 15}px Overpass, Arial, sans-serif`; const q = T.measureText(s).width / 2, r = [px - q, py - 9, px + q, py + 9]; if (!free(...r)) continue; taken.push(r); T.fillStyle = sea ? C.seaink : C.soft; T.globalAlpha = sea ? .95 : .7; T.fillText(s, px, py); T.globalAlpha = 1; }
       const kinds = ft > 2600 ? 0 : ft > 700 ? 1 : 2, near = new Map(), own = S.focus?.marks || [];
-      for (const m of S.focus?.alone ? own : [...own, ...D.marks]) {
-        if (!m.own && (m.c > kinds || !S.on[['i', 'us', 'nc'][m.c]] || (m.h > 1 && !S.on.undated) || m.len < (ft > 700 ? 16 : 26) * ft) || m.y >= t) continue;
+      for (const m of old ? S.before.marks : S.focus?.alone ? own : [...own, ...D.marks]) {
+        if (!old && !m.own && (m.c > kinds || !S.on[['i', 'us', 'nc'][m.c]] || (m.h > 1 && !S.on.undated) || m.len < (ft > 700 ? 16 : 26) * ft) || (!old && m.y >= t)) continue;
         const [px, py] = toScreen(m.x, m.y0); if (px < x0 + 8 || px > x1 - 8 || py < 8 - M || py > h + M - 8) continue;
         const list = near.get(m.n) || []; if (list.some(q => Math.hypot(q[0] - px, q[1] - py) < 210)) continue;
         const c = chip(m.n), b = [px - c.w / 2, py - c.h / 2, px + c.w / 2, py + c.h / 2]; if (!free(...b, 3)) continue;
         T.drawImage(c.c, b[0], b[1], c.w, c.h); taken.push(b); list.push([px, py]); near.set(m.n, list);
       }
-      if (S.on.counties && ft < 1500) { T.textAlign = 'center'; for (const u of alive(t)) { const [px, py] = toScreen(...u.at); if (px < x0 || px > x1 || py < -M || py > h + M) continue; T.font = '600 13px Overpass, Arial, sans-serif'; const q = T.measureText(u.n).width / 2, b = [px - q, py - 8, px + q, py + 8]; if (!free(...b, 2)) continue; T.globalAlpha = .85; text(u.n, px, py, T.font, C.soft); T.globalAlpha = 1; taken.push(b); } }
+      if (S.on.counties && ft < 1500 && !old) { T.textAlign = 'center'; for (const u of alive(t)) { const [px, py] = toScreen(...u.at); if (px < x0 || px > x1 || py < -M || py > h + M) continue; T.font = '600 13px Overpass, Arial, sans-serif'; const q = T.measureText(u.n).width / 2, b = [px - q, py - 8, px + q, py + 8]; if (!free(...b, 2)) continue; T.globalAlpha = .85; text(u.n, px, py, T.font, C.soft); T.globalAlpha = 1; taken.push(b); } }
       if (S.me) { const [px, py] = toScreen(...S.me); T.beginPath(); T.arc(px, py, 7, 0, 7); T.fillStyle = C.blue; T.fill(); T.lineWidth = 2.5; T.strokeStyle = '#fff'; T.stroke(); }
       if (S.pick?.at) { const [px, py] = toScreen(...S.pick.at); T.beginPath(); if (S.pick.pin) { T.moveTo(px, py); T.bezierCurveTo(px - 3, py - 9, px - 11, py - 13, px - 11, py - 22); T.arc(px, py - 22, 11, Math.PI, 0); T.bezierCurveTo(px + 11, py - 13, px + 3, py - 9, px, py); T.closePath(); } else T.arc(px, py, 7, 0, 7); T.fillStyle = C.mark; T.fill(); T.lineWidth = 2.2; T.strokeStyle = '#14171a'; T.stroke(); if (S.pick.pin) { T.beginPath(); T.arc(px, py - 22, 3.8, 0, 7); T.fillStyle = '#14171a'; T.fill(); } }
       T.restore();
@@ -269,6 +272,6 @@ export function createMap(stage, S, D, on) {
   return {
     cam, ask, LAND, ROADS, NAMES, fly, fit, home, dot: (k, t) => size(k.count(Math.min(t - 1, 2020)), feet()), zoomBy, colors, feet, toScreen, toWorld, alive, people, census, painter: P,
     get size() { return [w, h]; }, get moved() { return moved; }, set moved(v) { moved = v; },
-    land: fill, draw, relief(b, m) { hills?.b.close?.(); hills = { b, m }; layers[1].key = ''; ask(LAND); },
+    land: fill, draw, go(x, y) { cam.x = x; cam.y = y; moved = true; look(); }, relief(b, m) { hills?.b.close?.(); hills = { b, m }; layers[1].key = ''; ask(LAND); },
   };
 }

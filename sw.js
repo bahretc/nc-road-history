@@ -10,9 +10,16 @@ const key = (name, mark) => `${HOME}${name}?${mark}`;
 const markOf = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(v => v.toString(16).padStart(2, '0')).join('').slice(0, 16);
 
 // a file as it should be: from the copies, or from the network. The copy the page itself just loaded is good enough if the fingerprint fits.
+// The stories are plain text that can be edited straight on GitHub, without a new list, so those are asked for again at each visit and never checked against one.
 let shelf = null; const files = () => shelf ||= caches.open(FILES);
-async function bring(name, mark) {
-  const kept = await files(), have = await kept.match(key(name, mark)); if (have) return have;
+async function bring(name, mark, late = null) {
+  const kept = await files(), have = await kept.match(key(name, mark)), open = name.startsWith('stories/');
+  const fresh = async how => { const r = await fetch(HOME + name, how); if (!r.ok) throw Error(`${name} ${r.status}`); await kept.put(key(name, mark), r.clone()); return r; };
+  if (open) { // the newest text if it comes quickly, and otherwise the copy
+    const now = fresh({ cache: 'no-cache' }); if (!have) return now; late?.(now.catch(() => {}));
+    return Promise.race([now, new Promise(done => setTimeout(done, 2500, have))]).catch(() => have);
+  }
+  if (have) return have;
   for (const from of [HOME + name, key(name, mark)]) {
     const r = await fetch(from); if (!r.ok) throw Error(`${name} ${r.status}`); const b = await r.clone().arrayBuffer();
     if (await markOf(b) === mark) { await kept.put(key(name, mark), r.clone()); return r; }
@@ -32,7 +39,7 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     try {
       if (e.request.mode === 'navigate') { const next = await saved('next'); if (next) { await save('now', next); list = next; await (await caches.open(BOOK)).delete(`${HOME}next`); e.waitUntil(tidy(next)); } }
-      const l = await current(); if (l?.files[name]) return await bring(name, l.files[name]);
+      const l = await current(); if (l?.files[name]) return await bring(name, l.files[name], p => e.waitUntil(p));
     } catch {}
     return fetch(e.request);
   })());

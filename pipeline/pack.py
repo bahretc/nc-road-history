@@ -11,7 +11,7 @@ import math
 import numpy as np
 import shapely
 
-from common import DATA, columns, hilbert, ints, pack, secondary, steps, unpack, write
+from common import DATA, HERE, columns, hilbert, ints, pack, secondary, steps, unpack, write
 
 read = lambda n: json.loads((DATA / n).read_text(encoding="utf-8"))
 Q = 100  # feet per step here
@@ -101,6 +101,9 @@ def main():
     for c, y, m in zip(r1["c"], r1["y"], r1["m"]):
         add[y][c - 1] += m
     seen = marks(r1)
+    old = json.loads((HERE / "oldmaps.json").read_text(encoding="utf-8"))  # which old map goes with which road; see EVIDENCE.md
+    assert len(old["old"]) == len(r1["g"]), "oldmaps.json was made for other road pieces"
+    write("before.json", {k: v for k, v in old.items() if k != "old"})
     names = sorted({m[0] for m in seen})
     box = lambda u: [f(v[k] for g in u["g"] for v in unpack(g)) for f, k in ((min, 0), (min, 1), (max, 0), (max, 1))]
     latest = {u["n"]: i for i, u in enumerate(co["units"])}
@@ -112,6 +115,7 @@ def main():
         "arcs": [{"g": pack(thin(unpack(a["g"]), 500), Q), "t": [[s, e] for s, e in a["t"] if e > 1912]} for a in co["arcs"] if any(e > 1912 for _, e in a["t"])],  # older lines come with counties.json
         "units": [{**{k: v for k, v in u.items() if k != "g"}, **({"box": box(u)} if latest[u["n"]] == i else {})} for i, u in enumerate(co["units"])],
         "state": co["state"], "relief": read("relief.json"), "towns": read("towns.json"), "miles": read("miles.json")["rows"], "dates": read("dates.json"),
+        "old": old["old"],  # 1: a detailed map from before this piece
         "add": [[y, *(round(v) for v in m)] for y, m in sorted(add.items())], "sr": r1["sr"],
         "roads": {**columns([thin(lines[i], 600) for i in order], Q), "t": ints(steps([kinds[i][1] for i in order])),
                   "h": "".join(str(kinds[i][0] - 1 + 4 * kinds[i][2]) for i in order)},

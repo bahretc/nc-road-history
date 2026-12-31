@@ -115,11 +115,12 @@ async function road(what, at, my) {
   const note = i >= 0 ? whence(r, i, c1) : ys ? `Dates on file run from ${ys[0]} to ${ys[1]}. Tap a section for its own.` : 'None of it has a date on file.';
   const play = el('button', { type: 'button', innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M7 4.5v15l13-7.5z"/></svg>' }, 'Watch it get built'); play.addEventListener('click', () => app.tale(r, { play: true }));
   const links = []; if (c) links.push(button('Zoom to it', () => app.map.fit(boxOf(r.net, [i]), 700), { className: 'as-link' }), oldMaps(...(at || c), e.y)); if (r.kind !== 'sr') links.push(button('Sections', () => app.table(true, CLASS[r.kind] + 1, r.name), { className: 'as-link' }));
+  const was = r.kind !== 'sr' && (i >= 0 ? D.old?.[i] === '1' : r.ids.some(q => D.old?.[q] === '1')); // there is an old map from before this stretch
   show(r.name, [
     sub, s.lead && p('lead', tidy(opening(s.lead))),
     el('div', { className: 'then' }, el('b', { textContent: e.when || e.y }), p('', tidy(e.t))),
     also.length ? el('div', { className: 'also' }, el('h3', { textContent: also[0].y === e.y ? `Also in ${e.y}` : `Also in ${also[0].y}` }), alsoList(also)) : null,
-    el('div', { className: 'row' }, button('Full story', () => app.tale(r, { from: e }), { className: 'main' }), play),
+    el('div', { className: 'row' }, button('Full story', () => app.tale(r, { from: e }), { className: 'main' }), play, ...(was ? [button('What was here before', () => app.before(r, { spot: i >= 0 ? at || c : null }))] : [])),
     proof.length ? el('div', { className: 'proof' }, el('h3', { textContent: c1 ? 'No date on file. What shows its age' : 'In the state’s own reports' }), el('ol', {}, ...proof.map(([, y, t, src]) => el('li', {}, el('b', { textContent: y }), el('span', {}, tidy(t), ...(src ? [' ', source(src)] : [])))))) : null,
     note && p('note', tidy(note)), chips.childNodes.length ? chips : null, p('foot', ...links)
   ], { at, badge: shield(r.name, 1.9), told: `${r.name}. ${sub.textContent}. ${s.lead ? opening(s.lead) : ''} ${e.when || e.y}. ${e.t} ${also.map(m => m.t).join(' ')}` });

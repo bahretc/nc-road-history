@@ -8,6 +8,7 @@ A map of North Carolina's state road system that runs through time. Each road sh
 - **Search:** road numbers and names (`I-40`, `hwy 12`, `SR 1217 Dare`, `Mill Creek Rd`), a road near a place (`US 17 New Bern`), crossings (`US 17 at NC 55`), towns, counties, landmarks, ZIP codes, street addresses, latitude and longitude, and state plane feet. The target button finds the roads around you.
 - **Tap a road** for a pop-up with its history there, what else happened that year, its date and project number, the other routes on it, and a link to [old maps](https://github.com/bahretc/old-maps) of that spot near that year. Towns, bridges, railroads and counties work too.
 - **Full story:** a timeline beside the map. Scroll it, or press play, and the road gets built as you read.
+- **Before:** today's Interstates, and the freeways and bypasses on US and NC routes, as see-through bands over the last detailed USGS map from before they were built. Follow a road end to end, hide it, wipe between then and now, or pick from a list of places. The pop-up of a road that has such a map goes straight there.
 - **Layers:** route classes, planned roads, bridges by year built, railroads, towns by population, homes by decade built, people per square mile, county lines, relief.
 - **Key dates:** 17 dates with sources. Each one sets the year and moves the map.
 - **Table:** every Interstate, US and NC section with county, year, miles and project. Pick a row to go there.
@@ -21,6 +22,16 @@ There is no build step and there are no libraries. From this folder:
     python3 -m http.server
 
 Then open http://localhost:8000. The live page is GitHub Pages serving the `main` branch, so a push to `main` updates it.
+
+After changing anything but the stories, run `python pipeline/stamp.py`. It writes `files.json`, the list of fingerprints that `sw.js` goes by to keep a copy of the site on the visitor's device. Without it, people who have been here before keep getting the old version. `pipeline/build.py` runs it at the end.
+
+## How it stays quick
+
+- The first picture comes from one small file, `data/start.json`. The rest loads around it, and the full secondary roads (1.2 MB) only when you zoom in or the connection is a roomy one.
+- Unpacking happens in a background worker, so the page answers while it loads.
+- Moving the map only slides layers that are already drawn. They reach past the edges of the screen and are redrawn one at a time.
+- A failed download is tried again, or waits for the signal to come back.
+- `sw.js` keeps a copy on the device, so the next visit starts at once, with or without a signal. A new version comes in by itself.
 
 ## What the years mean
 
@@ -79,13 +90,16 @@ The first run downloads about 500 MB of public files into `pipeline/raw`, which 
 | `js/tale.js` | The full story and its play button |
 | `js/stories.js` | Reads the story files, and writes stories for roads without one |
 | `js/clues.js` | What shows the age of a road with no date on file |
+| `js/before.js`, `js/scans.js` | Before the Interstate, and the reader for the scanned maps |
 | `js/shield.js` | Route signs |
-| `js/core.js` | What the other scripts share: the year, the layers, the data |
-| `js/map.js` | Camera, touch and mouse, land, names, route markers |
+| `js/core.js` | What the other scripts share: the year, the layers, the data, downloads and retries |
+| `js/build.js`, `js/worker.js`, `js/net.js` | Unpacking the data in the background |
+| `js/map.js` | Camera, touch and mouse, land, names, route markers, and what gets redrawn when |
 | `js/gl.js` | Draws the roads, homes and bridges with WebGL 2, or on a plain canvas where that is turned off |
 | `js/geo.js` | State plane to latitude and longitude, and unpacking of lines |
 | `stories/` | The route histories and what else was going on, in plain text |
-| `data/` | What the page loads. All but `dates.json` comes from the pipeline |
+| `data/` | What the page loads. All but `dates.json` comes from the pipeline. `pipeline/pack.py` makes the small files for the first picture out of the others |
+| `sw.js`, `files.json`, `app.webmanifest` | The copy kept on the device, and what a home screen icon needs |
 | `pipeline/` | Downloads, processing and checks |
 | `EVIDENCE.md` | How the roads with no date were looked into |
 
@@ -97,11 +111,11 @@ The map is drawn in NAD83 / North Carolina state plane, US survey feet (EPSG 226
 - **First use of route numbers and some opening dates:** Wikipedia, CC BY-SA 4.0. The pages are listed in `pipeline/fetch.py` and `pipeline/overrides.csv`.
 - **Route histories and other events:** Wikipedia, CC BY-SA 4.0. Each story and event names its article.
 - **Road news and reports:** State Highway Commission of North Carolina, *North Carolina Highways & Public Works* (1945 to 1948), *North Carolina Roadways* (1950 to 1973) and the biennial reports of 1922, 1924 and 1926, put online by the State Library of North Carolina at the [Internet Archive](https://archive.org/details/statelibrarynorthcarolina). `pipeline/news.csv` names the issue for each item.
-- **Old maps:** US Geological Survey, [Historical Topographic Map Collection](https://www.usgs.gov/programs/national-geospatial-program/historical-topographic-maps-preserving-past), with the Army Map Service's maps of the 1950s in it.
+- **Old maps:** US Geological Survey, [Historical Topographic Map Collection](https://www.usgs.gov/programs/national-geospatial-program/historical-topographic-maps-preserving-past), with the Army Map Service's maps of the 1950s in it. The page loads the ones under Before from the Survey's file store as you look.
 - **State ordinances and road board minutes:** NCDOT's route change files, 1961 on, and the Board of Transportation, 2024 to 2026.
 - **Building years:** county tax records in 30 counties, by way of [NC OneMap](https://www.nconemap.gov/).
 - **Place names:** US Geological Survey and US Census Bureau, by way of [old-maps](https://github.com/bahretc/old-maps).
-- **Street addresses:** [NC OneMap](https://www.nconemap.gov/), AddressNC. The page asks it as you type an address. Nothing else you do on the page is sent anywhere.
+- **Street addresses:** [NC OneMap](https://www.nconemap.gov/), AddressNC. The page asks it as you type an address. That and the old maps under Before are the only times it talks to another site.
 - **County lines:** *Atlas of Historical County Boundaries*, ed. by John H. Long. Chicago: [The Newberry Library](https://publications.newberry.org/ahcb). CC0.
 - **Railroads:** Jeremy Atack, "Historical Geographic Information Systems (GIS) database of U.S. Railroads for 1826 to 1911" (May 2016; revised October 31, 2023), [from his page](https://my.vanderbilt.edu/jeremyatack/data-downloads/).
 - **People and homes:** US Census Bureau: *Population of States and Counties of the United States: 1790 to 1990*, the 2000, 2010 and 2020 censuses, and the 2020 to 2024 American Community Survey (table B25034). County counts for 1900 to 1990 by way of [NBER](https://data.nber.org/census/population/cencounts/cencounts.csv).

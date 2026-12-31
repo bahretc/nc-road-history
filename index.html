@@ -29,6 +29,8 @@
 <link rel="modulepreload" href="js/card.js">
 <link rel="modulepreload" href="js/tale.js">
 <link rel="modulepreload" href="js/search.js">
+<link rel="modulepreload" href="js/before.js">
+<link rel="modulepreload" href="js/scans.js">
 </head>
 <body>
 <main>
@@ -77,7 +79,7 @@
  </section>
 
  <nav id="tools" aria-label="Tools">
-  <button id="t-layers" type="button" aria-expanded="false" aria-controls="side">Layers</button><button id="t-dates" type="button" aria-expanded="false" aria-controls="side">Key dates</button><button id="t-table" type="button" aria-expanded="false" aria-controls="table">Table</button><button id="t-compare" type="button" aria-pressed="false">Compare</button><button id="t-about" type="button" aria-haspopup="dialog">About</button>
+  <button id="t-layers" type="button" aria-expanded="false" aria-controls="side">Layers</button><button id="t-dates" type="button" aria-expanded="false" aria-controls="side">Key dates</button><button id="t-table" type="button" aria-expanded="false" aria-controls="table">Table</button><button id="t-compare" type="button" aria-pressed="false">Compare</button><button id="t-before" type="button">Before</button><button id="t-about" type="button" aria-haspopup="dialog">About</button>
  </nav>
 
  <aside id="side" aria-label="Layers and key dates">
@@ -93,6 +95,19 @@
    <p id="s-lead"></p>
    <ol id="s-list"></ol>
    <div id="s-end"></div>
+  </section>
+  <section id="before" aria-labelledby="b-name" hidden>
+   <header>
+    <button id="b-back" type="button" aria-label="Back to the map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button>
+    <h2 id="b-name" tabindex="-1"></h2><output id="b-year" aria-label="Year of the map"></output>
+   </header>
+   <p id="b-text"></p>
+   <div class="row"><button id="b-ride" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M7 4.5v15l13-7.5z"/></svg><span>Follow it</span></button><button id="b-hide" type="button">Hide road</button><button id="b-now" type="button" aria-pressed="false">Compare</button></div>
+   <div id="b-roads" class="chips"></div>
+   <h3>Places to look at</h3>
+   <ol id="b-list"></ol>
+   <button id="b-full" type="button" class="as-link">Full story of this road</button>
+   <p class="src">The old maps are scans from the U.S. Geological Survey, which come straight from its own file store as you look. The band is about 300 feet wide, close to the land an Interstate takes up outside its interchanges.</p>
   </section>
  </aside>
 
@@ -124,8 +139,12 @@
   <p><span class="nb">I-485</span> uses published opening dates throughout, because the dates on file for it are up to 14 years off.</p>
   <h3>The stories</h3>
   <p>Every Interstate, US and NC route has a short history, told from its Wikipedia article and compared with the years in NCDOT’s road file. Each one links to its article, and so does every line about what else was going on that year. Secondary roads and business, alternate and bypass routes have no article, so theirs are put together from NCDOT’s dates, the National Bridge Inventory and the census. The words are in plain text files in the <a href="https://github.com/bahretc/nc-road-history/tree/main/stories">stories folder on GitHub</a>.</p>
+  <h3>Before the Interstate</h3>
+  <p>Before puts today’s highways over old government maps, so you can see what they went through. For each stretch it takes the last detailed map from before the road was there, which a program picked by reading the maps and by the dates on file. The picks for the Interstates were then looked over by eye. 1,044 of the 1,465 Interstate miles have such a map, from 1903 to 2002. For the rest no detailed map turned up without the road on it, so the Army’s small maps of the 1950s stand in. It works for freeways and bypasses on US and NC routes too, about 940 miles of them.</p>
+  <p>The scans come straight from the U.S. Geological Survey’s public file store as you look, so its server sees which maps you open. One place takes one or two megabytes. The band is about 300 feet wide, and an old map can be off by about that much.</p>
   <h3>Searching</h3>
   <p>Roads, crossings, towns, landmarks, ZIP codes and coordinates are looked up right here on the page. A street address, or a name that isn’t in those lists, goes to the state’s lookup at <a href="https://www.nconemap.gov/">NC OneMap</a> as you type it. Your last few searches are kept in this browser and nowhere else. Your location, if you ask for the roads around you, is only used to move the map.</p>
+  <p>A copy of the site stays on your device, so it opens faster the next time and works without a signal, apart from the addresses and the old maps.</p>
   <h3>How close it is</h3>
   <p id="a-close"></p>
   <p>The chart over the slider and the state road figures are NCDOT’s own year-end miles, not a count of what is drawn. That table starts counting the county roads in 1933, so 1931 and 1932 are filled in from the 1933 figure.</p>
@@ -137,7 +156,7 @@
    <li><b>First use of route numbers and some opening dates:</b> Wikipedia (<a href="https://en.wikipedia.org/wiki/List_of_state_highways_in_North_Carolina">NC</a>, <a href="https://en.wikipedia.org/wiki/List_of_U.S._Highways_in_North_Carolina">US</a>, <a href="https://en.wikipedia.org/wiki/Interstate_485">I-485</a>, <a href="https://en.wikipedia.org/wiki/Interstate_73_in_North_Carolina">I-73</a>, <a href="https://en.wikipedia.org/wiki/Interstate_74_in_North_Carolina">I-74</a>, <a href="https://en.wikipedia.org/wiki/Interstate_26_in_North_Carolina">I-26</a>, <a href="https://en.wikipedia.org/wiki/Interstate_440_(North_Carolina)">I-440</a>, <a href="https://en.wikipedia.org/wiki/U.S._Route_220_in_North_Carolina">US 220</a>), CC BY-SA 4.0.</li>
    <li><b>Route histories and other events:</b> Wikipedia, CC BY-SA 4.0. The article behind each one is linked where it is told.</li>
    <li><b>Road news and reports:</b> the State Highway Commission’s <i>North Carolina Highways &amp; Public Works</i> (1945 to 1948), <i>North Carolina Roadways</i> (1950 to 1973) and biennial reports, put online by the State Library of North Carolina at the <a href="https://archive.org/details/statelibrarynorthcarolina">Internet Archive</a>. Each one is linked where it is used.</li>
-   <li><b>Old maps:</b> US Geological Survey, <a href="https://www.usgs.gov/programs/national-geospatial-program/historical-topographic-maps-preserving-past">Historical Topographic Map Collection</a>, with the Army’s maps of the 1950s in it.</li>
+   <li><b>Old maps:</b> US Geological Survey, <a href="https://www.usgs.gov/programs/national-geospatial-program/historical-topographic-maps-preserving-past">Historical Topographic Map Collection</a>, with the Army’s maps of the 1950s in it. The page loads the ones under Before from the Survey’s own file store.</li>
    <li><b>State ordinances:</b> NCDOT’s route change files, 1961 on. <b>Building years:</b> county tax records in 30 counties, by way of <a href="https://www.nconemap.gov/">NC OneMap</a>.</li>
    <li><b>Place names:</b> US Geological Survey and Census Bureau, by way of <a href="https://github.com/bahretc/old-maps">old-maps</a>. <b>Street addresses:</b> <a href="https://www.nconemap.gov/">NC OneMap</a>, AddressNC.</li>
    <li><b>County lines:</b> <a href="https://publications.newberry.org/ahcb">Atlas of Historical County Boundaries</a>, ed. John H. Long, the Newberry Library.</li>

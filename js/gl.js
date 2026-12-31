@@ -123,8 +123,9 @@ export class Painter {
 
   // style: { w: [5 widths], c: [5 colors], fresh, edge, dated, grow }, one entry each for I, US, NC, paved SR and unpaved SR.
   // wide > 0 draws a halo that much wider than the road, in the edge color; a see-through `fresh` leaves new roads in their usual color
-  roads(cam, time, key, style, wide = 0) {
-    const gl = this.gl, N = this.nets.get(key); if (!gl || !N) return;
+  // how: 'erase' rubs out instead of drawing, 'even' lays a see-through color without darker spots where pieces overlap
+  roads(cam, time, key, style, wide = 0, how = '') {
+    const gl = this.gl, N = this.nets.get(key); if (!gl || !N) return; gl.blendFunc(how === 'erase' ? gl.ZERO : gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.blendEquation(how === 'even' ? gl.MAX : gl.FUNC_ADD);
     const { p, u } = this.road, d = at(N.levels, 1 / cam.k);
     gl.useProgram(p); this.#common(u, cam, time);
     gl.uniform1fv(u.u_w, style.w); gl.uniform4fv(u.u_c, style.c.flat()); gl.uniform4fv(u.u_new, style.fresh); gl.uniform4fv(u.u_edge, style.edge);
@@ -142,7 +143,7 @@ export class Painter {
   }
 
   points(cam, time, key, { px, col, fresh, square }) {
-    const gl = this.gl, D = this.dots.get(key); if (!gl || !D) return;
+    const gl = this.gl, D = this.dots.get(key); if (!gl || !D) return; gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.blendEquation(gl.FUNC_ADD);
     const { p, u } = this.dot;
     gl.useProgram(p); this.#common(u, cam, time);
     gl.uniform1f(u.u_px, px); gl.uniform4fv(u.u_col, col); gl.uniform4fv(u.u_new, fresh); gl.uniform1f(u.u_square, square ? 1 : 0);
@@ -163,7 +164,7 @@ export class Flat {
   slice(x0, x1) { this.from = x0; this.to = x1; }
   #start() { const x = this.pen, d = this.dpr; x.save(); x.setTransform(d, 0, 0, d, 0, 0); x.beginPath(); x.rect(this.from, 0, this.to - this.from, this.h); x.clip(); return x; }
 
-  roads(cam, time, key, style, wide = 0) {
+  roads(cam, time, key, style, wide = 0, how = '') {
     const net = this.nets.get(key); if (!net) return;
     const { f, bytes, boxes, n } = at(net.levels, 1 / cam.k), h = new Uint16Array(bytes), b = new Uint8Array(bytes), { k } = cam, ox = this.w / 2 - cam.x * k, oy = this.h / 2 + cam.y * k;
     const hw = this.w / 2 / k + 200, hh = this.h / 2 / k + 200, paths = [];
@@ -176,7 +177,7 @@ export class Flat {
         path.moveTo(f[o] * k + ox, oy - f[o + 1] * k); path.lineTo(f[o + 2] * k + ox, oy - f[o + 3] * k);
       }
     });
-    const x = this.#start();
+    const x = this.#start(); if (how === 'erase') x.globalCompositeOperation = 'destination-out';
     for (let i = 4; i >= 0; i--) for (const now of [0, 1]) { // Interstates go on top
       const path = paths[i * 2 + now]; if (!path) continue;
       x.lineWidth = style.w[i] * (1 + .35 * now) + wide * 2; x.lineCap = x.lineWidth > 1.5 ? 'round' : 'butt';

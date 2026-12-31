@@ -41,6 +41,16 @@ A road counts as built later only if a map leaves it out while drawing the old r
 
 **Road board minutes.** The Board of Transportation's minutes for 2024 to 2026 match four short pieces. Older minutes are not online.
 
+## Which map goes under which road
+
+The Before view needs the opposite: for each stretch of highway, the last map that does not have it yet. `pipeline/oldmaps.json` holds the answers, by 7.5-minute cell. It was put together outside the build, from the same 2,151 maps and the same reading:
+
+- A map counts if it is older than the road and the reading says no line runs along it. Where the map is more than 15 years older, a doubtful reading in town streets or mountain contours was let through.
+- Maps with a purple update count as of the year of the update.
+- Every pick for the Interstates was looked at with the road drawn on it. Seven were thrown out because the road, or the work on it, was already there, or the sheet was blank. Others that the reading had rejected were put back.
+- That leaves 1,044 of 1,465 Interstate miles with a detailed map from before the road, dated 1903 to 2002, and 945 miles of US and NC routes. Elsewhere the page falls back on 16 Army maps at 1:250,000, dated 1946 to 1955.
+- Each sheet is moved by the shift that lines it up best with today's roads, 0 for most and up to 112 meters for a few of the oldest.
+
 ## What could not be reached
 
 - The 1930 county road surveys and the 1936 to 1949 county highway maps at UNC. They are online to look at, but not for a program to read.
