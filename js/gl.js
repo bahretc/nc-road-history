@@ -1,7 +1,9 @@
 // Draws the roads, homes and bridges with WebGL 2. Every piece carries its year, so moving through time only changes one number.
+// A browser that has 3D graphics turned off gets the same map from Flat, at the end of this file.
 import { unpack } from './geo.js';
 
 const STRIDE = 24, CHUNK = 2048;
+const level = ft => ft > 1800 ? 'state' : ft > 420 ? 'far' : 'near'; // which level of detail, by feet per pixel
 
 // A set of roads: their points, and the short straight pieces the graphics card draws, in three levels of detail.
 export class Net {
@@ -128,6 +130,8 @@ void main() {
   o = vec4(mix(v_col.rgb, vec3(1.), rim), 1.) * v_col.a * a;
 }`;
 
+const fit = (o, w, h, dpr) => { const c = o.canvas, W = Math.round(w * dpr), H = Math.round(h * dpr); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } o.w = w; o.h = h; o.dpr = dpr; };
+
 export class Painter {
   constructor(canvas) {
     this.canvas = canvas; this.nets = new Map(); this.dots = new Map();
@@ -177,7 +181,7 @@ export class Painter {
     this.dots.set(key, { xy, year, vao, n });
   }
 
-  size(w, h, dpr) { const c = this.canvas, W = Math.round(w * dpr), H = Math.round(h * dpr); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } this.w = w; this.h = h; this.dpr = dpr; }
+  size(w, h, dpr) { fit(this, w, h, dpr); }
   clear() { const gl = this.gl; if (!gl) return; gl.viewport(0, 0, this.canvas.width, this.canvas.height); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
   // draw only between two x positions, for the side by side view
   slice(x0, x1) { const gl = this.gl; if (!gl) return; if (x0 <= 0 && x1 >= this.w) return gl.disable(gl.SCISSOR_TEST); gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.round(x0 * this.dpr), 0, Math.max(0, Math.round((x1 - x0) * this.dpr)), this.canvas.height); }
@@ -191,7 +195,7 @@ export class Painter {
   // wide > 0 draws a halo that much wider than the road, in the edge color
   roads(cam, time, key, style, wide = 0) {
     const gl = this.gl, N = this.nets.get(key); if (!gl || !N) return;
-    const { p, u } = this.road, ft = 1 / cam.k, d = ft > 1800 ? N.state : ft > 420 ? N.far : N.near;
+    const { p, u } = this.road, d = N[level(1 / cam.k)];
     gl.useProgram(p); this.#common(u, cam, time);
     gl.uniform1fv(u.u_w, style.w); gl.uniform4fv(u.u_c, style.c.flat()); gl.uniform4fv(u.u_new, style.fresh); gl.uniform4fv(u.u_edge, style.edge);
     gl.uniform1f(u.u_wide, wide); gl.uniform1f(u.u_dated, style.dated ? 1 : 0); gl.uniform1f(u.u_grow, style.grow ? 1 : 0);
@@ -213,5 +217,54 @@ export class Painter {
     gl.useProgram(p); this.#common(u, cam, time);
     gl.uniform1f(u.u_px, px); gl.uniform4fv(u.u_col, col); gl.uniform4fv(u.u_new, fresh); gl.uniform1f(u.u_square, square ? 1 : 0);
     gl.bindVertexArray(D.vao); gl.drawArrays(gl.POINTS, 0, D.n);
+  }
+}
+
+// The same roads and points on a plain canvas, for a browser with no WebGL 2. Slower, and roads appear whole instead of growing.
+const css = ([r, g, b, a]) => `rgba(${r * 255},${g * 255},${b * 255},${a})`, NEW = 5.25;
+export class Flat {
+  constructor(canvas) { this.canvas = canvas; this.pen = canvas.getContext('2d'); this.nets = new Map(); this.dots = new Map(); this.from = 0; this.to = 1e9; }
+  addNet(key, net) { this.nets.set(key, net); }
+  addDots(key, xy, year) { this.dots.set(key, { xy, year, n: year.length }); }
+  size(w, h, dpr) { fit(this, w, h, dpr); }
+  clear() { this.pen.setTransform(1, 0, 0, 1, 0, 0); this.pen.clearRect(0, 0, this.canvas.width, this.canvas.height); }
+  slice(x0, x1) { this.from = x0; this.to = x1; }
+  #start() { const x = this.pen, d = this.dpr; x.save(); x.setTransform(d, 0, 0, d, 0, 0); x.beginPath(); x.rect(this.from, 0, this.to - this.from, this.h); x.clip(); return x; }
+
+  roads(cam, time, key, style, wide = 0) {
+    const net = this.nets.get(key); if (!net) return;
+    const { f, bytes, boxes, n } = net[level(1 / cam.k)], h = new Uint16Array(bytes), b = new Uint8Array(bytes), { k } = cam, ox = this.w / 2 - cam.x * k, oy = this.h / 2 + cam.y * k;
+    const hw = this.w / 2 / k + 200, hh = this.h / 2 / k + 200, paths = [];
+    boxes.forEach((q, c) => {
+      if (q[2] < cam.x - hw || q[0] > cam.x + hw || q[3] < cam.y - hh || q[1] > cam.y + hh) return;
+      for (let j = c * CHUNK, end = Math.min(n, j + CHUNK); j < end; j++) {
+        const age = time - h[j * 12 + 8], kind = b[j * 24 + 20], o = j * 6;
+        if (age <= 0 || !style.c[kind][3] || (style.dated && b[j * 24 + 21] > 1)) continue;
+        const path = paths[kind * 2 + (age < NEW)] ||= new Path2D();
+        path.moveTo(f[o] * k + ox, oy - f[o + 1] * k); path.lineTo(f[o + 2] * k + ox, oy - f[o + 3] * k);
+      }
+    });
+    const x = this.#start();
+    for (let i = 4; i >= 0; i--) for (const now of [0, 1]) { // Interstates go on top
+      const path = paths[i * 2 + now]; if (!path) continue;
+      x.lineWidth = style.w[i] * (1 + .35 * now) + wide * 2; x.lineCap = x.lineWidth > 1.5 ? 'round' : 'butt';
+      x.strokeStyle = css(wide ? style.edge : now ? style.fresh : style.c[i]); x.stroke(path);
+    }
+    x.restore();
+  }
+
+  points(cam, time, key, { px, col, fresh, square }) {
+    const D = this.dots.get(key); if (!D) return;
+    const x = this.#start(), { k } = cam, ox = this.w / 2 - cam.x * k, oy = this.h / 2 + cam.y * k;
+    x.strokeStyle = '#fff'; x.lineWidth = 1.6;
+    for (const now of [0, 1]) {
+      const s = px * (1 + .5 * now), r = s / 2; x.fillStyle = css(now ? fresh : col);
+      for (let i = 0; i < D.n; i++) {
+        const age = time - D.year[i]; if (age <= 0 || +(age < NEW) !== now) continue;
+        const X = D.xy[i * 2] * k + ox, Y = oy - D.xy[i * 2 + 1] * k; if (X < -s || X > this.w + s || Y < -s || Y > this.h + s) continue;
+        x.fillRect(X - r, Y - r, s, s); if (square && s > 6) x.strokeRect(X - r + .8, Y - r + .8, s - 1.6, s - 1.6);
+      }
+    }
+    x.restore();
   }
 }

@@ -26,13 +26,16 @@ def main():
     with sync_playwright() as p:
         chrome = os.environ.get("CHROME")  # a browser that is already installed, if you'd rather use that
         browser = p.chromium.launch(executable_path=chrome, args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox"])
-        for name, size, phone in (("phone", (390, 844), True), ("small phone", (360, 640), True), ("sideways", (844, 390), True), ("desktop", (1440, 900), False)):
-            page = browser.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=phone, is_mobile=phone, reduced_motion="reduce").new_page()
+        plain = p.chromium.launch(executable_path=chrome, args=["--disable-3d-apis", "--no-sandbox"])  # a browser with 3D graphics turned off
+        for name, size, phone, use in (("phone", (390, 844), True, browser), ("small phone", (360, 640), True, browser), ("sideways", (844, 390), True, browser),
+                                       ("desktop", (1440, 900), False, browser), ("phone without 3D", (390, 844), True, plain), ("desktop without 3D", (1440, 900), False, plain)):
+            page = use.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=phone, is_mobile=phone, reduced_motion="reduce").new_page()
             bad = []
             page.on("pageerror", lambda e: bad.append(str(e)))
             page.on("console", lambda m: bad.append(m.text) if m.type == "error" else None)
             page.goto(url)
             page.wait_for_function("window.__map && window.__map.D.back", timeout=90000)
+            assert page.evaluate("!!__map.map.painter.gl") == (use is browser), "not the way of drawing this run is for"
             text = lambda q: page.text_content(q)
             sign = lambda: text("#sign")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "the page scrolls sideways"
@@ -60,6 +63,7 @@ def main():
             assert not bad, bad
             print("ok", name)
         browser.close()
+        plain.close()
     server.shutdown()
 
 

@@ -59,7 +59,7 @@ The first run downloads about 500 MB of public files into `pipeline/raw`, which 
 | `index.html`, `style.css` | The page. Every color, for the map too, is at the top of `style.css` |
 | `js/main.js` | Loading, the clock, panels, find, table, tap details |
 | `js/map.js` | Camera, touch and mouse, land, names, route markers |
-| `js/gl.js` | Draws the roads, homes and bridges with WebGL 2 |
+| `js/gl.js` | Draws the roads, homes and bridges with WebGL 2, or on a plain canvas where that is turned off |
 | `js/geo.js` | State plane to latitude and longitude, and unpacking of lines |
 | `data/` | What the page loads. All but `dates.json` comes from the pipeline |
 | `pipeline/` | Downloads, processing and checks |

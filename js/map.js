@@ -1,6 +1,6 @@
 // The map itself: where you are looking, touch and mouse, and the three layers of canvas (land, roads, names).
 import { toPlane, line, pathOf } from './geo.js';
-import { Painter } from './gl.js';
+import { Painter, Flat } from './gl.js';
 
 const STATE = { x: 1734000, y: 536000, w: 2700000, h: 1040000 }, LIMIT = { x0: 100000, x1: 3400000, y0: -250000, y1: 1350000 };
 const NEAREST = 1 / 10; // px per foot at full zoom; NCDOT's lines are thinned to 45 ft here
@@ -16,7 +16,8 @@ const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function createMap(stage, S, D, on) {
-  const [land, roads, names] = ['land', 'roads', 'names'].map(id => stage.querySelector('#' + id)), L = land.getContext('2d'), T = names.getContext('2d'), P = new Painter(roads);
+  const [land, roads, names] = ['land', 'roads', 'names'].map(id => stage.querySelector('#' + id)), L = land.getContext('2d'), T = names.getContext('2d');
+  let P = new Painter(roads); if (!P.gl) P = new Flat(roads);
   const cam = { x: STATE.x, y: STATE.y, k: 1e-4 };
   let w = 0, h = 0, dpr = 1, dirty = 3, landKey = '', C = {}, relief = null, raw = null, flight = 0, moved = false;
   P.onback = () => ask();

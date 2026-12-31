@@ -59,7 +59,6 @@ async function start() {
   const [base, rail, counties, towns, miles, dates, main] = await Promise.all(['base.json', 'rail.json', 'counties.json', 'towns.json', 'miles.json', 'dates.json', 'roads1.json'].map(n => get(n)));
   Object.assign(D, { base, rail, counties, towns: readTowns(towns), miles: new Map(miles.rows.map(r => [r[0], r])), dates, main: readMain(main) });
   map = createMap($('#stage'), S, D, { wake, tap, hover, moved });
-  if (!map.painter.gl) { $('#busy').textContent = 'This map needs WebGL 2, which this browser doesn’t have.'; return; }
   map.painter.addNet('main', D.main.net); map.colors();
   layers(); keyDates(); track(); moved(); about();
   document.fonts?.load('700 14px Overpass').then(() => { map.colors(); });
