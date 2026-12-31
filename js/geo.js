@@ -34,6 +34,14 @@ export function unpack(s, q, out = [], at = 0) {
   return at;
 }
 
+// a column of whole numbers packed the same way
+export function ints(s) {
+  let n = 0; for (let i = 0; i < s.length; i++) if (s.charCodeAt(i) < 95) n++;
+  const out = new Int32Array(n);
+  for (let i = 0, k = 0; k < n; k++) { let v = 0, sh = 0, c; do { c = s.charCodeAt(i++) - 63; v |= (c & 31) << sh; sh += 5; } while (c > 31); out[k] = v & 1 ? ~(v >> 1) : v >> 1; }
+  return out;
+}
+
 export const line = (s, q = 20) => { const a = []; unpack(s, q, a); return a; };
 export const unstep = a => { let v = 0; return a.map(d => v += d); };
 

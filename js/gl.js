@@ -1,82 +1,8 @@
 // Draws the roads, homes and bridges with WebGL 2. Every piece carries its year, so moving through time only changes one number.
 // A browser that has 3D graphics turned off gets the same map from Flat, at the end of this file.
-import { unpack } from './geo.js';
+import { STRIDE, CHUNK } from './net.js';
 
-const STRIDE = 24, CHUNK = 2048;
-const level = ft => ft > 1800 ? 'state' : ft > 420 ? 'far' : 'near'; // which level of detail, by feet per pixel
-
-// A set of roads: their points, and the short straight pieces the graphics card draws, in three levels of detail.
-// Lines come packed as text, or as points copied from another set.
-export class Net {
-  constructor({ lines, year, cls, how }) {
-    const n = this.n = lines.length;
-    let chars = 0;
-    for (const s of lines) chars += s.length;
-    const xy = new Float32Array(chars), off = this.off = new Uint32Array(n + 1);
-    this.year = Uint16Array.from(year); this.cls = Uint8Array.from(cls); this.how = Uint8Array.from(how);
-    this.box = new Float32Array(n * 4);
-    let at = 0;
-    for (let i = 0; i < n; i++) {
-      const from = at;
-      if (typeof lines[i] === 'string') at = unpack(lines[i], 20, xy, at); else { xy.set(lines[i], at); at += lines[i].length; }
-      off[i + 1] = at / 2;
-      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-      for (let j = from; j < at; j += 2) { const x = xy[j], y = xy[j + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-      this.box.set([x0, y0, x1, y1], i * 4);
-    }
-    this.xy = xy.slice(0, at);
-    this.near = this.#pieces(0);
-    this.far = this.#pieces(1100);
-    this.state = this.#pieces(4500);
-  }
-
-  // skip points closer than `gap` feet to the last one kept; the ends always stay
-  #pieces(gap) {
-    const { n, off, xy, year, cls, how } = this, max = off[n], buf = new ArrayBuffer(max * STRIDE);
-    const f = new Float32Array(buf), h = new Uint16Array(buf), b = new Uint8Array(buf), road = new Uint32Array(max), g2 = gap * gap;
-    let k = 0;
-    for (let i = 0; i < n; i++) {
-      const s = off[i], e = off[i + 1] - 1;
-      let whole = 0, done = 0, px = xy[s * 2], py = xy[s * 2 + 1];
-      for (let j = s + 1; j <= e; j++) whole += Math.hypot(xy[j * 2] - xy[j * 2 - 2], xy[j * 2 + 1] - xy[j * 2 - 1]);
-      let run = 0;
-      for (let j = s + 1; j <= e; j++) {
-        const x = xy[j * 2], y = xy[j * 2 + 1];
-        run += Math.hypot(x - xy[j * 2 - 2], y - xy[j * 2 - 1]);
-        if (j < e && (x - px) ** 2 + (y - py) ** 2 < g2) continue;
-        const o = k * 6, o2 = k * 12, o4 = k * 24;
-        f[o] = px; f[o + 1] = py; f[o + 2] = x; f[o + 3] = y;
-        h[o2 + 8] = year[i]; b[o4 + 18] = Math.round(done / whole * 255); b[o4 + 19] = Math.round(run / whole * 255);
-        b[o4 + 20] = cls[i]; b[o4 + 21] = how[i];
-        road[k++] = i; done = run; px = x; py = y;
-      }
-    }
-    const boxes = [];
-    for (let c = 0; c < k; c += CHUNK) {
-      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-      for (let j = c; j < Math.min(k, c + CHUNK); j++) { const o = j * 6; x0 = Math.min(x0, f[o], f[o + 2]); x1 = Math.max(x1, f[o], f[o + 2]); y0 = Math.min(y0, f[o + 1], f[o + 3]); y1 = Math.max(y1, f[o + 1], f[o + 3]); }
-      boxes.push([x0, y0, x1, y1]);
-    }
-    const bytes = buf.slice(0, k * STRIDE);
-    return { n: k, f: new Float32Array(bytes), bytes, road: gap ? null : road.slice(0, k), boxes };
-  }
-
-  // every road within reach of a spot, nearest first: [{ i, d, x, y }], with the closest point on it
-  within(x, y, reach, ok) {
-    const { f, road, boxes, n } = this.near, best = new Map();
-    boxes.forEach((b, c) => {
-      if (x < b[0] - reach || x > b[2] + reach || y < b[1] - reach || y > b[3] + reach) return;
-      for (let j = c * CHUNK, end = Math.min(n, j + CHUNK); j < end; j++) {
-        const o = j * 6, ax = f[o], ay = f[o + 1], dx = f[o + 2] - ax, dy = f[o + 3] - ay, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-        const px = ax + u * dx, py = ay + u * dy, d = Math.hypot(px - x, py - y), i = road[j], was = best.get(i);
-        if (d < reach && (was ? d < was.d : ok(i))) best.set(i, { i, d, x: px, y: py });
-      }
-    });
-    return [...best.values()].sort((a, b) => a.d - b.d);
-  }
-
-  points(i) { return this.xy.subarray(this.off[i] * 2, this.off[i + 1] * 2); }
-}
+const at = (levels, ft) => levels.findLast(d => ft >= d.from) || levels[0]; // which level of detail, by feet to a pixel
 
 const ROAD_VS = `#version 300 es
 precision highp float;
@@ -136,28 +62,30 @@ export class Painter {
   constructor(canvas) {
     this.canvas = canvas; this.nets = new Map(); this.dots = new Map();
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.gl = null; });
-    canvas.addEventListener('webglcontextrestored', () => { this.start(); this.nets.forEach((v, k) => this.addNet(k, v.net)); this.dots.forEach((v, k) => this.addDots(k, v.xy, v.year)); this.onback?.(); });
+    canvas.addEventListener('webglcontextrestored', () => { this.start(); const nets = [...this.nets], dots = [...this.dots]; this.nets.clear(); nets.forEach(([k, v]) => this.addNet(k, v.net)); dots.forEach(([k, v]) => this.addDots(k, v.xy, v.year)); this.onback?.(); });
     this.start();
   }
 
   start() {
     const gl = this.gl = this.canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' });
     if (!gl) return;
-    const make = (vs, fs) => {
-      const p = gl.createProgram();
-      for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
-        const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
-        gl.attachShader(p, s);
-      }
-      gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
-      const u = {};
-      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const a = gl.getActiveUniform(p, i), n = a.name.replace('[0]', ''); u[n] = gl.getUniformLocation(p, a.name); }
-      return { p, u };
+    const make = (vs, fs) => { // started here and picked up in ready(), so the page never waits for the graphics chip
+      const p = gl.createProgram(), parts = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([type, src]) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); return s; });
+      gl.linkProgram(p); return { p, u: null, parts };
     };
-    this.road = make(ROAD_VS, ROAD_FS); this.dot = make(DOT_VS, DOT_FS);
+    this.road = make(ROAD_VS, ROAD_FS); this.dot = make(DOT_VS, DOT_FS); this.soon = gl.getExtension('KHR_parallel_shader_compile');
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  }
+
+  // whether the drawing programs are built yet; until then the caller asks again on the next frame
+  ready() {
+    const gl = this.gl; if (!gl) return true; if (this.dot.u) return true;
+    for (const d of [this.road, this.dot]) {
+      if (d.u) continue; if (this.soon && !gl.getProgramParameter(d.p, this.soon.COMPLETION_STATUS_KHR)) return false;
+      if (!gl.getProgramParameter(d.p, gl.LINK_STATUS)) throw Error(d.parts.map(s => gl.getShaderInfoLog(s)).join() || gl.getProgramInfoLog(d.p));
+      d.u = {}; for (let i = 0; i < gl.getProgramParameter(d.p, gl.ACTIVE_UNIFORMS); i++) { const a = gl.getActiveUniform(d.p, i); d.u[a.name.replace('[0]', '')] = gl.getUniformLocation(d.p, a.name); }
+    }
+    return true;
   }
 
   addNet(key, net) {
@@ -165,12 +93,12 @@ export class Painter {
       const buf = gl.createBuffer(), vao = gl.createVertexArray();
       gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, d.bytes, gl.STATIC_DRAW);
       for (let i = 0; i < 4; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); }
-      return { buf, vao, n: d.n, boxes: d.boxes };
+      return { from: d.from, buf, vao, n: d.n, boxes: d.boxes };
     };
-    if (gl) this.nets.set(key, { net, near: lod(net.near), far: lod(net.far), state: lod(net.state) });
+    this.dropNet(key); if (gl) this.nets.set(key, { net, levels: net.levels.map(lod) });
   }
 
-  dropNet(key) { const N = this.nets.get(key), gl = this.gl; this.nets.delete(key); if (N && gl) for (const d of [N.near, N.far, N.state]) { gl.deleteBuffer(d.buf); gl.deleteVertexArray(d.vao); } }
+  dropNet(key) { const N = this.nets.get(key), gl = this.gl; this.nets.delete(key); if (N && gl) for (const d of N.levels) { gl.deleteBuffer(d.buf); gl.deleteVertexArray(d.vao); } }
 
   addDots(key, xy, year) {
     const gl = this.gl; if (!gl) return;
@@ -197,7 +125,7 @@ export class Painter {
   // wide > 0 draws a halo that much wider than the road, in the edge color; a see-through `fresh` leaves new roads in their usual color
   roads(cam, time, key, style, wide = 0) {
     const gl = this.gl, N = this.nets.get(key); if (!gl || !N) return;
-    const { p, u } = this.road, d = N[level(1 / cam.k)];
+    const { p, u } = this.road, d = at(N.levels, 1 / cam.k);
     gl.useProgram(p); this.#common(u, cam, time);
     gl.uniform1fv(u.u_w, style.w); gl.uniform4fv(u.u_c, style.c.flat()); gl.uniform4fv(u.u_new, style.fresh); gl.uniform4fv(u.u_edge, style.edge);
     gl.uniform1f(u.u_wide, wide); gl.uniform1f(u.u_dated, style.dated ? 1 : 0); gl.uniform1f(u.u_grow, style.grow ? 1 : 0);
@@ -226,6 +154,7 @@ export class Painter {
 const css = ([r, g, b, a]) => `rgba(${r * 255},${g * 255},${b * 255},${a})`, NEW = 5.25;
 export class Flat {
   constructor(canvas) { this.canvas = canvas; this.pen = canvas.getContext('2d'); this.nets = new Map(); this.dots = new Map(); this.from = 0; this.to = 1e9; }
+  ready() { return true; }
   addNet(key, net) { this.nets.set(key, net); }
   dropNet(key) { this.nets.delete(key); }
   addDots(key, xy, year) { this.dots.set(key, { xy, year, n: year.length }); }
@@ -236,7 +165,7 @@ export class Flat {
 
   roads(cam, time, key, style, wide = 0) {
     const net = this.nets.get(key); if (!net) return;
-    const { f, bytes, boxes, n } = net[level(1 / cam.k)], h = new Uint16Array(bytes), b = new Uint8Array(bytes), { k } = cam, ox = this.w / 2 - cam.x * k, oy = this.h / 2 + cam.y * k;
+    const { f, bytes, boxes, n } = at(net.levels, 1 / cam.k), h = new Uint16Array(bytes), b = new Uint8Array(bytes), { k } = cam, ox = this.w / 2 - cam.x * k, oy = this.h / 2 + cam.y * k;
     const hw = this.w / 2 / k + 200, hh = this.h / 2 / k + 200, paths = [];
     boxes.forEach((q, c) => {
       if (q[2] < cam.x - hw || q[0] > cam.x + hw || q[3] < cam.y - hh || q[1] > cam.y + hh) return;

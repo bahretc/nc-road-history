@@ -1,0 +1,15 @@
+{
+  "name": "North Carolina roads",
+  "short_name": "NC roads",
+  "description": "North Carolina's state roads by the year each one was built or joined the system.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#b4d2de",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

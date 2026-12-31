@@ -1,6 +1,6 @@
 // The pop-up for whatever was tapped or found: a road, a town, a bridge, a railroad, a county, or a searched place.
-import { $, el, S, D, app, DESK, COUNTIES, TAKEOVER, END, num, mi, plural, hear, names, bridges, unitAt, townNear, boxOf } from './core.js';
-import { Net } from './gl.js';
+import { $, el, S, D, app, DESK, COUNTIES, TAKEOVER, END, num, mi, plural, hear, names, bridges, rings, unitAt, townNear, boxOf } from './core.js';
+import { Net } from './net.js';
 import { toLonLat } from './geo.js';
 import { shield } from './shield.js';
 import { stories, route, secondary, summary, eventFor, meanwhile, mainOf, lengthOf, span } from './stories.js';
@@ -20,7 +20,7 @@ export function light(road, alone = false, fix = null) { // fix: years to use in
 }
 
 // a yellow edge on one section: 'part' for the one that was tapped, 'over' for the one under the mouse
-export function mark(net, ids, key = 'part') { app.map.painter.dropNet(key); app.map.painter.addNet(key, new Net({ lines: ids.map(i => net.points(i)), year: ids.map(() => 1), cls: ids.map(i => net.cls[i]), how: ids.map(() => 0) })); app.map.ask(); }
+export function mark(net, ids, key = 'part', what) { app.map.painter.dropNet(key); app.map.painter.addNet(key, new Net({ lines: ids.map(i => net.points(i)), year: ids.map(() => 1), cls: ids.map(i => net.cls[i]), how: ids.map(() => 0) })); app.map.ask(what); }
 
 // --- the words ---
 const ABBR = /(?:^|\s)(?:St|Mt|Dr|Jr|Sr|No|Gov|U\.S|N\.C)\.$/;
@@ -41,7 +41,7 @@ function whence(road, i, c) { // where a section's own year comes from; c is wha
 const oldMaps = (x, y, yr) => { const [lo, la] = toLonLat(x, y), q = `${la.toFixed(5)},${lo.toFixed(5)}`; return el('a', { href: `https://bahretc.github.io/old-maps/#${q},15,${Math.max(1895, yr)},${q}`, target: '_blank', rel: 'noopener', textContent: 'Old maps here' }); };
 export const source = s => el('a', { href: s.href, target: '_blank', rel: 'noopener', textContent: s.t });
 const button = (text, go, props = {}) => { const b = el('button', { type: 'button', textContent: text, ...props }); b.addEventListener('click', go); return b; };
-const countyButton = (name, x, y) => button(`${name} County`, () => { const u = unitAt(x, y, S.time) || unitAt(x, y); if (u) pick({ unit: u, T: S.time }, [x, y]); }, { className: 'as-link' });
+const countyButton = (name, x, y) => button(`${name} County`, async () => { await rings().catch(() => {}); const u = unitAt(x, y, S.time) || unitAt(x, y); if (u) pick({ unit: u, T: S.time }, [x, y]); }, { className: 'as-link' });
 export const chip = (name, go, label = name) => { const b = el('button', { type: 'button', className: 'chip' }, shield(name, 1.15)); b.setAttribute('aria-label', label); b.addEventListener('click', go); return b; };
 export function alsoList(items) { return el('ul', {}, ...items.map(m => el('li', {}, m.src ? el('a', { href: m.src, target: '_blank', rel: 'noopener', textContent: tidy(m.t) }) : tidy(m.t)))); }
 
@@ -108,7 +108,7 @@ async function road(what, at, my) {
   let e = i < 0 ? s.ev[0] : eventFor(r, s, i, c1, built);
   if (r.kind === 'sr' && !e) e = y > TAKEOVER ? { y, t: 'Built here, or handed over to the state.' } : { y: TAKEOVER, t: `The state takes over the county roads, about 47,000 miles of them, and this ${y ? 'is' : 'was most likely'} one.` };
   e ||= { y: i < 0 ? TAKEOVER : r.net.year[i], t: 'The first year it is drawn on this map.' };
-  const len = i < 0 ? 0 : r.kind === 'sr' ? D.back.mi?.[i] ?? 0 : d.m[i] / 100, also = st ? meanwhile(st, e.y) : [], ys = span(r), up = mainOf(r), counties = r.kind === 'sr' ? 1 : new Set(r.ids.map(q => d.k[q])).size;
+  const len = i < 0 ? 0 : (r.kind === 'sr' ? D.back : d).m[i] / 100, also = st ? meanwhile(st, e.y) : [], ys = span(r), up = mainOf(r), counties = r.kind === 'sr' ? 1 : new Set(r.ids.map(q => d.k[q])).size;
   const sub = p('sub'); if (r.street) sub.append(`${r.street}, `); if (k >= 0) sub.append(countyButton(COUNTIES[k], ...(at || c)), ...(len ? [`, ${mi(len)} in this section`] : [])); else sub.append(`${mi(lengthOf(r))} in ${counties > 1 ? `${counties} counties` : `${COUNTIES[r.kind === 'sr' ? r.k : d.k[r.ids[0]] - 1]} County`}`);
   const chips = el('div', { className: 'chips' }), others = new Set([up, ...(i >= 0 && r.kind !== 'sr' ? [d.route[d.r[i]], ...d.shared[i]] : []), ...(what.also || [])].filter(n => n && n !== r.name));
   if (others.size) chips.append(el('span', { textContent: 'Also here' }), ...[...others].slice(0, 5).map(n => typeof n === 'string' ? chip(n, () => pick({ ...(i >= 0 && r.kind !== 'sr' && (d.route[d.r[i]] === n || d.shared[i].includes(n)) ? { main: i, as: n } : nearest(n, at || c)), T: what.T }, at)) : chip(n.n, () => pick({ back: n.i, T: what.T }, at), n.n)));
@@ -129,7 +129,7 @@ function nearest(name, at) { const r = route(name); if (!r) return {}; const ids
 // --- where it sits ---
 // on a wide screen it stands beside the spot that was clicked and moves with the map; on a phone it is a sheet along the bottom
 export function follow() {
-  const card = $('#card'); if (card.hidden) return; if (!DESK.matches || !spot) { card.style.translate = ''; card.dataset.side = ''; return; }
+  const card = $('#card'); if (card.hidden) return; if (!DESK.matches || !spot) { if (card.dataset.side !== '') { card.style.translate = ''; card.dataset.side = ''; } return; }
   const [W, H] = app.map.size, [ax, ay] = app.map.toScreen(...spot), [w, h] = size, L = 12, R = W - 12, T = 70, B = H - 12, gap = 18, room = { r: ax + gap + w <= R, l: ax - gap - w >= L };
   if (!side || (side === 'r' && !room.r) || (side === 'l' && !room.l)) side = room.r ? 'r' : room.l ? 'l' : 'n';
   const x = side === 'r' ? ax + gap : side === 'l' ? ax - gap - w : ax - w / 2, y = side === 'n' ? (ay - gap - h >= T ? ay - gap - h : ay + gap) : ay - 64, X = Math.max(L, Math.min(R - w, x)), Y = Math.max(T, Math.min(B - h, y)), tip = ay - Y;

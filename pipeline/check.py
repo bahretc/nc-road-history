@@ -4,17 +4,9 @@ import collections
 import json
 import re
 
-from common import COUNTIES, DATA
+from common import COUNTIES, DATA, secondary, undo
 
 read = lambda n: json.loads((DATA / n).read_text(encoding="utf-8"))
-
-
-def undo(steps):
-    v, out = 0, []
-    for d in steps:
-        v += d
-        out.append(v)
-    return out
 
 
 def close(name, got, want, by):
@@ -24,16 +16,16 @@ def close(name, got, want, by):
 
 
 def main():
-    r1, r2, names, miles, co, towns = (read(n) for n in ("roads1.json", "roads2.json", "names.json", "miles.json", "counties.json", "towns.json"))
+    r1, miles, co, towns = (read(n) for n in ("roads1.json", "miles.json", "counties.json", "towns.json"))
+    r2 = secondary()
     official = {r[0]: r for r in miles["rows"]}
     main_ = list(zip((r1["route"][i] for i in r1["r"]), r1["c"], r1["y"], (COUNTIES[k - 1] for k in r1["k"]), (m / 100 for m in r1["m"]), r1["h"]))
     sr = {int(y): m for y, m in r1["sr"]["added"].items()}
 
     # columns line up, years make sense
-    n = len(r2["g"])
-    assert n == len(r2["y"]) == len(r2["h"]) == len(names["r"]) == len(names["k"]) == len(names["m"]) == len(names["n"])
-    assert all(1900 < y <= 2026 for y in undo(r2["y"])) and all(1900 < m[2] <= 2026 for m in main_)
-    close("secondary miles in the two files", sum(names["m"]) / 100, sum(sr.values()), 60)
+    assert len({len(v) for v in r2.values()}) == 1 and min(map(len, r2["lines"])) > 1
+    assert all(1900 < y <= 2026 for y in r2["year"]) and all(1900 < m[2] <= 2026 for m in main_)
+    close("secondary miles in the two files", sum(r2["m"]) / 100, sum(sr.values()), 60)
 
     # the drawn network against NCDOT's year-end table
     run, by = 0, collections.Counter(sr)

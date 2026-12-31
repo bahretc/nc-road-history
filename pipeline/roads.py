@@ -20,6 +20,7 @@ import collections
 import csv
 import html
 import json
+import math
 import re
 
 import numpy as np
@@ -28,7 +29,7 @@ import pyogrio
 import shapely
 from scipy.spatial import cKDTree
 
-from common import CRS, COUNTIES, HERE, RAW, hilbert, pack, steps, write
+from common import CRS, COUNTIES, HERE, RAW, columns, hilbert, ints, pack, steps, unpack, write
 
 TAKEOVER = 1931
 FIRST = 1921
@@ -274,20 +275,26 @@ def main():
         "m": [round(t["mi"] * 100) for t in main_],
         "g": [t["g"] for t in main_],
         "plan": [{"r": name(t["name"]), "g": t["g"], "m": round(t["mi"] * 100)} for t in plan]})
+    lines = [unpack(t["g"]) for t in back]
+    far = [round(sum(math.dist(a, b) for a, b in zip(p, p[1:])) / 52.8) for p in lines]
     write("roads2.json", {
-        "y": steps([t["key"][1] for t in back]),
+        "n": len(back), **columns(lines),
+        "t": ints(steps([t["key"][1] for t in back])),
         "h": "".join(str(t["key"][2] + 4 * t["key"][3]) for t in back),
-        "g": [t["g"] for t in back]})
-    words, wi = [], {}
-    count = collections.Counter(top(t) for t in back)
-    for w, _ in count.most_common():
-        idx(w, words, wi)
+        "m": ints(round(t["mi"] * 100) - d for t, d in zip(back, far))})  # hundredths of a mile, less the length of the line as drawn
+    # a name is written once, at the first piece that has it: 0 the last one this number had here, 1 the next new name, 2 no name, 3 and up an older one
+    words, wi, last, which = [], {}, {}, []
+    for t in back:
+        w, road = top(t), (t["num"], t["key"][5])
+        which.append(0 if last.get(road) == w else 2 if not w else 1 if w not in wi else 3 + len(words) - 1 - wi[w])
+        if w:
+            idx(w, words, wi)
+        last[road] = w
     write("names.json", {
-        "s": words,
-        "r": steps([t["num"] for t in back]),
-        "k": steps([int(t["key"][5]) for t in back]),
-        "m": [round(t["mi"] * 100) for t in back],
-        "n": [wi[top(t)] for t in back]})
+        "s": "\n".join(words),
+        "r": ints(steps([t["num"] for t in back])),
+        "k": ints(steps([int(t["key"][5]) for t in back])),
+        "n": ints(which)})
     write("clues.json", shown(clue, main_, back))
 
 

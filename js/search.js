@@ -1,6 +1,6 @@
 // The search box: roads by number or name, crossings, towns, counties, landmarks, ZIP codes, coordinates and street addresses.
 // Everything but addresses is looked up in the page's own files. Addresses go to the state's public lookup at NC OneMap.
-import { $, el, S, D, app, COUNTIES, END, say, store, names, places, loaded, unitAt, townNear, boxOf, boxOfCounty } from './core.js';
+import { $, el, S, D, app, COUNTIES, END, say, store, back, names, places, rings, loaded, unitAt, townNear, boxOf, boxOfCounty } from './core.js';
 import { toPlane } from './geo.js';
 import { shield } from './shield.js';
 import { route, secondary } from './stories.js';
@@ -35,7 +35,7 @@ function ready() {
     const streets = await likened(d.s), by = new Map(), of = new Map(); // pieces by road, and roads by street name
     await slices(d.num.length, (a, b) => { for (; a < b; a++) { const key = d.num[a] * 1000 + d.k[a], g = by.get(key), s = d.n[a]; g ? g.push(a) : by.set(key, [a]); if (s) (of.get(s) || of.set(s, new Set()).get(s)).add(key); } }, 12000);
     index.streets = streets; index.roads = by; index.byStreet = of;
-  }), app.whole])
+  }), app.main, rings()])
     .then(r => { if (r.some(k => k.status === 'rejected')) { wanted = null; } if (document.activeElement === $('#q')) search($('#q').value); });
 }
 
@@ -58,7 +58,7 @@ function tailPlace(q) { const w = q.split(' '); for (let i = Math.max(1, w.lengt
 const middle = (net, ids) => { const r = boxOf(net, ids); return [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]; };
 const closeBy = (x, y) => { const ft = app.map.feet(); return ft > 1400 ? 0 : 12 * Math.exp(-Math.hypot(x - app.map.cam.x, y - app.map.cam.y) / 120000); };
 function roadsLike(q, pl, out) { // numbered routes, then secondary roads by number or name
-  const r = roadOf(q); if (r && !r.rest) {
+  const r = roadOf(q); if (!D.main) return !!r; if (r && !r.rest) {
     for (const k of r.kinds) if (k !== 'SR ') for (const n of D.main.routes.keys()) { if (!n.startsWith(k) || +n.slice(k.length).match(/^\d+/)[0] !== r.n) continue; const tail = n.replace(/^\S*?[ -]\d+ ?/, ''); if (r.tail && tail !== r.tail) continue;
       out.push({ v: 108 - (tail && !r.tail ? 14 : 0) - ['I-', 'US ', 'NC '].indexOf(k), t: n, n: pl ? `near ${pl.n}` : { 'I-': 'Interstate', 'US ': 'US route', 'NC ': 'NC route' }[k], road: n, act: { k: 'route', v: n, near: pl?.at, county: pl?.k } }); }
     if (r.kinds.includes('SR ') && r.n > 999 && index.roads && D.back) { const d = loaded('names.json'); COUNTIES.forEach((c, k) => { const ids = index.roads.get(r.n * 1000 + k + 1); if (ids) sr(d, ids, 60, out, pl, true); }); }
@@ -174,16 +174,16 @@ export function choose(i) {
 // --- going there ---
 const zoom = ft => 1 / ft;
 export async function go(a) {
-  const { map } = app; app.clear();
+  const { map } = app; app.clear(); await app.main;
   if (a.k === 'route') {
     const r = route(a.v); if (!r) return; const spot = a.near ? r.net.within(...a.near, 90000, i => inRoute(r, i))[0] : null, ids = a.county !== undefined ? r.ids.filter(i => D.main.k[i] - 1 === a.county) : [];
     if (spot) { await show([spot.x, spot.y], 260); return pick({ main: spot.i, as: r.name, T: S.end }, [spot.x, spot.y]); }
     await latest(r); pick({ road: r, T: S.end }); await still(); map.fit(boxOf(r.net, ids.length ? ids : r.ids), 900);
   } else if (a.k === 'sr') {
-    await app.whole; const d = await names().catch(() => null), r = d && secondary(d, ...a.v); if (!r) return say('That road did not load. Try it again.'); await latest(r); const ids = a.ids || r.ids;
+    const d = await names().catch(() => null), r = d && secondary(d, ...a.v); if (!r) return say('That road did not load. Try it again.'); await latest(r); const ids = a.ids || r.ids;
     pick({ road: r, T: S.end }); await still(); map.fit(boxOf(r.net, ids), 900, zoom(30));
   } else if (a.k === 'town') { const t = D.towns.find(t => t.n === a.v); await show(t.at, 110 + Math.sqrt(t.p.at(-1)) * .3); pick({ town: t, T: S.time }, t.at); }
-  else if (a.k === 'county') { const k = COUNTIES.indexOf(a.v), r = boxOfCounty(k); map.fit(r, 900); pick({ unit: unitAt((r[0] + r[2]) / 2, (r[1] + r[3]) / 2) || D.counties.units.filter(u => u.n === a.v).at(-1), T: S.time }); }
+  else if (a.k === 'county') { await rings().catch(() => {}); const k = COUNTIES.indexOf(a.v), r = boxOfCounty(k); map.fit(r, 900); pick({ unit: unitAt((r[0] + r[2]) / 2, (r[1] + r[3]) / 2) || D.counties.units.filter(u => u.n === a.v).at(-1), T: S.time }); }
   else if (a.k === 'pin') { await show(a.v, a.ft || 60); pick({ pin: a.v, t: a.t, n: a.n }); }
   else if (a.k === 'address') { try { const xy = await locate(a); await show(xy, 22); pick({ pin: xy, t: a.t, n: a.n }); } catch { say('The address lookup did not answer. Try it again.'); } }
   else if (a.k === 'me') me();
@@ -194,7 +194,7 @@ async function latest(r) { if (r.ids.every(i => r.net.year[i] >= S.time)) app.se
 async function show(xy, ft) { app.map.fly({ x: xy[0], y: xy[1], k: zoom(ft) }, 900); await still(); }
 export function me() {
   if (!navigator.geolocation) return say('This browser won’t give your location.'); say('Finding you…', 11000);
-  navigator.geolocation.getCurrentPosition(async p => { const xy = toPlane(p.coords.longitude, p.coords.latitude), u = unitAt(...xy); if (!u) return say('You are outside North Carolina, so there are no roads to show there.'); say(''); S.me = xy; await show(xy, 30); pick({ pin: xy, t: 'You are here', n: `${u.n} County` }); }, () => say('Your location isn’t available. Check that this page is allowed to use it.'), { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  navigator.geolocation.getCurrentPosition(async p => { await rings().catch(() => {}); const xy = toPlane(p.coords.longitude, p.coords.latitude), u = unitAt(...xy); if (!u) return say('You are outside North Carolina, so there are no roads to show there.'); say(''); S.me = xy; await show(xy, 30); pick({ pin: xy, t: 'You are here', n: `${u.n} County` }); }, () => say('Your location isn’t available. Check that this page is allowed to use it.'), { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 }
 
 export function wire() {

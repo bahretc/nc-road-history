@@ -1,4 +1,4 @@
-"""Shaded relief -> data/relief.jpg
+"""Shaded relief -> data/relief.webp, and a half-size copy that is enough for the whole state on a phone
 
 A gray picture on the state plane grid: 128 is flat ground, lighter faces the light (northwest), darker faces away.
 Elevation: Mapzen/Tilezen terrain tiles on AWS (USGS 3DEP and SRTM here).
@@ -49,9 +49,12 @@ def main():
     nc = gpd.read_file(RAW / "cb" / "cb_2024_us_state_500k.shp")
     nc = nc[nc.STUSPS == "NC"].to_crs(CRS).geometry.iloc[0].buffer(3000)
     v[rasterize([nc], (H, W), transform=from_origin(X0, Y1, STEP, STEP)) == 0] = 128  # only the state is shown
-    Image.fromarray(np.clip(v, 0, 255).astype(np.uint8)).save(DATA / "relief.jpg", quality=78, optimize=True, progressive=True)
+    whole = Image.fromarray(np.clip(v, 0, 255).astype(np.uint8))
+    for name, im in (("relief.webp", whole), ("relief-small.webp", whole.resize((W // 2, H // 2), Image.LANCZOS))):
+        im.convert("RGB").save(DATA / name, "WEBP", quality=45, method=6)
+        print(name, (DATA / name).stat().st_size // 1000, "KB")
     write("relief.json", {"x": X0, "y": Y1, "step": STEP, "w": W, "h": H})
-    print("relief.jpg", (DATA / "relief.jpg").stat().st_size // 1000, "KB; highest", round(float(out.max())), "m")
+    print("highest", round(float(out.max())), "m")
 
 
 if __name__ == "__main__":

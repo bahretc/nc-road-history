@@ -1,5 +1,5 @@
 // The story of a road: what the files in stories/ say about it, or, for a road with no story there, what the data says.
-import { D, END, TAKEOVER, COUNTIES, num, mi, plural, bridges, townNear, boxOf, boxOfCounty, grow, NOWHERE } from './core.js';
+import { D, END, TAKEOVER, COUNTIES, num, mi, plural, bridges, rings, townNear, boxOf, boxOfCounty, grow, NOWHERE } from './core.js';
 import { clues, clue, moment, projectEvents, reports } from './clues.js';
 
 const text = async f => { const r = await fetch(`stories/${f}.txt`); if (!r.ok) throw Error(`${f} ${r.status}`); return r.text(); };
@@ -87,7 +87,7 @@ function srLead(road) {
 }
 export async function full(road, st) { // everything, for the long version
   const s = summary(road, st), cl = await clues().catch(() => null); if (road.kind !== 'sr') return withRecords(road, s, cl);
-  const at = [road.k], c = COUNTIES[road.k], ev = projectEvents(cl, road, i => length(road.net, i)), add = (y, t, more) => ev.push({ y, when: String(y), t, at, ...more }), by = joined(road), pop = D.counties.pop[1920]?.[c], late = guessed(road, cl), old = by.get(0) || 0;
+  const at = [road.k], c = COUNTIES[road.k], ev = projectEvents(cl, road, i => length(road.net, i)), add = (y, t, more) => ev.push({ y, when: String(y), t, at, ...more }), by = joined(road), pop = (await rings().catch(() => null))?.pop[1920]?.[c], late = guessed(road, cl), old = by.get(0) || 0;
   add(1921, `The state highway system begins, but only for main roads. The rest are left to the counties${pop ? `, and ${c} County has ${num(pop)} people to pay for them` : ''}.`);
   add(TAKEOVER, `The state takes over the county roads in July, about 47,000 miles of them, to lift the cost off the counties in the Depression.${by.has(TAKEOVER) ? ' This road is one of them.' : old > .05 ? ' This road is most likely one of them.' : ''}`);
   for (const [y, m] of [...by].filter(([y, m]) => y > TAKEOVER && (m >= .25 || m > road.miles * .3)).sort((a, b) => b[1] - a[1]).slice(0, 4)) add(y, `${m > road.miles * .9 ? 'This road is' : `${mi(m)} of this road ${m === 1 ? 'is' : 'are'}`} built, or handed over to the state.`);
