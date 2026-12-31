@@ -2,6 +2,8 @@
 
 A map of North Carolina's state road system that runs through time. Each road shows up in the year it was built or joined the system, on top of the county lines, railroads and towns of that year. It covers 1665 to 2026, with roads from 1921.
 
+**Open the map:** https://bahretc.github.io/nc-road-history/
+
 - **Year:** drag the slider, use the arrow keys, or press play. The chart over the slider is paved and unpaved state miles.
 - **Tap a road** for its number, county, length, date and project number, and a link to [old maps](https://github.com/bahretc/old-maps) of that spot near that year. Towns, bridges, railroads and counties work too.
 - **Layers:** route classes, planned roads, bridges by year built, railroads, towns by population, homes by decade built, people per square mile, county lines, relief.
@@ -16,7 +18,7 @@ There is no build step and there are no libraries. From this folder:
 
     python3 -m http.server
 
-Then open http://localhost:8000. To put it online, turn on GitHub Pages for the `main` branch.
+Then open http://localhost:8000. The live page is GitHub Pages serving the `main` branch, so a push to `main` updates it.
 
 ## What the years mean
 

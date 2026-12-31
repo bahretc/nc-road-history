@@ -43,10 +43,10 @@ def main():
             page.focus("#bar"); page.keyboard.press("ArrowLeft"); assert sign() == "2023"
             page.keyboard.press("Home"); assert sign() == "1665"
             page.keyboard.press("End"); assert sign() == "2026"
-            for q, want in (("nc 12", "NC 12"), ("i 40", "I-40"), ("arapahoe", "Arapahoe"), ("pamlico", "Pamlico County"), ("sr 1005 pamlico", "SR 1005")):
+            for q, want in (("nc 12", "NC 12"), ("i 40", "I-40"), ("boone", "Boone"), ("dare", "Dare County"), ("sr 1217 dare", "SR 1217")):
                 page.fill("#q", q); page.wait_for_function(f"document.querySelector('#hits li b')?.textContent === {want!r}", timeout=20000)
             page.keyboard.press("Enter"); page.wait_for_timeout(600)
-            assert "SR 1005" in text("#card h2") and "Pamlico" in text("#card .sub"), text("#card")
+            assert "SR 1217" in text("#card h2") and "Dare" in text("#card .sub"), text("#card")
             page.click("#card .x"); page.click("#t-table")
             assert "1,465 miles" in text("#sum"), text("#sum")
             page.click("#table .pick button:nth-child(3)"); page.fill("#tq", "NC 540"); assert "2024" in text("#table tbody"), text("#table tbody")
