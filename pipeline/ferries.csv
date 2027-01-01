@@ -1,0 +1,13 @@
+name,lon0,lat0,lon1,lat1,from,to,miles,minutes,source
+Cherry Branch to Minnesott Beach,-76.8112,34.9374,-76.8060,34.9665,1972,,2.5,1972:20,"Roadways, 1972; NCDOT ferry study (rosap.ntl.bts.gov/view/dot/54714)"
+Aurora to Bayview,-76.7480,35.3775,-76.7390,35.4350,1966,,3.5,1966:30,"Roadways, 1966; the same study"
+Southport to Fort Fisher,-77.9927,33.9352,-77.9399,33.9616,1965,,3.5,1965:60 2011:35,"Roadways, 1966 and 1970; the same study"
+Hatteras to Ocracoke,-75.7025,35.2082,-75.7801,35.1899,1953,,8.5,1953:45 2014:60,"Roadways, 1959 and 1970; the same study"
+Cedar Island to Ocracoke,-76.3130,35.0190,-75.9865,35.1160,1961,,23,1961:240 1964:150 2011:135,"Roadways, 1962 to 1970: from Atlantic until the Cedar Island landing was built; the same study"
+Swan Quarter to Ocracoke,-76.3281,35.3936,-75.9867,35.1154,1977,,27,1977:150 2014:160,The same study
+Currituck to Knotts Island,-76.0134,36.4494,-75.9269,36.4835,1962,,5,1962:45,"Roadways, 1970; the same study"
+Oregon Inlet,-75.5480,35.7930,-75.5290,35.7670,1932,1963,3,1932:30,"Roadways, 1970; the time is a guess"
+Croatan Sound,-75.7690,35.9060,-75.7200,35.9300,1942,1956,4,1942:30,"Roadways, 1953 and 1970"
+Alligator River,-76.0350,35.9080,-75.9750,35.8980,1948,1962,3,1948:30,"N.C. Highways and Public Works, July 30, 1948; Roadways, 1970"
+Cape Carteret to Emerald Isle,-77.0560,34.6850,-77.0480,34.6650,1962,1971,1,1962:12,"Roadways, 1970"
+Wilmington,-77.9493,34.2355,-77.9530,34.2340,1921,1929,0.3,1921:10,"NC Roads Annex, NC 20; the time is a guess"

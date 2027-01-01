@@ -1,0 +1,455 @@
+{
+"roads": [
+{
+"id": "nc288",
+"name": "NC 288 along the Little Tennessee",
+"kind": "lake",
+"n": "NC 288",
+"county": "Swain",
+"from": 1929,
+"to": 1944,
+"t": "The state built this road about 1929, from Bryson City down the Little Tennessee toward the Tennessee line. Fontana Lake filled behind its dam in 1944 and covered most of it, along with Judson, Bushnell, Noland and Wayside.",
+"seen": "USGS maps of 1935 and 1936",
+"s": [
+[
+"NC Roads Annex",
+"http://www.vahighways.com/ncannex/route-log/nc288.html"
+]
+],
+"miles": 31.96,
+"g": [
+"uy_Ayt}@DWBSA{@BMHOBW?_@Ey@?e@Dc@JSP[BMh@yAHIHAVJBB?F?EAEWIIK@MJ_@@QBM^c@j@iA\\a@Rg@T_@XYHEb@Md@GT@TBd@LlBfAZJVV`@PTV`@`AB\\?ZQrAANZ\\L?^[DABBD?VQTIPCb@?z@P\\Ln@Xd@\\P@LHJ@FDF@LJNFl@Lp@@\\E^KLGZ[BKFYTmBDKTUbDWx@?~@Hb@Hf@R|@l@b@Tb@Ap@_@^Qh@?LFf@h@f@^l@n@J@R@ZIJ?BCBGZ[b@w@RQtAi@TUXAbA_@TWFOLOJ]bAaA`@}@\\g@Va@JQTSXSDONMh@AZNRPJPFRDT?h@Gd@ANIV[n@MP[h@[~@SZSRGN?L@HDJML?PDNNTn@n@XPN?XHjBXXCHIDEBRFXRNbA`APLTFf@?v@Ef@?j@HlBr@d@VLDVNRJf@Jh@AFCPILOGGO?E@DAL?JBJIBMNa@BGFQPeAH_@R]RUVQVMp@OzAQLCRM~@_ABQAED@FAd@g@DKJMCKBK?ECEKEAEDUHALBP?RKH?DBJBP?JCFG@KEM@YFCZTHABE?OBQIM@M@CD?NHL?DEAUBCD@HHHLBN?\\FFD@DARULCJILEFGPIVE\\?XDF?RK^YLGJ@XHPLP@NLF@ZANJPD@D@@GHY@IBWPg@POLAD@RJVFJDRHJJ?DCNOKJAHJJBTDDNFN?FAR?`@YD?NDJ?ZYDBBVDFRBVJDDH?DCd@g@AEQSVVLEF@BB@JHJZPJDJ?LAD@LJB@x@BL@JBP?LB",
+"wrz@ce~@@DHFR@PHZBp@?DABE@o@CGUYAG@WPOF@DHBFBBR?LAFB@F@VFR@j@JHF@^Q^Gn@ULIVWDG?ICCQCCC?ABC^QLAB?DH@JBFHFD?NILMTI^AXG`@CRETCHGBODCN?RNJ@ZIX?NGZCb@KZA^CLEDIAKOW?O@CJAZBVHN?TQZIFE@G?EUYBCJ?GK?EBAF@b@LH?^TL@DCh@c@JCH?HBHHLDPJL@NCVJHFDHDBfACVJb@@RQh@?PCDI?EGGOGIIISGK?EBCD?LDJBPH^AVTP?LIJCJGVKNALIDG?SBEF@XNF?FATUJCFIFKHIZQ?EEI@Er@?TDNABEAOBGJGD?TFNLBBDANMN?HHPHl@BRRNBPDt@DBAJMT?F@NJr@@NFLDHDPRTRHPHFF@FGJEDGAOUWY_@CK?MEKu@s@_@e@IGICYUAC?ABC^DHGF?j@HPHH@BCHMBCDDDLJNJHJ@h@?X?JCF?NXBPTVPDJJNZd@j@PDJHTJPLf@JFANMVALKJOJIZDH?LEVA`@WJE?EMKTRNCD@DD@JLJJADE@OASDET?J@HDVBHBRDR?JKFWHKHCNADE?GAEMIAWQS@KFMDC@?TR`@@LJF?NELO?KMO@GBCPALK?MIM@IDK?ICIBEJATSBG@EGSW]?IGK?E@ABATPF?BC@k@HUPS?IIQ?]CG@KLE\\[LIJERCHK@GFGBKPE^O\\CLHJ@HCRCPO@AD@@HB`@DFP?BBGHOJ?NRTDRD\\XXF@L?TQJEJIF?PNH@P?NDH?DE?K@E\\?DAHO?QDS?YEY?CBANBXV@b@PR@TFVJFf@BNDJCDEHSNOHEVU`@BXFX@DE@K?DBBP?NKDIDEZIT?JDl@ANKD?LBRLH?HGHOHEBB^^RDPN`@?TGZFDAFA"
+]
+},
+{
+"id": "nc10almond",
+"name": "NC 10 and US 19 north of Almond",
+"kind": "lake",
+"n": "US 19",
+"a": "NC 10",
+"b": "US 19",
+"county": "Swain",
+"from": 1921,
+"to": 1944,
+"t": "This was the state’s main road west. It was NC 10 from 1921 and US 19 from 1927, and it ran up the river from Almond to Bryson City until Fontana Lake filled in 1944.",
+"seen": "USGS maps of 1935 and 1936",
+"s": [
+[
+"NC Roads Annex",
+"http://www.vahighways.com/ncannex/route-log/nc010.html"
+]
+],
+"miles": 4.54,
+"g": [
+"a~_Awh|@JB@FAFHFF@GAGCAE@A`@IBG",
+"yo~@cr|@PMBAZ?LNDHFFNF\\AZWZO`@?\\Lh@d@VLJL?HIJUL_@Z?NDNTVLDVDd@@LIEDBDd@FzB@PCr@QXCT@FCJ?JKHO@UFOHIJ?HDVVFN?h@CT?d@BV",
+"wv}@cj|@D@JJCEFGFCN?HFFLNNf@@VTBLBr@DHPPJXJLDJ@RCPATEH?RIb@?FRV@FFR@PJ\\Zb@N`@@JAr@GFe@HKDGDGNCPEHY`@a@r@[\\CF"
+]
+},
+{
+"id": "us64chatuge",
+"name": "US 64 through the Hiwassee valley",
+"kind": "lake",
+"n": "US 64",
+"a": "NC 28",
+"b": "US 64",
+"county": "Clay",
+"from": 1921,
+"to": 1942,
+"t": "US 64 ran along the valley floor east of Hayesville. Chatuge Lake filled in 1942, and the highway was moved up the hillside.",
+"seen": "USGS maps of 1935",
+"s": [
+[
+"NC Roads Annex",
+"http://www.vahighways.com/ncannex/route-log/us064.html"
+]
+],
+"miles": 3.1,
+"g": [
+"wmv@cqo@g@T_@H",
+"ivv@yto@I?I@[VYPK@i@@QBo@h@SDk@AGCKAi@?SFM@u@RM?UKc@?IBYFi@TGCCQCC]@YXVWZEDBFZONo@T]?a@KIEYG",
+"osw@koo@[?m@IgBm@YGo@CcCCYE",
+"{bx@_ro@SBKLGR?LGNIJKf@"
+]
+},
+{
+"id": "nc106glen",
+"name": "NC 106 through old Glenville",
+"kind": "lake",
+"n": "NC 107",
+"a": "NC 106",
+"b": "NC 106",
+"county": "Jackson",
+"from": 1921,
+"to": 1941,
+"t": "The state road from Sylva to Cashiers ran through the old town of Glenville. It was NC 106 until 1940, when it became NC 107. Lake Glenville filled in 1941 and covered the road.",
+"seen": "USGS maps of 1935",
+"s": [
+[
+"NC Roads Annex",
+"http://www.vahighways.com/ncannex/route-log/nc106.html"
+]
+],
+"miles": 4.87,
+"g": [
+"cciA{}t@BTPp@Lj@@NDP?PI\\W^GNMNITARFj@?`@S^Av@Uf@?PJR?ZALMJMBGB]XWLs@n@WHc@^KdAGLGd@GFID]BGBKRAVAJKLWFW?QAK@AB?h@ADGBYDSLOL[LIJQZSTM\\k@h@KFSFEDCFERMNG@K?SGK?GFCJCDEPOVEN?DDF@FDH?N",
+"i~iAoms@AHONAJBBHJ\\VLR@j@DDJBFDJJDHBJ?LCLI@EGDFF@Ct@W`@AF?ZLVBNCV?LAFCV@NBXCdB"
+]
+},
+{
+"id": "nc268scott",
+"name": "NC 268 along the Yadkin River",
+"kind": "lake",
+"n": "NC 268",
+"b": "NC 268",
+"county": "Wilkes",
+"from": 1933,
+"to": 1962,
+"t": "NC 268 followed the river southwest of Wilkesboro from 1933. In 1962 it was moved to the south side of the new W. Kerr Scott Reservoir, and a couple of miles of the old road went under water.",
+"seen": "the state’s Wilkes County map of 1936, so the line can be off by several hundred feet",
+"s": [
+[
+"NC Roads Annex",
+"http://www.vahighways.com/ncannex/route-log/nc268.html"
+]
+],
+"miles": 1.9,
+"g": [
+"kiaC_}sAdClB",
+"ybaCqwsAl@d@XKTA",
+"g}`CewsA`@GVMTEVM",
+"su`CaysAr@XVRPT?VPRPl@BhA",
+"kq`CgpsAB`AFV@TFV@VZbANTFTNT"
+]
+},
+{
+"id": "us64jordan",
+"name": "US 64 across the New Hope valley",
+"kind": "lake",
+"n": "US 64",
+"b": "US 64",
+"county": "Chatham",
+"from": 1932,
+"to": 1974,
+"t": "This crossing of the New Hope valley opened in 1932, up to 1,000 feet north of today’s bridge. The highway moved to new bridges in July 1974, ahead of Jordan Lake, and most of the old road is under water now.",
+"seen": "USGS maps of 1951 and 1969",
+"s": [
+[
+"NC Roads Annex",
+"http://www.vahighways.com/ncannex/route-log/us064.html"
+]
+],
+"miles": 1.95,
+"g": [
+"i{`E}teAoFO",
+"udaEsueAwFO{@AiAHgCTgGd@"
+]
+},
+{
+"id": "nc98falls",
+"name": "NC 98 at the Neuse River and Horse Creek",
+"kind": "lake",
+"n": "NC 98",
+"county": "Wake",
+"from": 1952,
+"to": 1980,
+"t": "NC 98 crossed the Neuse River at Penny-Hester Bridge and ran down through Horse Creek. It was moved about 1980 to stay clear of Falls Lake. Pieces at the water’s edge are still called Old NC 98.",
+"seen": "USGS maps of 1967",
+"s": [
+[
+"NC Roads Annex",
+"http://www.vahighways.com/ncannex/route-log/nc098.html"
+]
+],
+"miles": 1.4,
+"g": [
+"gvlEgfnAi@V_@He@E{@QgAAoBc@",
+"canEi~mAa@v@y@`AOPIDKB}BJg@H"
+]
+},
+{
+"id": "us70lookout",
+"name": "US 70 up Old Fort Mountain",
+"kind": "closed",
+"n": "US 70",
+"a": "NC 10",
+"b": "US 70",
+"county": "McDowell",
+"from": 1924,
+"to": 1954,
+"t": "The state finished this road up the mountain for NC 10 in 1924, and it became US 70 in 1927. People stopped for the view at Point Lookout. A new four-lane road, now I-40, took the traffic in 1954. The old road closed to cars in 1982 and has been a paved trail since 2008.",
+"seen": "USGS maps of 1942 and 1994",
+"s": [
+[
+"Highway Commission report, 1924",
+"https://archive.org/details/biennialreporto1924nort"
+],
+[
+"North Carolina Roadways, July-August 1954",
+"https://archive.org/details/northcarolinaroa46unse"
+],
+[
+"McDowell County parks",
+"https://mcdowellnc.gov/departments/parks-and-recreation/point-lookout-trail"
+]
+],
+"miles": 3.07,
+"g": [
+"excBijcASMa@WMK?IFO?KAIIGWKg@KKHEL?DECGAE?GBIACCEMGEKECGJMN?HIHe@?QGGu@GQIKIOEGFOXKJW@IDGB]EQBSPIDKFE@EAGGK@EAOMQ?c@DCAMMSCk@?OAECMEI@@KRUh@I?IEESCMGG@GLGFQAKKEAKFSPA@IAGKI?GTIJA@C@IFWBEBQRMDIPQJEDWBSGGEGMEAG@SR"
+]
+},
+{
+"id": "us25hot",
+"name": "US 25 and US 70 east of Hot Springs",
+"kind": "moved",
+"n": "US 25",
+"a": "NC 20",
+"b": "US 25",
+"county": "Madison",
+"from": 1921,
+"to": 1990,
+"t": "The Dixie Highway wound up this hillside to Tanyard Gap. A straighter road was built about 1990, and the old curves were left in the woods.",
+"seen": "a USGS map of 1940, which has it as the Dixie Highway",
+"s": [
+[
+"NC Roads Annex",
+"http://www.vahighways.com/ncannex/route-log/us025.html"
+]
+],
+"miles": 1.45,
+"g": [
+"whtA_omAA_@CCE?EFIPEDE?EE?E",
+"{jtAcrmABC?ECCQMM]?IF_@MO?KPQ?ICAS@WLa@?IC",
+"gstAazmAEYEEIA]DKA",
+"{}tAoanAUZMJg@@WIE?SFk@COF",
+"eeuAu`nAAKGIUGYO"
+]
+},
+{
+"id": "us17neuse0",
+"name": "The first highway bridge at New Bern",
+"kind": "bridge",
+"n": "US 17",
+"a": "NC 30",
+"b": "US 17",
+"county": "Craven",
+"from": 1921,
+"to": 1951,
+"t": "This bridge ran from Johnson Street to Bridgeton and carried NC 30, then US 17. The storm of September 15, 1933 took out 85 spans. Crews floated the timbers back up the river, and a car crossed again on October 1. The Broad Street bridge replaced it in 1951.",
+"seen": "a USGS map of 1950",
+"s": [
+[
+"North Carolina Roadways, August 1968",
+"https://archive.org/details/northcarolinaroa1416unse"
+],
+[
+"NC Roads Annex",
+"http://www.vahighways.com/ncannex/route-log/us017.html"
+]
+],
+"miles": 0.98,
+"g": [
+"ot{Fy}o@i@UmH{DyAs@GI"
+]
+},
+{
+"id": "us17neuse",
+"name": "The Broad Street bridge at New Bern",
+"kind": "bridge",
+"n": "US 17",
+"county": "Craven",
+"from": 1951,
+"to": 2000,
+"t": "This mile-long bridge to Bridgeton opened on July 20, 1951 and carried US 17. In May 2000 the highway moved to the high bridge southeast of town, and this one came down.",
+"seen": "a USGS map of 1950, which shows it being built",
+"s": [
+[
+"North Carolina Roadways, 1951",
+"https://archive.org/details/northcarolinaroa13unse"
+],
+[
+"New Bern Historical Society",
+"https://archives.newbernhistorical.org/s/Archive/item/16194"
+],
+[
+"NC Roads Annex",
+"http://www.vahighways.com/ncannex/route-log/us017.html"
+]
+],
+"miles": 1.13,
+"g": [
+"yt{Fiyo@aOmH"
+]
+},
+{
+"id": "us70trent",
+"name": "The George Street bridge at New Bern",
+"kind": "bridge",
+"n": "US 70",
+"a": "NC 10",
+"b": "US 70",
+"county": "Craven",
+"from": 1921,
+"to": 1955,
+"t": "The main road east crossed the Trent River from the foot of George Street, first as NC 10 and then as US 70. A law of 1945 said George Street would close when Tryon Palace was rebuilt there. The Cunningham Bridge took over in 1955.",
+"seen": "a USGS map of 1950",
+"s": [
+[
+"North Carolina Highways, June 1948",
+"https://archive.org/details/northcarolinahig04tcwa_9"
+],
+[
+"New Bern Historical Society",
+"https://archives.newbernhistorical.org/s/Archive/item/16183"
+],
+[
+"NC Roads Annex",
+"http://www.vahighways.com/ncannex/route-log/nc010.html"
+]
+],
+"miles": 0.6,
+"g": [
+"ul{Fsuo@YzDE\\IRi@z@"
+]
+},
+{
+"id": "bonner",
+"name": "The Bonner Bridge over Oregon Inlet",
+"kind": "bridge",
+"n": "NC 12",
+"county": "Dare",
+"from": 1963,
+"to": 2019,
+"t": "The Bonner Bridge opened on November 20, 1963 and took the place of a ferry. The Basnight Bridge opened beside it in 2019, and the old one was taken down.",
+"seen": "the Census Bureau’s road map of 2010",
+"s": [
+[
+"North Carolina Roadways, November-December 1963",
+"https://archive.org/details/northcarolinaroa13unse_0"
+],
+[
+"Wikipedia",
+"https://en.wikipedia.org/wiki/North_Carolina_Highway_12"
+]
+],
+"miles": 1.69,
+"g": [
+"whfHgbiAGj@G`@Ml@Md@_@~@g@z@]`@a@`@uFtF]Ta@R[J_@F"
+]
+},
+{
+"id": "nc12rodanthe",
+"name": "NC 12 on the beach north of Rodanthe",
+"kind": "sea",
+"n": "NC 12",
+"county": "Dare",
+"from": 1952,
+"to": 2022,
+"t": "The road down the beach from Oregon Inlet to Rodanthe was built in 1952. The ocean kept washing over this part. In July 2022 NC 12 moved to a bridge over Pamlico Sound, and 1.78 miles of the old road were given up.",
+"seen": "the Census Bureau’s road map of 2010",
+"s": [
+[
+"North Carolina Roadways, September-October 1952",
+"https://archive.org/details/northcarolinaroa13unse"
+],
+[
+"NC Roads Annex",
+"http://www.vahighways.com/ncannex/route-log/nc012.html"
+]
+],
+"miles": 1.56,
+"g": [
+"euhHorcAOx@o@zBUbAEd@En@M|CEXKd@w@|CGb@Cj@"
+]
+},
+{
+"id": "nc306a",
+"name": "NC 306 north of Aurora",
+"kind": "moved",
+"n": "NC 306",
+"county": "Beaufort",
+"from": 1976,
+"to": 2001,
+"t": "NC 306 took this line toward the Pamlico River ferry from October 1976 until March 2001. The land is part of the phosphate mine now.",
+"seen": "the Census Bureau’s road map of 2010",
+"s": [
+[
+"NC Roads Annex",
+"http://www.vahighways.com/ncannex/route-log/nc306.html"
+]
+],
+"miles": 2.87,
+"g": [
+"gcbGqhx@GCa@@GA{CgCa@WwBaB}HiGGCGBMBQEu@Kc@IUGQIg@_@_@c@QSISAGTM",
+"cjbG{tw@fAaBZc@NAvAL"
+]
+},
+{
+"id": "nc306b",
+"name": "NC 306 at the Pamlico River ferry",
+"kind": "moved",
+"n": "NC 306",
+"county": "Beaufort",
+"from": 1976,
+"to": 2010,
+"t": "This was the last part of the road to the ferry from October 1976. NC 306 was moved over to the railroad and the river’s edge in 2010, and the phosphate mine has the land now.",
+"seen": "the Census Bureau’s road map of 2010",
+"s": [
+[
+"NC Roads Annex",
+"http://www.vahighways.com/ncannex/route-log/nc306.html"
+]
+],
+"miles": 1.22,
+"g": [
+"ifcGggy@]c@y@wAmBaBa@[WGmGs@"
+]
+},
+{
+"id": "us158winton",
+"name": "US 158 at Potecasi Creek",
+"kind": "moved",
+"n": "US 158",
+"b": "US 158",
+"county": "Hertford",
+"from": 1936,
+"to": 2015,
+"t": "US 158 was rebuilt on a new line west of Winton in September 2015, and this piece at the creek was closed.",
+"seen": "the Census Bureau’s road map of 2010",
+"s": [
+[
+"NC Roads Annex",
+"http://www.vahighways.com/ncannex/route-log/us158.html"
+]
+],
+"miles": 0.33,
+"g": [
+"uu{F{`~AgCv@YF"
+]
+},
+{
+"id": "i85yadkin",
+"name": "The old I-85 bridge over the Yadkin River",
+"kind": "bridge",
+"n": "I-85",
+"county": "Davidson",
+"from": 1955,
+"to": 2013,
+"t": "This narrow four-lane bridge from the 1950s carried I-85 until the new eight-lane bridge was finished in March 2013.",
+"seen": "the Census Bureau’s road map of 2010",
+"s": [
+[
+"Wikipedia",
+"https://en.wikipedia.org/wiki/Interstate_85_in_North_Carolina"
+]
+],
+"miles": 1.34,
+"g": [
+"_zyCs}dAgAmFKYKWy@oA",
+"}~yCaieA]i@U[WU_@[",
+"uazC_meASYUUQKq@Y"
+]
+}
+]
+}

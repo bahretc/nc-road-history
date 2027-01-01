@@ -121,6 +121,79 @@ The Before view needs the opposite: for each stretch of highway, the last map th
 - That leaves 1,044 of 1,465 Interstate miles with a detailed map from before the road, dated 1903 to 2002, and 945 miles of US and NC routes. Elsewhere the page falls back on 16 Army maps at 1:250,000, dated 1946 to 1955.
 - Each sheet is moved by the shift that lines it up best with today's roads, 0 for most and up to 112 meters for a few of the oldest.
 
+## Old highways
+
+`pipeline/was.csv` lists about 1,880 miles of today's secondary roads and town streets that used to carry a US or NC route, with the number and the last year.
+
+| How the year is known | Miles |
+| --- | --- |
+| The route's own page in the [NC Roads Annex](http://www.vahighways.com/ncannex/), which was put together from the state's official maps | 1,125 |
+| The road that took over has a year in NCDOT's file | 411 |
+| The name is all there is, such as Old US 70, so no year | 271 |
+| Named after a number that is gone, and the Annex has the years of that number | 55 |
+| Gone by a certain map | 17 |
+
+A program read what each page of the Annex says was left behind and matched it with NCDOT's file by road number, name and place. Where a page only gives two maps with a few years between them, the later one counts, and the pop-up shows both.
+
+`pipeline/numbers.csv` has the route numbers on the state's county maps of 1930 and 1936. State highways are the heavy lines on those maps. A program laid each heavy line over the roads of today that follow it best, and the numbers beside the lines were read by eye. That gave 4,800 miles a number of 1930 and 8,700 miles a number of 1936. It also turned up 760 more miles of old highway that nothing gives a last year for. Those are drawn as a highway only as long as one of the two maps shows it.
+
+The two lists can be checked against each other. The first has 506 miles that were a highway until after 1937 and also have a number on the 1936 map. The numbers agree on 412 of them, or 81%.
+
+`pipeline/past.csv` has 149 route numbers that are gone or went to another road, with their years and what took their place. It comes from the Annex and from Wikipedia's list of state highways.
+
+## Roads that are gone
+
+**Highways.** `pipeline/gone.json` has 18 of them, 66 miles. They were traced by hand on old maps: USGS maps for most, the state's county map of 1936 for NC 268, and the Census Bureau's road files of 2010 for the newest. Each one has its years, what happened and its sources.
+
+**Local roads.** `data/lost.json` has 18,636 pieces, 4,057 miles, and a program found them:
+
+- It went through 683 USGS maps from 1934 to 1975, which is the oldest detailed map of every 7.5-minute square and a later one for some. It looked for the double lines and the red lines that stand for roads, lined each map up with today's roads, and kept what had no road within about 110 feet.
+- A second program scored how much each line looks like a road. It learned from 276 pieces that were sorted by eye. Only pieces with a score of .6 or better were kept.
+- Lines that the Census Bureau's map of 2026 still has as a lane were left out, 1,600 miles of them.
+- What took a road's place comes from outlines: reservoirs and the year of the dam, freeways and their year, and bases, airports and parks. Where both ends meet the same road and that road runs close by all the way, it counts as an old piece of it.
+- 60 pieces picked at random were looked at on their maps. 55 are roads. The rest are two railroads, a runway, a shoal and the edge of a map.
+- Nobody wrote down when most of these went. Each is drawn up to the last map that shows it, and it may have lasted much longer. Some are still there on private land or in the woods.
+
+## How long a drive took
+
+`pipeline/drive.py` puts the roads together and `js/way.js` finds the way.
+
+**The roads.** 31,400 miles: every Interstate, US and NC route, the secondary roads that NCDOT counts as more than local, the old highways and the ones that are gone, and 12 state ferries (`pipeline/ferries.csv`). A road opens in the year the map shows it, with these exceptions:
+
+- A road with a number on the county maps of 1930 or 1936 was there by then, even if NCDOT's date is that of a later rebuilding.
+- Where a freeway took the place of an old road for a short way and nothing else is left, 14 miles in all, the old road is taken to have run there.
+- The long bridges over sounds and inlets open with the first bridge there. Before that the only way over is a ferry, or none.
+- Where a road has no earlier date and going around would take much longer, the drive follows the newer road at a lower speed. The line is paler there and the panel says how many miles it is.
+
+**The speeds.** Average speed on the open road, in miles an hour:
+
+| | 1921 | 1928 | 1935 | 1941 | 1943 | 1948 | 1960 | 1973 | 1974 | 1988 | 2026 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Two lanes, paved | 23 | 31 | 37 | 44 | 37 | 45 | 49 | 53 | 50 | 53 | 54 |
+| Four lanes | | | | | | 47 | 53 | 58 | 53 | 56 | 61 |
+| Freeway | | | | | | | 57 | 64 | 56 | 63 | 69 |
+| Not paved | 15 | 21 | 25 | 26 | 27 | 28 | 29 | 29 | 29 | 30 | 32 |
+| In town | 13 | 17 | 20 | 22 | 22 | 23 | 26 | 29 | 29 | 30 | 31 |
+
+- 1942 to 1948 are the state's own checks at seven rural points: 44 before the war, 37.1 in October 1942 under the wartime limit, 43.4 in October 1945, 45.2 in October 1946 and 45.2 in March 1948 ([October 25, 1946](https://archive.org/details/northcarolinahig02elra_7), [October 24, 1947](https://archive.org/details/northcarolinahig03tcwa_7), [April 30, 1948](https://archive.org/details/northcarolinahig04tcwa_6)).
+- Before that there are no counts from North Carolina. The years follow Rhode Island, Connecticut and New York, from 22 in 1925 to 34 in 1934 and about 44 in 1939 ([Raff, Highway Research Board, 1950](https://onlinepubs.trb.org/Onlinepubs/hrbproceedings/30/30-032.pdf)).
+- 1973 is the federal check of rural Interstates in North Carolina, 65.4 at a limit of 65 ([FHWA](https://www.ibiblio.org/rdu/pre-NMSL.html)). The years of the 55 limit follow the national figures in [Highway Statistics](https://ibiblio.org/rdu/gov-stat/speed-tr.html).
+- Nothing was found for roads that were not paved or for streets in town. Those two lines are estimates.
+- A road never goes faster than about its speed limit today, and curves slow it down, more so in the early years. A town counts as a circle that grows with its census count, so a road through today's suburbs is open country in 1935.
+
+**Pavement.** How much of each kind of road was paved comes from NCDOT's yearly miles, not from a list of which ones. So every NC route of 1933 is taken as 45% paved. NC 10 is the exception, because the Annex says it was paved almost end to end by the end of 1926.
+
+**Which way.** It is the quickest way, with a lean toward what people did: away from unpaved and unnumbered roads before 1960, toward US routes until 1990, and away from a ferry unless it saves 20 minutes. Two ways that take about the same time can come out either way.
+
+**Checks.**
+
+- For today, 22 trips across the state come out 4% off the usual driving time on average, and not longer or shorter as a group. Those usual times were written down from general knowledge, not looked up one by one.
+- *North Carolina Roadways* wrote in 1955 that the new road to Fontana cut the trip from Bryson City from 70 miles to 33. Here it goes from 62 to 32.
+- The same magazine said in 1965 that the new US 52 saves at least 20 minutes from Winston-Salem to Mount Airy. Here the trip takes 70 minutes in 1955 and 42 in 1965.
+- Raleigh to Asheville: 16 hours 36 minutes in 1921, 9:34 in 1930, 6:52 in 1941, 7:42 in 1943, 6:04 in 1955, 4:58 in 1975, 4:08 in 1995 and 3:53 today.
+
+**Route numbers.** Before 1934 the drive uses the numbers of the 1930 map, and from 1934 to 1940 those of the 1936 map. After that they are mostly today's. A business or alternate route gets its ending about when the newer road beside it opened.
+
 ## The files
 
 `pipeline/clues.csv` has one line for each stretch of undated road: NCDOT's route ID and mileposts (October 2026), then

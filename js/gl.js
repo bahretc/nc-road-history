@@ -1,4 +1,4 @@
-// Draws the roads, homes and bridges with WebGL 2. Every piece carries its year, so moving through time only changes one number.
+// Draws the roads, homes and bridges with WebGL 2. Every piece carries its year, and the year it was gone again if it was, so moving through time only changes one number.
 // A browser that has 3D graphics turned off gets the same map from Flat, at the end of this file.
 import { STRIDE, CHUNK } from './net.js';
 
@@ -6,13 +6,13 @@ const at = (levels, ft) => levels.findLast(d => ft >= d.from) || levels[0]; // w
 
 const ROAD_VS = `#version 300 es
 precision highp float;
-layout(location=0) in vec4 a_seg; layout(location=1) in float a_year; layout(location=2) in vec2 a_t; layout(location=3) in vec2 a_kind;
-uniform vec2 u_cam, u_size; uniform float u_k, u_time, u_wide, u_dated, u_grow, u_dpr, u_span, u_only; uniform float u_w[5]; uniform vec4 u_c[5]; uniform vec4 u_new, u_edge;
+layout(location=0) in vec4 a_seg; layout(location=1) in float a_year; layout(location=2) in vec2 a_t; layout(location=3) in vec2 a_kind; layout(location=4) in float a_until;
+uniform vec2 u_cam, u_size; uniform float u_k, u_time, u_wide, u_dated, u_grow, u_dpr, u_span, u_only, u_past; uniform float u_w[5]; uniform vec4 u_c[5]; uniform vec4 u_new, u_edge;
 out vec2 v_p; flat out float v_len; flat out float v_w; flat out float v_go; flat out vec2 v_tt; flat out vec4 v_col;
 void main() {
-  float age = u_time - a_year; int c = int(a_kind.x);
+  float age = u_time - a_year, left = a_until > .5 ? a_until + 1. - u_time : 9.; int c = int(a_kind.x);
   vec4 col = u_c[c];
-  if (age <= 0. || col.a == 0. || (u_dated > .5 && a_kind.y > 1.5)) { gl_Position = vec4(2., 2., 2., 1.); return; }
+  if (age <= 0. || (u_past > .5 ? left > 0. : left <= 0.) || col.a == 0. || (u_dated > .5 && a_kind.y > 1.5)) { gl_Position = vec4(2., 2., 2., 1.); return; }
   vec2 a = (a_seg.xy - u_cam) * u_k, b = (a_seg.zw - u_cam) * u_k, d = b - a;
   float len = length(d); vec2 dir = len > 1e-4 ? d / len : vec2(1., 0.), nor = vec2(-dir.y, dir.x);
   float fresh = u_new.a < .5 ? 0. : 1. - smoothstep(u_span, u_span + .5, age);
@@ -21,7 +21,7 @@ void main() {
   float side = (gl_VertexID & 1) == 0 ? -1. : 1.; bool end = gl_VertexID > 1;
   vec2 p = (end ? b + dir * ext : a - dir * ext) + nor * side * ext;
   v_p = vec2(end ? len + ext : -ext, side * ext); v_len = len; v_w = w; v_tt = a_t;
-  v_go = u_grow > .5 ? min(age, 1.) : 1.;
+  v_go = u_grow > .5 && u_past < .5 ? min(min(age, 1.), left) : 1.;
   v_col = u_wide > 0. ? u_edge : vec4(mix(col.rgb, u_new.rgb, fresh), mix(col.a, max(col.a, .9), fresh));
   gl_Position = vec4(p / (u_size * .5), 0., 1.);
 }`;
@@ -93,7 +93,7 @@ export class Painter {
     const gl = this.gl, lod = d => {
       const buf = gl.createBuffer(), vao = gl.createVertexArray();
       gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, d.bytes, gl.STATIC_DRAW);
-      for (let i = 0; i < 4; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); }
+      for (let i = 0; i < 5; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); }
       return { from: d.from, buf, vao, n: d.n, boxes: d.boxes };
     };
     this.dropNet(key); if (gl) this.nets.set(key, { net, levels: net.levels.map(lod) });
@@ -124,7 +124,7 @@ export class Painter {
     gl.uniform2f(u.u_cam, cam.x, cam.y); gl.uniform2f(u.u_size, this.w, this.h); gl.uniform1f(u.u_k, cam.k); gl.uniform1f(u.u_time, time); gl.uniform1f(u.u_dpr, this.dpr); gl.uniform1f(u.u_span, span); gl.uniform1f(u.u_only, only ? 1 : 0);
   }
 
-  // style: { w: [5 widths], c: [5 colors], fresh, edge, dated, grow, span, only }, one entry each for I, US, NC, paved SR and unpaved SR; span: how many years a road counts as new; only: leave out the rest.
+  // style: { w: [5 widths], c: [5 colors], fresh, edge, dated, grow, span, only }, one entry each for I, US, NC, paved SR and unpaved SR; span: how many years a road counts as new; only: leave out the rest; past: the roads that are gone by then, and nothing else.
   // wide > 0 draws a halo that much wider than the road, in the edge color; a see-through `fresh` leaves new roads in their usual color
   // how: 'erase' rubs out instead of drawing, 'even' lays a see-through color without darker spots where pieces overlap
   roads(cam, time, key, style, wide = 0, how = '') {
@@ -132,7 +132,7 @@ export class Painter {
     const { p, u } = this.road, d = at(N.levels, 1 / cam.k);
     gl.useProgram(p); this.#common(u, cam, time, style);
     gl.uniform1fv(u.u_w, style.w); gl.uniform4fv(u.u_c, style.c.flat()); gl.uniform4fv(u.u_new, style.fresh); gl.uniform4fv(u.u_edge, style.edge);
-    gl.uniform1f(u.u_wide, wide); gl.uniform1f(u.u_dated, style.dated ? 1 : 0); gl.uniform1f(u.u_grow, style.grow ? 1 : 0);
+    gl.uniform1f(u.u_wide, wide); gl.uniform1f(u.u_dated, style.dated ? 1 : 0); gl.uniform1f(u.u_grow, style.grow ? 1 : 0); gl.uniform1f(u.u_past, style.past ? 1 : 0);
     gl.bindVertexArray(d.vao); gl.bindBuffer(gl.ARRAY_BUFFER, d.buf);
     const hw = this.w / 2 / cam.k + 200, hh = this.h / 2 / cam.k + 200, see = b => b[2] > cam.x - hw && b[0] < cam.x + hw && b[3] > cam.y - hh && b[1] < cam.y + hh;
     for (let c = 0; c < d.boxes.length;) {
@@ -140,7 +140,7 @@ export class Painter {
       const from = c; while (c < d.boxes.length && see(d.boxes[c])) c++;
       const at = from * CHUNK * STRIDE;
       gl.vertexAttribPointer(0, 4, gl.FLOAT, false, STRIDE, at); gl.vertexAttribPointer(1, 1, gl.UNSIGNED_SHORT, false, STRIDE, at + 16);
-      gl.vertexAttribPointer(2, 2, gl.UNSIGNED_BYTE, true, STRIDE, at + 18); gl.vertexAttribPointer(3, 2, gl.UNSIGNED_BYTE, false, STRIDE, at + 20);
+      gl.vertexAttribPointer(2, 2, gl.UNSIGNED_BYTE, true, STRIDE, at + 18); gl.vertexAttribPointer(3, 2, gl.UNSIGNED_BYTE, false, STRIDE, at + 20); gl.vertexAttribPointer(4, 1, gl.UNSIGNED_SHORT, false, STRIDE, at + 22);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.min(d.n, c * CHUNK) - from * CHUNK);
     }
   }
@@ -175,8 +175,8 @@ export class Flat {
     boxes.forEach((q, c) => {
       if (q[2] < cam.x - hw || q[0] > cam.x + hw || q[3] < cam.y - hh || q[1] > cam.y + hh) return;
       for (let j = c * CHUNK, end = Math.min(n, j + CHUNK); j < end; j++) {
-        const age = time - h[j * 12 + 8], kind = b[j * 24 + 20], o = j * 6;
-        if (age <= 0 || !style.c[kind][3] || (style.dated && b[j * 24 + 21] > 1)) continue;
+        const age = time - h[j * 12 + 8], kind = b[j * 24 + 20], o = j * 6, gone = h[j * 12 + 11];
+        if (age <= 0 || (gone > 0 && time >= gone + 1) !== !!style.past || !style.c[kind][3] || (style.dated && b[j * 24 + 21] > 1)) continue;
         if (style.only && age >= (style.span || 5) + NEW) continue;
         const path = paths[kind * 2 + (age < (style.span || 5) + NEW && style.fresh[3] >= .5)] ||= new Path2D();
         path.moveTo(f[o] * k + ox, oy - f[o + 1] * k); path.lineTo(f[o + 2] * k + ox, oy - f[o + 3] * k);

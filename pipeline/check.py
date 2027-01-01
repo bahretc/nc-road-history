@@ -2,6 +2,7 @@
 Run it after every rebuild, and after editing anything in stories/."""
 import collections
 import json
+import math
 import re
 
 from common import COUNTIES, DATA, RAW, secondary, uncolumns, undo, unints
@@ -68,8 +69,64 @@ def main():
     trails = read("trails.json")
     assert trails["of"] == [len(r1["g"]), len(r2["year"])], "trails.json was made for other road pieces: run trails.py"
     planned(read("stip.json"), {n for n in r1["route"]} | {n for w in r1["with"] for n in w.split(";") if n}, set(zip(r2["r"], r2["k"])))
+    former(read("old.json"), read("lost.json"), len(r1["g"]))
+    drives(read("drive.json"))
     stories({n for n in r1["route"]} | {n for w in r1["with"] for n in w.split(";") if n})
     print("all good")
+
+
+def former(d, lost, pieces):
+    """Old highways and roads that are gone: columns line up, years run forward, every road that is gone has a line, its words and a source."""
+    n, size = len(d["h"]), lambda line: sum(math.dist(p, q) for p, q in zip(line, line[1:])) / 5280
+    first, last, lines = unints(d["from"]), unints(d["to"]), uncolumns(d["g"])
+    assert all(len(unints(d[k])) == n for k in ("n", "a", "b", "since", "p", "sr", "st", "k")) and len(first) == len(last) == len(lines) == n
+    assert all(20 < a <= 126 and (not b or a <= b <= 126) for a, b in zip(first, last)), "a highway that ended before it began"
+    assert all(len(unints(c)) == pieces for c in d["main"]), "old.json was made for other road pieces: run old.py"
+    assert {g for g in d["gone"].values()} == set(range(len(d["roads"]))) and len({r["id"] for r in d["roads"]}) == len(d["roads"])
+    assert all(r["t"].endswith(".") and r["s"] and all(len(k) == 2 and k[1].startswith("http") for k in r["s"]) for r in d["roads"]), "a road that is gone without words or a source"
+    assert all(a <= b for _, a, b, *_ in d["past"]) and len(d["past"]) > 100
+    gone = [size(lines[int(i)]) for i in d["gone"]]
+    close("miles of highway that are gone", sum(gone), 66, 3)
+    close("miles of old highway that are other roads now", sum(map(size, lines)) - sum(gone), 2470, 60)
+    m, k = len(lost["k"]), len(lost["names"])
+    assert len(uncolumns(lost["g"])) == len(lost["c"]) == len(lost["s"]) == m and all(len(unints(lost[c])) == m for c in "flvwab") and all(0 <= i < k for c in "wab" for i in unints(lost[c]))
+    assert all(34 <= y <= 75 and 0 <= more <= 41 for y, more in zip(unints(lost["f"]), unints(lost["l"])))
+    print(f"{n:,} stretches of old highway, {len(d['roads'])} highways and {m:,} local roads that are gone")
+
+
+def drives(d):
+    """The roads of the drive hang together in every age, each has a length that fits its ends, and no one drives over a sound before there was a bridge."""
+    q, x, y, u, v, m = d["q"], undo(unints(d["x"])), undo(unints(d["y"])), undo(unints(d["u"])), unints(d["v"]), unints(d["m"])
+    n, kind, first, last = len(u), [ord(c) - 40 for c in d["k"]], unints(d["from"]), unints(d["to"])
+    old = [bool(a or b or o) for a, b, o in zip(unints(d["a"]), unints(d["b"]), unints(d["o"]))]
+    assert all(len(k) == n for k in (v, m, kind, first, last, old, d["lim"], d["turn"], d["town"], d["grown"], unints(d["hwy"]), unints(d["n"]), unints(d["c"])))
+    assert sum(unints(d["c"])) == len(unints(d["gx"])) == len(unints(d["gy"]))
+    off = [i for i in range(n) if str(i) not in d["boat"] and math.dist((x[u[i]] * q, y[u[i]] * q), (x[u[i] + v[i]] * q, y[u[i] + v[i]] * q)) / 5280 > m[i] / 100 + .15]
+    assert not off, [(i, m[i]) for i in off[:9]]
+    ties = [(a, a + b) for a, b in zip(undo(unints(d["tie"][0])), unints(d["tie"][1]))] + [tuple(j) for j in d["join"]]
+    for year, least in ((1925, .97), (1955, .99), (2026, .999)):
+        up = list(range(len(x)))
+
+        def root(i):
+            while up[i] != i:
+                up[i] = i = up[up[i]]
+            return i
+        wet, on = set(d["wet"]), []
+        for i in range(n):
+            late = first[i] + 1900 > year and first[i]
+            if (last[i] and year >= last[i] + 1900) or (late and (i in wet or str(i) in d["boat"])) or (kind[i] % 5 == 0 and late and not old[i]):
+                continue
+            on.append(i)
+            up[root(u[i])] = root(u[i] + v[i])
+        for a, b in ties:
+            up[root(a)] = root(b)
+        part = collections.Counter()
+        for i in on:
+            part[root(u[i])] += m[i]
+        assert part.most_common(1)[0][1] > least * sum(part.values()), (year, part.most_common(3))
+    ferries = {d["names"][unints(d["n"])[int(i)]] for i in d["boat"]}
+    assert len(ferries) == 12 and "Cherry Branch to Minnesott Beach ferry" in ferries and all(t[0][0] == first[int(i)] + 1900 for i, t in d["boat"].items())
+    print(f"{n:,} links to drive on, {sum(m) / 100:,.0f} miles, and {len(ferries)} ferries")
 
 
 def planned(d, routes, srs):

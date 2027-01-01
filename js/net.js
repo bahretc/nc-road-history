@@ -33,7 +33,7 @@ function boxes({ n, xy, off }) {
 }
 
 // skip points closer than `gap` feet to the last one kept; the ends always stay
-function pieces({ n, xy, off, year, cls, how }, gap, whose) {
+function pieces({ n, xy, off, year, cls, how, until }, gap, whose) {
   const max = off[n], buf = new ArrayBuffer(max * STRIDE), f = new Float32Array(buf), h = new Uint16Array(buf), b = new Uint8Array(buf), road = whose ? new Uint32Array(max) : null, g2 = gap * gap;
   let k = 0;
   for (let i = 0; i < n; i++) {
@@ -43,7 +43,7 @@ function pieces({ n, xy, off, year, cls, how }, gap, whose) {
       const x = xy[j * 2], y = xy[j * 2 + 1], dx = x - xy[j * 2 - 2], dy = y - xy[j * 2 - 1]; run += Math.sqrt(dx * dx + dy * dy);
       if (j < e && (x - px) ** 2 + (y - py) ** 2 < g2) continue;
       const o = k * 6, o2 = k * 12, o4 = k * 24;
-      f[o] = px; f[o + 1] = py; f[o + 2] = x; f[o + 3] = y; h[o2 + 8] = year[i]; b[o4 + 18] = Math.round(done / whole * 255); b[o4 + 19] = Math.round(run / whole * 255); b[o4 + 20] = cls[i]; b[o4 + 21] = how[i];
+      f[o] = px; f[o + 1] = py; f[o + 2] = x; f[o + 3] = y; h[o2 + 8] = year[i]; b[o4 + 18] = Math.round(done / whole * 255); b[o4 + 19] = Math.round(run / whole * 255); b[o4 + 20] = cls[i]; b[o4 + 21] = how[i]; if (until) h[o2 + 11] = until[i];
       if (road) road[k] = i; k++; done = run; px = x; py = y;
     }
   }
@@ -56,14 +56,24 @@ function pieces({ n, xy, off, year, cls, how }, gap, whose) {
   const bytes = buf.slice(0, k * STRIDE); return { n: k, f: new Float32Array(bytes), bytes, road: road && road.slice(0, k), boxes };
 }
 
-// everything about a set, as plain columns that can cross from the background to the page
-export function build(points, year, cls, how, gaps = GAPS) {
-  const d = { ...points, year: Uint16Array.from(year), cls: Uint8Array.from(cls), how: Uint8Array.from(how) }; d.box = boxes(d);
+// everything about a set, as plain columns that can cross from the background to the page. `until`: the year a road is gone again, or 0
+export function build(points, year, cls, how, gaps = GAPS, until = null) {
+  const d = { ...points, year: Uint16Array.from(year), cls: Uint8Array.from(cls), how: Uint8Array.from(how), until: until && Uint16Array.from(until) }; d.box = boxes(d);
   d.levels = gaps.map(([from, gap]) => ({ from, ...pieces(d, gap, !gap) })); return d;
 }
 
+// places for route markers on a line: the middle, then the quarters, and so on, each with the room around it
+export function spots(p, len, least = 2600) {
+  const out = [], run = [0]; let whole = 0; for (let j = 2; j < p.length; j += 2) run.push(whole += Math.hypot(p[j] - p[j - 2], p[j + 1] - p[j - 1]));
+  for (let parts = 2; len / parts > least || parts === 2; parts *= 2) for (let q = 1; q < parts; q += 2) {
+    const want = whole * q / parts; let j = 1; while (j < run.length - 1 && run[j] < want) j++;
+    const f = (want - run[j - 1]) / (run[j] - run[j - 1] || 1), a = (j - 1) * 2, b = j * 2; out.push([p[a] + f * (p[b] - p[a]), p[a + 1] + f * (p[b + 1] - p[a + 1]), len / parts * 2]);
+  }
+  return out;
+}
+
 export class Net {
-  constructor(d) { Object.assign(this, d.lines ? build(fromLines(d.lines), d.year, d.cls, d.how) : d); }
+  constructor(d) { Object.assign(this, d.lines ? build(fromLines(d.lines), d.year, d.cls, d.how, GAPS, d.until) : d); }
   points(i) { // x, y, x, y, … of one line, put back together from its pieces
     if (this.xy) return this.xy.subarray(this.off[i] * 2, this.off[i + 1] * 2);
     const { f } = this.levels[0], a = this.off[i] - i, n = this.off[i + 1] - this.off[i], p = new Float32Array(n * 2); p[0] = f[a * 6]; p[1] = f[a * 6 + 1]; for (let k = 1; k < n; k++) { const o = (a + k - 1) * 6; p[k * 2] = f[o + 2]; p[k * 2 + 1] = f[o + 3]; } return p;

@@ -14,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # what a first visit loads anyway; the rest is kept the first time it is used
 FIRST = ["index.html", "style.css", "js/*.js", "font/overpass.woff2", "icon.svg", "app.webmanifest", "stories/*.txt",
          "data/start.json", "data/far.json", "data/roads1.json", "data/counties.json", "data/clues.json", "data/relief-small.webp"]
-LATER = ["data/roads2.json", "data/names.json", "data/base.json", "data/rail.json", "data/relief.webp", "data/bridges.json", "data/homes.json", "data/places.json", "data/before.json", "data/trails.json", "data/stip.json", "icon-*.png"]
+LATER = ["data/roads2.json", "data/names.json", "data/base.json", "data/rail.json", "data/relief.webp", "data/bridges.json", "data/homes.json", "data/places.json", "data/before.json", "data/trails.json", "data/stip.json", "data/old.json", "data/lost.json", "data/drive.json", "icon-*.png"]
 
 
 def main():

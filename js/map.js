@@ -3,6 +3,7 @@ import { toPlane, line, pathOf } from './geo.js';
 import { Painter, Flat } from './gl.js';
 import { paintShield, shieldSize } from './shield.js';
 import { END } from './core.js';
+import { label } from './gone.js';
 
 const STATE = { x: 1734000, y: 536000, w: 2700000, h: 1040000 }, LIMIT = { x0: 100000, x1: 3400000, y0: -250000, y1: 1350000 };
 const NEAREST = 1 / 10; // px per foot at full zoom; NCDOT's lines are thinned to 45 ft here
@@ -31,7 +32,7 @@ export function createMap(stage, S, D, on) {
   // --- colors come from style.css, so the panel and the map always agree ---
   function colors() {
     const s = getComputedStyle(document.documentElement);
-    for (const n of ['paper', 'ink', 'soft', 'sea', 'seaink', 'land', 'away', 'county', 'state', 'i', 'us', 'nc', 'sr', 'dirt', 'new', 'rail', 'trail', 'home', 'bridge', 'town', 'plan', 'mark', 'work', 'due', 'blue', 'd0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']) C[n] = s.getPropertyValue('--' + n).trim();
+    for (const n of ['paper', 'ink', 'soft', 'sea', 'seaink', 'land', 'away', 'county', 'state', 'i', 'us', 'nc', 'sr', 'dirt', 'new', 'rail', 'trail', 'home', 'bridge', 'town', 'plan', 'mark', 'work', 'due', 'gone', 'route', 'blue', 'd0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']) C[n] = s.getPropertyValue('--' + n).trim();
     C.dark = s.colorScheme === 'dark'; chips.clear(); layers[1].key = ''; on.colors?.([1, 3, 5].map(i => parseInt(C.land.slice(i, i + 2), 16)), C.dark); ask();
   }
 
@@ -132,7 +133,7 @@ export function createMap(stage, S, D, on) {
   // --- drawing ---
   const flat = (c, d) => c.setTransform(d, 0, 0, d, M * d, M * d), world = (c, d) => c.setTransform(cam.k * d, 0, 0, -cam.k * d, (M + w / 2 - cam.x * cam.k) * d, (M + h / 2 + cam.y * cam.k) * d);
   const split = () => S.compare ? [[0, S.split * w, S.time], [S.split * w, w, S.end, true]] : [[-M, w + M, S.time]], room = (c, d) => { const W = Math.round((w + 2 * M) * d), H = Math.round((h + 2 * M) * d); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } };
-  const landKey = () => split().map(([a, b, t]) => [a | 0, b | 0, since(cuts, t), since(railYears, t), paths(t).length, D.base.lakes.filter(k => k.y < t).length, S.on.people ? census(t) : 0, t >= S.end, t > S.end && !!D.plans]).join() + [w, h, dpr, JSON.stringify(S.on), !!hills, !!D.counties.pop, S.before?.key];
+  const landKey = () => split().map(([a, b, t]) => [a | 0, b | 0, since(cuts, t), since(railYears, t), paths(t).length, D.base.lakes.filter(k => k.y < t).length, S.on.people ? census(t) : 0, t >= S.end, t > S.end && !!D.plans, D.olds?.passed(t)]).join() + [w, h, dpr, JSON.stringify(S.on), !!hills, !!D.counties.pop, S.before?.key];
 
   function drawLand() {
     const d = Math.min(dpr, S.before ? 2.25 : 1.75), ft = feet(); room(land, d);
@@ -161,6 +162,9 @@ export function createMap(stage, S, D, on) {
         L.setLineDash([]); L.lineCap = 'butt'; L.globalAlpha = 1;
       }
       if (S.on.plan && t >= S.end && D.main) { plan ||= pathOf(D.main.plan.map(p => line(p.g))); L.strokeStyle = C.plan; L.lineWidth = 2.4 * ft; L.setLineDash([7 * ft, 5 * ft]); L.stroke(plan); L.setLineDash([]); }
+      if (D.olds) for (const [on, road] of [[S.on.former, false], [S.on.gone, true]]) if (on) { // what has left the map by then: highways that are other roads now, and roads that are gone
+        const z = at(), w = mix(1.3, 4.5, z) * ft; L.strokeStyle = road ? C.gone : C.soft; L.lineWidth = w * (road ? 1.25 : 1); L.globalAlpha = road ? 1 : .75; L.setLineDash([mix(3, 9, z) * ft, mix(2, 6, z) * ft]); L.stroke(D.olds.ghosts(t, road)); L.setLineDash([]); L.globalAlpha = 1;
+      }
       if (S.on.loose && t > S.end && D.plans) { // projects with no construction money yet: dashes, and rings where there is only a point
         const k = D.plans.loose; k.path ||= pathOf(k.lines); L.strokeStyle = C.work; L.lineWidth = mix(2.6, 7, at()) * ft; L.setLineDash([mix(4, 9, at()) * ft, mix(3, 6, at()) * ft]); L.stroke(k.path); L.setLineDash([]);
         L.lineWidth = 1.6 * ft; L.beginPath(); const r = mix(2.2, 7, at()) * ft; for (const [x, y] of k.dots) { L.moveTo(x + r, y); L.arc(x, y, r, 0, 7); } L.stroke();
@@ -183,16 +187,21 @@ export function createMap(stage, S, D, on) {
     const one = F && { w: W.map(v => Math.max(v, F.alone ? 3 : 2.2)), c: ['i', 'us', 'nc', 'sr', 'dirt'].map(k => hex(C[k])), fresh: hex(C.new), edge: hex(C.mark), dated: false, grow };
     const ghost = F?.alone && { ...one, w: Array(5).fill(mix(1.8, 4, z)), c: Array(5).fill(pale(C.soft, .58)), grow: false }; // where it will run
     for (const [x0, x1, t, now] of split()) {
-      P.slice(x0 + M, x1 + M); if (S.before && !now) { S.before.band(P, cam, 1.7); continue; } const ahead = t > S.end, style = plain(F?.alone || ahead);
+      P.slice(x0 + M, x1 + M); if (S.before && !now) { S.before.band(P, cam, 1.7); continue; } const ahead = t > S.end && !S.drive, style = plain(F?.alone || ahead || S.drive);
       if (S.on.homes) P.points(cam, t, 'homes', { px: clamp(1.05 + z * 4, 1, 4), col: hex(C.home, far ? .6 : .75), fresh: hex(C.home, .95) });
       if (S.over) P.roads(cam, 9999, 'over', { ...style, edge: hex(C.mark), dated: false, c: style.c.map(() => [1, 1, 1, 1]) }, mix(2.4, 4, z));
       if (S.on.sr) P.roads(cam, t, back, style);
+      if (feet() < 700 && P.nets.has('lost')) { // roads that only the old maps have: as roads while they were there, and thin afterwards
+        if (S.on.sr) P.roads(cam, t, 'lost', style); if (S.on.gone) { const c = hex(C.gone, mix(.5, .8, clamp(z * 2.4, 0, 1))); P.roads(cam, t, 'lost', { w: W.map(() => mix(.5, 2, z)), c: [c, c, c, c, c], fresh: hex(C.gone, 0), edge: c, dated: false, grow: false, past: true }); }
+      }
+      P.roads(cam, t, 'old', style, mix(.9, 1.5, z)); P.roads(cam, t, 'old', style); // highways that are other roads now, or gone, in the years they were highways
       P.roads(cam, t, main, style, mix(.9, 1.5, z)); P.roads(cam, t, main, style);
       if (F) { if (ghost) P.roads(cam, 9999, 'focus', ghost); else P.roads(cam, 9999, 'part', one, mix(4.5, 6, z)); P.roads(cam, t, 'focus', one, mix(1.8, 3, z)); P.roads(cam, t, 'focus', one); }
       if (ahead && S.on.plans) {
         const key = F?.alone ? 'coming' : 'plans', px = mix(2.8, 10, z), rim = mix(1, 2.2, z); P.roads(cam, t, key, due); if (feet() < 1300 || F?.alone) P.points(cam, t, key, { px: px * .8, col: hex(C.due), fresh: hex(C.due) });
         P.roads(cam, t, key, job, rim); P.roads(cam, t, key, job); for (const [s, c] of [[px + rim * 1.4, C.land], [px, C.work]]) P.points(cam, t, key, { px: s, col: hex(c), fresh: hex(c), span: 1.05, only: true });
       }
+      if (S.drive) for (const [a, b, more] of [[hex(C.land), hex(C.land), mix(2, 3, z)], [hex(C.route), pale(C.route, .55), 0]]) P.roads(cam, 9999, 'way', { w: [mix(4.4, 9, z), mix(3.6, 7, z), mix(2.2, 3.6, z), 0, 0], c: [a, b, a, a, a], fresh: hex(C.route, 0), edge: a, dated: false, grow: false }, more); // the drive: paler where it runs on a road with no year that early, and thin on a ferry
       if (S.on.bridges) P.points(cam, t, 'bridges', { px: mix(1.8, 11, z), col: hex(C.bridge, .9), fresh: hex(C.new), square: true });
     }
   }
@@ -223,12 +232,12 @@ export function createMap(stage, S, D, on) {
           const [px, py] = toScreen(k.at[0], k.at[1]); if (px < x0 - 40 || px > x1 + 40 || py < -M - 40 || py > h + M + 40) continue;
           seen.push({ k, px, py, n: k.count(Math.min(y, 2020)), rank: k.count(dec) });
         }
-        seen.sort((a, b) => b.rank - a.rank); const top = seen.length ? Math.max(...D.towns.map(k => k.from <= y ? k.count(dec) : 0)) : 0, floor = top / (old ? 14 : ft > 5000 ? 45 : ft > 2000 ? 160 : ft > 1100 ? 700 : 1e9);
+        const ends = S.drive?.ends || []; for (const s of seen) s.end = ends.some(p => p[0] === s.k.at[0] && p[1] === s.k.at[1]); seen.sort((a, b) => b.end - a.end || b.rank - a.rank); const most = Math.max(0, ...seen.map(s => s.rank)), top = seen.length ? Math.max(...D.towns.map(k => k.from <= y ? k.count(dec) : 0)) : 0, floor = top / (old ? 14 : ft > 5000 ? 45 : ft > 2000 ? 160 : ft > 1100 ? 700 : 1e9);
         while (seen.length > (old ? 6 : 12) && seen.at(-1).rank < floor) seen.pop(); // far out, only towns that matter next to the biggest one of the day
         T.strokeStyle = C.dark ? '#0d1113' : '#14171a';
         for (const s of seen) { s.r = old ? 2.6 : size(s.n, ft); T.beginPath(); T.arc(s.px, s.py, s.r, 0, 7); T.globalAlpha = .82; T.fillStyle = C.town; T.fill(); T.globalAlpha = 1; T.lineWidth = s.r > 2 ? 1 : .6; T.stroke(); }
         for (const s of seen.slice(0, 260)) {
-          if (ft > 900 && s.rank * 60 < seen[0].rank) break;
+          if (ft > 900 && s.rank * 60 < most && !s.end) break; if (s.end) s.r = Math.max(s.r, 13);
           const f = s.rank > 150000 ? '750 15px' : s.rank > 40000 ? '700 14px' : '600 13px'; T.font = f + ' Overpass, Arial, sans-serif'; s.k.wide ||= {}; const tw = s.k.wide[f] ||= T.measureText(s.k.n).width, pad = ft > 900 ? 5 : 2;
           for (const side of [1, -1]) { const a = side > 0 ? s.px + s.r + 4 : s.px - s.r - 4 - tw, b = [a, s.py - 8, a + tw, s.py + 8]; if (b[2] < x0 || b[0] > x1 || (S.compare && (b[0] < x0 + 3 || b[2] > x1 - 3)) || !free(...b, pad)) continue; T.textAlign = 'left'; text(s.k.n, a, s.py + 1, T.font, C.ink); taken.push(b, [s.px - s.r, s.py - s.r, s.px + s.r, s.py + s.r]); break; }
         }
@@ -242,11 +251,11 @@ export function createMap(stage, S, D, on) {
       }
       const kinds = ft > 2600 ? 0 : ft > 700 ? 1 : 2, near = new Map(), own = S.focus?.marks || [];
       for (const m of old ? S.before.marks : S.focus?.alone ? own : [...own, ...D.marks]) {
-        if (!old && !m.own && (m.c > kinds || !S.on[['i', 'us', 'nc'][m.c]] || (m.h > 1 && !S.on.undated) || m.len < (ft > 700 ? 16 : 26) * ft) || (!old && m.y >= t)) continue;
+        if (!old && !m.own && (m.c > kinds || !S.on[['i', 'us', 'nc'][m.c]] || (m.h > 1 && !S.on.undated) || m.len < (ft > 700 ? 16 : 26) * ft) || (!old && (m.y >= t || t >= m.until + 1))) continue; const n = old || m.own ? m.n : label(m, t - 1); if (!n) continue;
         const [px, py] = toScreen(m.x, m.y0); if (px < x0 + 8 || px > x1 - 8 || py < 8 - M || py > h + M - 8) continue;
-        const list = near.get(m.n) || []; if (list.some(q => Math.hypot(q[0] - px, q[1] - py) < 210)) continue;
-        const c = chip(m.n), b = [px - c.w / 2, py - c.h / 2, px + c.w / 2, py + c.h / 2]; if (!free(...b, 3)) continue;
-        T.drawImage(c.c, b[0], b[1], c.w, c.h); taken.push(b); list.push([px, py]); near.set(m.n, list);
+        const list = near.get(n) || []; if (list.some(q => Math.hypot(q[0] - px, q[1] - py) < 210)) continue;
+        const c = chip(n), b = [px - c.w / 2, py - c.h / 2, px + c.w / 2, py + c.h / 2]; if (!free(...b, 3)) continue;
+        T.drawImage(c.c, b[0], b[1], c.w, c.h); taken.push(b); list.push([px, py]); near.set(n, list);
       }
       if (S.on.counties && ft < 1500 && !old) { T.textAlign = 'center'; for (const u of alive(t)) { const [px, py] = toScreen(...u.at); if (px < x0 || px > x1 || py < -M || py > h + M) continue; T.font = '600 13px Overpass, Arial, sans-serif'; const q = T.measureText(u.n).width / 2, b = [px - q, py - 8, px + q, py + 8]; if (!free(...b, 2)) continue; T.globalAlpha = .85; text(u.n, px, py, T.font, C.soft); T.globalAlpha = 1; taken.push(b); } }
       if (S.me) { const [px, py] = toScreen(...S.me); T.beginPath(); T.arc(px, py, 7, 0, 7); T.fillStyle = C.blue; T.fill(); T.lineWidth = 2.5; T.strokeStyle = '#fff'; T.stroke(); }

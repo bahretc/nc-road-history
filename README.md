@@ -1,6 +1,6 @@
 # NC road history
 
-A map of North Carolina's state road system that runs through time. Each road shows up in the year it was built or joined the system, on top of the county lines, railroads and towns of that year. Tap one and it tells how it got built and what else was going on then. It covers 1665 to 2026, with state roads from 1921 and the old trails and wagon roads before that.
+A map of North Carolina's state road system that runs through time. Each road shows up in the year it was built or joined the system, on top of the county lines, railroads and towns of that year. Tap one and it tells how it got built and what else was going on then. It runs from 1665 to 2035: old trails and wagon roads at first, state roads from 1921, and what NCDOT plans to build after 2026.
 
 **Open the map:** https://bahretc.github.io/nc-road-history/
 
@@ -9,12 +9,14 @@ A map of North Carolina's state road system that runs through time. Each road sh
 - **Tap a road** for a pop-up with its history there, what else happened that year, its date and project number, the other routes on it, and a link to [old maps](https://github.com/bahretc/old-maps) of that spot near that year. Towns, bridges, railroads and counties work too.
 - **Full story:** a timeline beside the map. Scroll it, or press play, and the road gets built as you read.
 - **Before:** today's Interstates, and the freeways and bypasses on US and NC routes, as see-through bands over the last detailed USGS map from before they were built. Follow a road end to end, hide it, wipe between then and now, or pick from a list of places. The pop-up of a road that has such a map goes straight there.
+- **Drive:** pick two places and see how long the drive took in any year from 1921 on. Drag the line to send it another way, or add stops. The chart over the slider turns into the time by year.
+- **Old highways and roads that are gone:** slide back and local roads turn into the highways they used to be. Roads under lakes, inside bases, washed out or left behind when the highway was moved show as dashes, with what happened to them.
 - **Why then:** the pop-up of a secondary road says why it came into the state system when it did, with the statute or the newspaper it comes from.
-- **Layers:** route classes, planned roads, bridges by year built, old trails and wagon roads, railroads, towns by population, homes by decade built, people per square mile, county lines, relief.
-- **Key dates:** 21 dates with sources. Each one sets the year and moves the map.
+- **Layers:** route classes, planned roads, roads that are gone, old highways, bridges by year built, old trails and wagon roads, railroads, towns by population, homes by decade built, people per square mile, county lines, relief.
+- **Dates:** 21 dates with sources. Each one sets the year and moves the map.
 - **Table:** every Interstate, US and NC section with county, year, miles and project. Pick a row to go there.
 - **Compare:** any year beside 2026.
-- **Link:** the address bar keeps the year, place, layers, road and story, so any view can be sent to someone.
+- **Link:** the address bar keeps the year, place, layers, road, story and drive, so any view can be sent to someone.
 
 ## Run it
 
@@ -36,7 +38,7 @@ After changing anything but the stories, run `python pipeline/stamp.py`. It writ
 
 ## What the years mean
 
-The year is NCDOT's `AddDate`: "The construction date for the section of the road (or, if built already, the date when the road was added to the state maintenance system)." Colors and route numbers are today's.
+The year is NCDOT's `AddDate`: "The construction date for the section of the road (or, if built already, the date when the road was added to the state maintenance system)." Colors are today's. Route numbers are too from 1941 on, and before that they come from the state's county maps of 1930 and 1936 where a road is on them.
 
 About 28% of the miles have no date (`12/31/1901` in the file means unknown). Those are marked as such when you tap them, and can be turned off. The pop-up lists what there is on their age: the state's county maps, USGS maps, bridges, the state's own road news, old newspapers, ordinances, petitions, houses, the SR numbers next to it. Where that shows a road came later, it is drawn from the year the evidence points to. [EVIDENCE.md](EVIDENCE.md) has the method, the numbers and what could not be found. The rest are drawn from a stand-in year:
 
@@ -57,7 +59,7 @@ I-485 uses published opening dates throughout, because the dates on file for it 
 
 **How close it is:** added up, the roads drawn for any year since 1933 come to 89% to 100% of the state miles NCDOT published for that year. It runs low in the middle decades because roads that have since left the state system aren't in today's file. `pipeline/check.py` tests this and the figures in the key dates.
 
-**Not shown:** city streets the state doesn't maintain, abandoned roads, and where a road ran before it was moved. Railroads stop at 1911. Homes and bridges are the ones standing today.
+**Not shown:** city streets the state doesn't maintain, and most of the small roads that were given up before a good map had them. Railroads stop at 1911. Homes and bridges are the ones standing today.
 
 ## Edit the stories
 
@@ -95,6 +97,9 @@ The first run downloads about 500 MB of public files into `pipeline/raw`, which 
 | `js/clues.js` | What shows the age of a road with no date on file |
 | `js/why.js` | Why a secondary road joined when it did, by era |
 | `js/before.js`, `js/scans.js` | Before the Interstate, and the reader for the scanned maps |
+| `js/plan.js` | NCDOT's project list, for the years after 2026 |
+| `js/gone.js` | Old highways, the numbers roads used to have, and roads that are gone |
+| `js/drive.js`, `js/way.js`, `js/wayworker.js` | The drive: the panel and the pins, how fast each road was and the way through them, and the background half |
 | `js/shield.js` | Route signs |
 | `js/core.js` | What the other scripts share: the year, the layers, the data, downloads and retries |
 | `js/build.js`, `js/worker.js`, `js/net.js` | Unpacking the data in the background |
@@ -102,10 +107,10 @@ The first run downloads about 500 MB of public files into `pipeline/raw`, which 
 | `js/gl.js` | Draws the roads, homes and bridges with WebGL 2, or on a plain canvas where that is turned off |
 | `js/geo.js` | State plane to latitude and longitude, and unpacking of lines |
 | `stories/` | The route histories and what else was going on, in plain text |
-| `data/` | What the page loads. All but `dates.json` comes from the pipeline. `pipeline/pack.py` makes the small files for the first picture out of the others |
+| `data/` | What the page loads. All but `dates.json`, which is written by hand, and `lost.json`, which took some 700 old maps, comes from the pipeline. `pipeline/pack.py` makes the small files for the first picture out of the others |
 | `sw.js`, `files.json`, `app.webmanifest` | The copy kept on the device, and what a home screen icon needs |
 | `pipeline/` | Downloads, processing and checks |
-| `EVIDENCE.md` | How the roads with no date were looked into |
+| `EVIDENCE.md` | How the roads with no date were looked into, where the old highways and lost roads come from, and how the drive times are worked out |
 
 The map is drawn in NAD83 / North Carolina state plane, US survey feet (EPSG 2264). Lines are thinned to within 45 feet of NCDOT's.
 
@@ -113,6 +118,8 @@ The map is drawn in NAD83 / North Carolina state plane, US survey feet (EPSG 226
 
 - **Roads, towns, project numbers and year-end miles:** NCDOT GIS Unit, [Road Characteristics](https://connect.ncdot.gov/resources/gis/pages/gis-data-layers.aspx) (October 2026) and the [2024 Highway and Road Mileage report](https://connect.ncdot.gov/resources/State-Mapping/Documents/highwayroadmileage_2024.pdf).
 - **First use of route numbers and some opening dates:** Wikipedia, CC BY-SA 4.0. The pages are listed in `pipeline/fetch.py` and `pipeline/overrides.csv`.
+- **Old highways, route numbers that are gone and when roads were moved:** [NC Roads Annex](http://www.vahighways.com/ncannex/). `pipeline/was.csv`, `past.csv` and `gone.json` name the page for each. The newest of the highways that are gone were traced from the Census Bureau's road files of 2010.
+- **Speeds and ferries:** the sources are in [EVIDENCE.md](EVIDENCE.md#how-long-a-drive-took) and `pipeline/ferries.csv`.
 - **Route histories and other events:** Wikipedia, CC BY-SA 4.0. Each story and event names its article.
 - **Road news and reports:** State Highway Commission of North Carolina, *North Carolina Highways & Public Works* (1945 to 1948), *North Carolina Roadways* (1950 to 1973) and the biennial reports of 1922, 1924 and 1926, put online by the State Library of North Carolina at the [Internet Archive](https://archive.org/details/statelibrarynorthcarolina). `pipeline/news.csv` names the issue for each item.
 - **County maps:** NCDOT, [old county maps](https://xfer.services.ncdot.gov/imgdot/DOTCountyMaps/historic/), 1930 to 2000. `pipeline/county_maps.json` has the page each county is on.

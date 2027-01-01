@@ -31,6 +31,7 @@
 <link rel="modulepreload" href="js/search.js">
 <link rel="modulepreload" href="js/before.js">
 <link rel="modulepreload" href="js/plan.js">
+<link rel="modulepreload" href="js/gone.js">
 <link rel="modulepreload" href="js/scans.js">
 </head>
 <body>
@@ -66,6 +67,7 @@
    <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
    <div class="in"></div>
   </section>
+  <div id="pins"></div>
   <p id="tip" aria-hidden="true" hidden></p>
  </div>
 
@@ -80,7 +82,7 @@
  </section>
 
  <nav id="tools" aria-label="Tools">
-  <button id="t-layers" type="button" aria-expanded="false" aria-controls="side">Layers</button><button id="t-dates" type="button" aria-expanded="false" aria-controls="side">Key dates</button><button id="t-table" type="button" aria-expanded="false" aria-controls="table">Table</button><button id="t-compare" type="button" aria-pressed="false">Compare</button><button id="t-before" type="button">Before</button><button id="t-about" type="button" aria-haspopup="dialog">About</button>
+  <button id="t-layers" type="button" aria-expanded="false" aria-controls="side">Layers</button><button id="t-dates" type="button" aria-expanded="false" aria-controls="side">Dates</button><button id="t-drive" type="button" aria-pressed="false">Drive</button><button id="t-table" type="button" aria-expanded="false" aria-controls="table">Table</button><button id="t-compare" type="button" aria-pressed="false">Compare</button><button id="t-before" type="button">Before</button><button id="t-about" type="button" aria-haspopup="dialog">About</button>
  </nav>
 
  <aside id="side" aria-label="Layers and key dates">
@@ -96,6 +98,16 @@
    <p id="s-lead"></p>
    <ol id="s-list"></ol>
    <div id="s-end"></div>
+  </section>
+  <section id="drive" aria-labelledby="d-name" hidden>
+   <h2 id="d-name" class="sr">How long the drive took</h2>
+   <div class="ask"><button id="d-back" type="button" aria-label="Close the drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><ol id="d-places"></ol><output id="d-year" aria-hidden="true"></output><button id="d-swap" type="button" aria-label="Swap the two ends"></button><button id="d-add" type="button" aria-label="Add a stop" hidden></button></div>
+   <p id="d-try">Pick two places, in the search box or with a tap on the map, and move the year to see how long the drive took. </p>
+   <table id="d-sum" hidden></table>
+   <p id="d-note" hidden></p>
+   <p id="d-hint" hidden>Drag a dot on the line to send the drive another way.</p>
+   <div id="d-way" hidden><h3>The way there</h3><ol id="d-steps"></ol>
+    <p class="src">These are estimates. NCDOT’s dates say which roads were open, its yearly miles say how much of each kind was paved, and the speeds come from counts made at the time. Stops, traffic and waits for a ferry are not in them. <a href="https://github.com/bahretc/nc-road-history/blob/main/EVIDENCE.md#how-long-a-drive-took">How it was done</a>.</p></div>
   </section>
   <section id="before" aria-labelledby="b-name" hidden>
    <header>
@@ -144,6 +156,12 @@
   <p>The pop-up of a secondary road also has a line on why it came in when it did. That is the law or the rule at the time, from the General Statutes and old newspapers, not something on file for that road.</p>
   <h3>Old trails and wagon roads</h3>
   <p>Until 1921 the map also shows 14 Indian trails, wagon roads and plank roads, and a layer turns them on for later years. Most are rough lines that join the places the sources name. In the far southwest they follow the Army’s survey of 1837, as the National Park Service has mapped it. About 50 miles of today’s state roads still run on those lines, and their pop-ups say so.</p>
+  <h3>Old highways and roads that are gone</h3>
+  <p>About 2,470 miles of local road used to be a US or NC highway. Slide back and they turn into the highway they were, and the Old highways layer keeps them on the map as gray dashes. The years come from the <a href="http://www.vahighways.com/ncannex/">NC Roads Annex</a>, which has the history of every route, and from the roads that took over. Which number was on which road comes from the state’s own county maps of 1930 and 1936.</p>
+  <p>Purple dashes are roads that are not there any more. The 18 highways among them, 66 miles, were traced by hand from old maps, and each one says what happened to it. Zoom in for the local roads, about 4,000 miles of them, which a program found by comparing the old USGS maps with today’s roads. In a random sample of 60, 55 were roads. Some of those are still there as a farm lane or a track in the woods, and plenty of small roads never made it onto a good map. <a href="https://github.com/bahretc/nc-road-history/blob/main/EVIDENCE.md#roads-that-are-gone">How it was done</a>.</p>
+  <h3>The drive</h3>
+  <p>Drive finds the quickest way between two places in any year from 1921 on, over the roads that were there by then: every numbered route, the busier secondary roads, the old highways and the state ferries. How fast each road was goes by speed counts of the time, the speed limit, the curves, the towns it ran through and how much of that kind of road was paved that year.</p>
+  <p>The times are estimates, and they are roughest before about 1940, because nobody wrote down which road was paved when. Traffic, stops and the wait for a ferry are not in them. Two ways that come out close could go either way. Route numbers after 1940 are mostly today’s. <a href="https://github.com/bahretc/nc-road-history/blob/main/EVIDENCE.md#how-long-a-drive-took">How it was done</a>.</p>
   <h3>Before the Interstate</h3>
   <p>Before puts today’s highways over old government maps, so you can see what they went through. For each stretch it takes the last detailed map from before the road was there, which a program picked by reading the maps and by the dates on file. The picks for the Interstates were then looked over by eye. 1,044 of the 1,465 Interstate miles have such a map, from 1903 to 2002. For the rest no detailed map turned up without the road on it, so the Army’s small maps of the 1950s stand in. It works for freeways and bypasses on US and NC routes too, about 940 miles of them.</p>
   <p>The scans come straight from the U.S. Geological Survey’s public file store as you look, so its server sees which maps you open. One place takes one or two megabytes. The band is about 300 feet wide, and an old map can be off by about that much.</p>
@@ -158,12 +176,13 @@
   <p id="a-close"></p>
   <p>The chart over the slider and the state road figures are NCDOT’s own year-end miles, not a count of what is drawn. That table starts counting the county roads in 1933, so 1931 and 1932 are filled in from the 1933 figure.</p>
   <h3>Not shown</h3>
-  <p>City streets that the state doesn’t maintain, roads that were abandoned or handed over to towns, and where a road ran before it was moved. Where two routes share a road, NCDOT files it once, under the bigger one. It is drawn that way here, but each route’s own story and length count it. Railroads stop at 1911, the last year in that data. Homes and bridges are the ones standing today, so older ones that were replaced are missing.</p>
+  <p>City streets that the state doesn’t maintain, and most of the small roads that were given up before a good map had them. Where two routes share a road, NCDOT files it once, under the bigger one. It is drawn that way here, but each route’s own story and length count it. Railroads stop at 1911, the last year in that data. Homes and bridges are the ones standing today, so older ones that were replaced are missing.</p>
   <h3>Where things come from</h3>
   <ul>
    <li><b>Roads, towns and year-end miles:</b> <a href="https://connect.ncdot.gov/resources/gis/pages/gis-data-layers.aspx">NCDOT GIS Unit</a>, Road Characteristics file of October 2026, and the <a href="https://connect.ncdot.gov/resources/State-Mapping/Documents/highwayroadmileage_2024.pdf">2024 Highway and Road Mileage report</a>.</li>
    <li><b>Planned projects:</b> NCDOT, <a href="https://gis11.services.ncdot.gov/arcgis/rest/services/NCDOT_STIP/MapServer">2026 to 2035 STIP</a>, published December 9, 2026.</li>
    <li><b>First use of route numbers and some opening dates:</b> Wikipedia (<a href="https://en.wikipedia.org/wiki/List_of_state_highways_in_North_Carolina">NC</a>, <a href="https://en.wikipedia.org/wiki/List_of_U.S._Highways_in_North_Carolina">US</a>, <a href="https://en.wikipedia.org/wiki/Interstate_485">I-485</a>, <a href="https://en.wikipedia.org/wiki/Interstate_73_in_North_Carolina">I-73</a>, <a href="https://en.wikipedia.org/wiki/Interstate_74_in_North_Carolina">I-74</a>, <a href="https://en.wikipedia.org/wiki/Interstate_26_in_North_Carolina">I-26</a>, <a href="https://en.wikipedia.org/wiki/Interstate_440_(North_Carolina)">I-440</a>, <a href="https://en.wikipedia.org/wiki/U.S._Route_220_in_North_Carolina">US 220</a>), CC BY-SA 4.0.</li>
+   <li><b>Old highways and what became of route numbers:</b> the <a href="http://www.vahighways.com/ncannex/">NC Roads Annex</a>. Each page is linked where it is used. The highways that are gone were traced from USGS maps and the Census Bureau’s road files of 2010, and each one lists its sources.</li>
    <li><b>Route histories and other events:</b> Wikipedia, CC BY-SA 4.0. The article behind each one is linked where it is told.</li>
    <li><b>Road news and reports:</b> the State Highway Commission’s <i>North Carolina Highways &amp; Public Works</i> (1945 to 1948), <i>North Carolina Roadways</i> (1950 to 1973) and biennial reports, put online by the State Library of North Carolina at the <a href="https://archive.org/details/statelibrarynorthcarolina">Internet Archive</a>. Each one is linked where it is used.</li>
    <li><b>Old maps:</b> US Geological Survey, <a href="https://www.usgs.gov/programs/national-geospatial-program/historical-topographic-maps-preserving-past">Historical Topographic Map Collection</a>, with the Army’s maps of the 1950s in it. The page loads the ones under Before from the Survey’s own file store.</li>

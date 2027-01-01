@@ -2,6 +2,7 @@
 import { D, END, TAKEOVER, COUNTIES, num, mi, plural, bridges, trails, CHEROKEE, rings, townNear, boxOf, boxOfCounty, grow, NOWHERE } from './core.js';
 import { clues, clue, moment, projectEvents, reports, older, MAPS } from './clues.js';
 import { why } from './why.js';
+import { olds, moves } from './gone.js';
 
 const text = async f => { const r = await fetch(`stories/${f}.txt`); if (!r.ok) throw Error(`${f} ${r.status}`); return r.text(); };
 const plain = t => t.replace(/\r/g, '').replace(/^#.*\n?/gm, '');
@@ -87,7 +88,7 @@ function srLead(road) {
   return { lead: `A secondary road in ${COUNTIES[road.k]} County${t ? ` near ${t.n}` : ''}, ${mi(road.miles)} long${rough > whole * .95 ? ' and still unpaved' : rough > .1 ? `, with ${mi(rough)} still unpaved` : ''}.` };
 }
 export async function full(road, st) { // everything, for the long version
-  const s = summary(road, st), cl = await clues().catch(() => null), older = await under(road); if (road.kind !== 'sr') { const w = withRecords(road, s, cl); return older.length ? { ...w, ev: [...w.ev, ...older].sort((a, b) => a.y - b.y) } : w; }
+  const s = summary(road, st), cl = await clues().catch(() => null), older = [...await under(road), ...(await olds().catch(() => null) ? moves(road) : [])]; if (road.kind !== 'sr') { const w = withRecords(road, s, cl); return older.length ? { ...w, ev: [...w.ev, ...older].sort((a, b) => a.y - b.y) } : w; }
   const told = new Set(), reason = y => { const w = y > TAKEOVER && why(y, road); if (!w || told.has(w.t)) return null; told.add(w.t); return w; }; // each reason once
   const at = [road.k], c = COUNTIES[road.k], ev = [...projectEvents(cl, road, i => length(road.net, i)), ...older], add = (y, t, more) => ev.push({ y, when: String(y), t, at, ...more }), by = joined(road), pop = (await rings().catch(() => null))?.pop[1920]?.[c], late = guessed(road, cl), old = by.get(0) || 0, sure = road.ids.reduce((m, i) => m + (clue(cl, road, i)?.has === 1930 ? length(road.net, i) : 0), 0) > old * .8, ys = Math.min(...road.ids.map(i => road.net.year[i])); // on the survey of 1930; the first year any of it is drawn
   add(1921, `The state highway system begins, but only for main roads. The rest are left to the counties${pop ? `, and ${c} County has ${num(pop)} people to pay for them` : ''}.`);

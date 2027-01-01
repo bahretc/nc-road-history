@@ -1,7 +1,7 @@
 // The heavy work of getting data ready: unpacking 80,000 miles of road, sorting out names, tinting the relief. It runs in the background (worker.js),
 // so the page keeps answering while it goes on. A browser that can't do that runs the same code on the page.
 import { ints, unstep } from './geo.js';
-import { build, fromColumns, fromLines } from './net.js';
+import { build, fromColumns, fromLines, spots } from './net.js';
 
 const read = b => JSON.parse(new TextDecoder().decode(b)), digits = (s, f) => Uint8Array.from(s, c => f(c.charCodeAt(0) - 48));
 
@@ -23,15 +23,10 @@ export const tasks = {
   far: b => { const d = read(b), net = build(fromColumns(d), unstep(ints(d.t)), digits(d.h, h => h & 1 ? 4 : 3), digits(d.h, h => h > 1 ? 3 : 0), [[0, 0]]); delete net.xy; delete net.off; delete net.box; net.levels[0].road = null; return net; },
 
   main(b) { // Interstate, US and NC routes in full
-    const d = read(b), net = build(fromLines(d.g), d.y, d.c.map(c => c - 1), d.h), marks = [], dist = (p, j) => Math.hypot(p[j] - p[j - 2], p[j + 1] - p[j - 1]); delete d.g;
-    d.c.forEach((c, i) => { // places for route markers: the middle of each run, then the quarters, and so on
-      const [kind, n, tail] = d.route[d.r[i]].replace('I-', 'I ').split(' '); if (tail && !/^[EW]$/.test(tail)) return;
-      const p = net.xy.subarray(net.off[i] * 2, net.off[i + 1] * 2), len = d.m[i] * 52.8, name = `${kind === 'I' ? 'I-' : kind + ' '}${n}${tail || ''}`; let whole = 0; const run = [0]; for (let j = 2; j < p.length; j += 2) run.push(whole += dist(p, j));
-      for (let parts = 2; len / parts > 2600 || parts === 2; parts *= 2) for (let q = 1; q < parts; q += 2) {
-        const want = whole * q / parts; let j = 1; while (j < run.length - 1 && run[j] < want) j++;
-        const f = (want - run[j - 1]) / (run[j] - run[j - 1] || 1), a = (j - 1) * 2, b = j * 2;
-        marks.push({ n: name, c: c - 1, y: d.y[i], h: +d.h[i], x: p[a] + f * (p[b] - p[a]), y0: p[a + 1] + f * (p[b + 1] - p[a + 1]), len: len / parts * 2 });
-      }
+    const d = read(b), net = build(fromLines(d.g), d.y, d.c.map(c => c - 1), d.h), marks = []; delete d.g;
+    d.c.forEach((c, i) => {
+      const [kind, n, tail] = d.route[d.r[i]].replace('I-', 'I ').split(' '); if (tail && !/^[EW]$/.test(tail)) return; const name = `${kind === 'I' ? 'I-' : kind + ' '}${n}${tail || ''}`;
+      for (const [x, y0, len] of spots(net.xy.subarray(net.off[i] * 2, net.off[i + 1] * 2), d.m[i] * 52.8)) marks.push({ i, n: name, c: c - 1, y: d.y[i], h: +d.h[i], x, y0, len });
     });
     marks.sort((a, b) => a.c - b.c || b.len - a.len); delete net.xy; return { ...d, net, marks };
   },

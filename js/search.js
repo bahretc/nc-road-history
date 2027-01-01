@@ -6,11 +6,12 @@ import { shield } from './shield.js';
 import { route, secondary } from './stories.js';
 import { pick, wide } from './card.js';
 import * as plan from './plan.js';
+import * as gone from './gone.js';
 
 const ICON = {
   plan: '<path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z" fill="var(--cone)" stroke="#14171a" stroke-width="1.5"/>',
   town: '<circle cx="12" cy="12" r="6" fill="var(--town)" stroke="#14171a" stroke-width="1.5"/>', county: '<path d="M4 6l7-1 9 2-1 6-3 6-8-1-4-5z"/>', place: '<path d="M12 21c-1-4-6-6-6-11a6 6 0 0112 0c0 5-5 7-6 11z"/><circle cx="12" cy="10" r="1.6"/>',
-  home: '<path d="M4 11l8-7 8 7M6 10v9h12v-9"/>', cross: '<path d="M8 3v18M16 3v18M3 8h18M3 16h18"/>', past: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l4 2"/>', trail: '<path d="M4 19c8-1 3-8 9-9s4-5 7-6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray=".1 4.4"/>', me: '<circle cx="12" cy="12" r="5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'
+  gone: '<path d="M3 17C10 16 11 8 21 7" stroke="var(--gone)" stroke-width="3" stroke-dasharray="4 4"/>', home: '<path d="M4 11l8-7 8 7M6 10v9h12v-9"/>', cross: '<path d="M8 3v18M16 3v18M3 8h18M3 16h18"/>', past: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l4 2"/>', trail: '<path d="M4 19c8-1 3-8 9-9s4-5 7-6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray=".1 4.4"/>', me: '<circle cx="12" cy="12" r="5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'
 };
 const icon = k => { const s = el('span', { className: 'icon', innerHTML: `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ICON.place}</svg>` }); return s; };
 const KINDS = { c: 'Church', s: 'School', g: 'Cemetery', l: 'Lake', m: 'Mountain', p: 'Park', d: 'Dam', a: 'Airport', i: 'Island', h: 'Hospital', b: 'Bay', w: 'Mountain gap', r: 'Bridge', f: 'Waterfall', e: 'Beach', o: 'Forest', u: 'Harbor', T: 'Trail', v: 'Tunnel', y: 'College', n: 'Mine', q: 'Swamp', H: 'Historic district', t: 'Community', z: 'ZIP code' };
@@ -79,6 +80,7 @@ function placesLike(q, out, pl) {
   if (!pl) { index.towns.forEach((n, i) => { const v = score(n, name, wn), t = D.towns[i]; if (v) out.push({ v: v + 14 + Math.log10(1 + t.p.at(-1)) * 5, t: t.n, n: `Town, ${t.c} County`, icon: 'town', act: { k: 'town', v: t.n } }); });
     COUNTIES.forEach((c, i) => { const v = Math.max(score(index.counties[i], name, wn), score(`${index.counties[i]} co`, name, wn)); if (v) out.push({ v: v + 22, t: `${c} County`, n: 'County', icon: 'county', act: { k: 'county', v: c } }); }); }
   if (!pl) for (const t of D.trails || []) { const v = score(alike(t.n), name, wn); if (v) out.push({ v: v + 16, t: t.n, n: `${t.k === 'trail' ? 'Old trail' : 'Old road'}, ${t.when[0].toLowerCase()}${t.when.slice(1)}`, icon: 'trail', act: { k: 'trail', v: t.n } }); }
+  if (!pl) D.olds?.roads.forEach((r, g) => { const v = score(alike(r.name), name, wn); if (v) out.push({ v: v + 18, t: r.name, n: `${gone.kind(r)}, ${gone.place(gone.pieces(g)[0])}`, icon: 'gone', act: { k: 'gone', v: r.id } }); });
   if (!index.places || q.length < 2) return; const d = loaded('places.json');
   index.places.forEach((n, i) => {
     const v = score(n, name, wn); if (!v) return; const x = d.xy[i * 2], y = d.xy[i * 2 + 1], k = d.c.charCodeAt(i) - 41, kind = d.k[i], size = d.p.charCodeAt(i) - 48; if (pl && !near(pl, x, y, k)) return;
@@ -141,13 +143,14 @@ async function locate(a) {
 // --- putting the list together ---
 let found = [], mark = -1, turn = 0, timer = 0, soon = 0, eager = 0; // eager: Enter was pressed before the answers came
 function gather(raw) {
-  const q = alike(raw), out = plan.search(raw), at = coordinates(raw); if (at) return [at]; crossings(raw, out);
+  const q = alike(raw), out = [...plan.search(raw), ...gone.search(raw)], at = coordinates(raw); if (at) return [at]; crossings(raw, out);
   roadsLike(q, null, out); placesLike(q, out); const tail = tailPlace(q); if (tail?.head) { roadsLike(tail.head, tail.p, out); placesLike(tail.head, out, tail.p); if (tail.also) { const more = []; roadsLike(tail.head, tail.also, more); out.push(...more.filter(r => r.act.k === 'sr')); placesLike(tail.head, out, tail.also); } }
   return out;
 }
-const best = (list, n = 12) => { const seen = new Set(); return list.sort((a, b) => b.v - a.v).filter(r => { const k = `${r.t}|${r.n}`; return !seen.has(k) && seen.add(k); }).slice(0, n); };
+const SPOTS = new Set(['town', 'county', 'pin', 'address', 'sr', 'me']); // what a drive can start or end at
+const best = (list, n = 12) => { const seen = new Set(); return list.filter(r => !S.drive || SPOTS.has(r.act.k)).sort((a, b) => b.v - a.v).filter(r => { const k = `${r.t}|${r.n}`; return !seen.has(k) && seen.add(k); }).slice(0, n); };
 export function search(raw) {
-  const my = ++turn, s = raw.trim(); clearTimeout(timer); clearTimeout(soon); soon = 0; $('#clear').hidden = !raw; ready(); if (!s) { asking?.abort(); return list(start()); }
+  const my = ++turn, s = raw.trim(); clearTimeout(timer); clearTimeout(soon); soon = 0; $('#clear').hidden = !raw && !S.drive; ready(); if (!s) { asking?.abort(); return list(start()); }
   if (plan.numbered(s) && !D.plans) plan.plans().then(() => { if (my === turn && document.activeElement === $('#q')) search($('#q').value); }, () => {});
   const local = gather(s); let out = best(local); const top = out[0]?.v || 0, street = /^\d+[a-z]? +[a-z]/i.test(s) && !coordinates(s), want = s.length > 3 && (street || top < 62);
   if (!out.length && !street) out = best(slips(alike(s)), 6); list(out, want && !out.length ? 'Looking…' : '');
@@ -160,7 +163,8 @@ function slips(q) { // when nothing matches: names one or two letters off
 }
 const TRY = [['I-40', { k: 'route', v: 'I-40' }], ['NC 12', { k: 'route', v: 'NC 12' }], ['Blowing Rock', { k: 'town', v: 'Blowing Rock' }]];
 function start() { // before anything is typed
-  const past = (store.get('recent') || []).map(r => ({ ...r, icon: 'past', past: true }));
+  const past = (store.get('recent') || []).filter(r => !S.drive || SPOTS.has(r.act.k)).map(r => ({ ...r, icon: 'past', past: true }));
+  if (S.drive) return [...(navigator.geolocation ? [{ t: 'Where you are', n: '', icon: 'me', act: { k: 'me' } }] : []), ...past, ...['Raleigh', 'Charlotte', 'Asheville', 'Wilmington'].map(n => D.towns.find(t => t.n === n)).filter(t => t && !past.some(r => r.t === t.n)).map(t => ({ t: t.n, n: `Town, ${t.c} County`, icon: 'town', act: { k: 'town', v: t.n } }))];
   return [...(navigator.geolocation ? [{ t: 'Roads around me', n: '', icon: 'me', act: { k: 'me' } }] : []), ...past, ...TRY.filter(([t]) => !past.some(r => r.t === t)).slice(0, past.length ? 0 : 3).map(([t, act]) => ({ t, n: act.k === 'route' ? '' : 'Town, Watauga County', road: act.k === 'route' ? t : '', icon: 'town', act }))];
 }
 function list(rows, note = '') {
@@ -172,7 +176,14 @@ window.visualViewport?.addEventListener('resize', fitList);
 export function choose(i) {
   const r = found[i]; if (!r) return; clearTimeout(soon); const q = $('#q'); turn++; asking?.abort(); clearTimeout(timer); q.value = r.act.k === 'me' ? '' : r.t; $('#clear').hidden = !q.value; q.blur(); $('#hits').hidden = true; q.setAttribute('aria-expanded', false);
   if (r.act.k !== 'me') { const { ids, ...act } = r.act, keep = { t: r.t, n: r.n, act }; store.set('recent', [keep, ...(store.get('recent') || []).filter(k => k.t !== r.t || k.n !== r.n)].slice(0, 5)); }
-  go(r.act);
+  if (S.drive) S.drive.take(r.act, r.act.k === 'me' ? 'Where you are' : r.t); else go(r.act);
+}
+// the spot on the map that an answer stands for
+export async function spotOf(a) {
+  if (a.k === 'town') return D.towns.find(t => t.n === a.v).at; if (a.k === 'pin') return a.v; if (a.k === 'address') return locate(a);
+  if (a.k === 'county') { const r = boxOfCounty(COUNTIES.indexOf(a.v)); return [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]; }
+  if (a.k === 'sr') { const d = await names(), r = secondary(d, ...a.v), i = (a.ids || r.ids).reduce((a, b) => d.m[b] > d.m[a] ? b : a), p = r.net.points(i), j = (p.length >> 2) * 2; return [p[j], p[j + 1]]; }
+  return new Promise((ok, no) => navigator.geolocation.getCurrentPosition(p => { const xy = toPlane(p.coords.longitude, p.coords.latitude); xy[0] > 400000 && xy[0] < 3100000 && xy[1] > 0 && xy[1] < 1050000 ? ok(xy) : no(Error('outside')); }, no, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }));
 }
 
 // --- going there ---
@@ -190,12 +201,15 @@ export async function go(a) {
   else if (a.k === 'county') { await rings().catch(() => {}); const k = COUNTIES.indexOf(a.v), r = boxOfCounty(k); map.fit(r, 900); pick({ unit: unitAt((r[0] + r[2]) / 2, (r[1] + r[3]) / 2) || D.counties.units.filter(u => u.n === a.v).at(-1), T: S.time }); }
   else if (a.k === 'trail') { const t = (await trails()).trails.find(t => t.n === a.v); if (!t) return; if (t.y >= S.time) app.set(t.y); pick({ trail: t, T: S.time }); await still(); app.map.fit(around(t.xy), 900); }
   else if (a.k === 'plan') { const j = (await plan.plans()).by.get(a.v); if (!j) return; app.set(j.s === 0 ? Math.max(END, j.y) : END); pick({ plan: j, T: S.time }); await still(); app.map.fit(wide(j.box), 900); }
+  else if (a.k === 'gone') { const o = await gone.olds(), g = o.roads.findIndex(r => r.id === a.v), i = gone.pieces(g)[0]; if (i === undefined) return; await reveal(i); }
+  else if (a.k === 'past') { const o = await gone.olds(), q = o.past[a.v], { mains, old } = gone.carried(q); app.set(gone.best(q)); pick({ past: a.v }); await still(); if (mains.length || old.length) map.fit(wide([...(mains.length ? [boxOf(D.main.net, mains)] : []), ...(old.length ? [gone.boxOf(old)] : [])].reduce((r, b) => [Math.min(r[0], b[0]), Math.min(r[1], b[1]), Math.max(r[2], b[2]), Math.max(r[3], b[3])])), 900); }
   else if (a.k === 'pin') { await show(a.v, a.ft || 60); pick({ pin: a.v, t: a.t, n: a.n }); }
   else if (a.k === 'address') { try { const xy = await locate(a); await show(xy, 22); pick({ pin: xy, t: a.t, n: a.n }); } catch { say('The address lookup did not answer. Try it again.'); } }
   else if (a.k === 'me') me();
 }
 const around = lines => { const r = [1e9, 1e9, -1e9, -1e9]; for (const a of lines) for (let i = 0; i < a.length; i += 2) { r[0] = Math.min(r[0], a[i]); r[1] = Math.min(r[1], a[i + 1]); r[2] = Math.max(r[2], a[i]); r[3] = Math.max(r[3], a[i + 1]); } return r; };
 const inRoute = (r, i) => (r.set ||= new Set(r.ids)).has(i);
+export async function reveal(i) { const o = D.olds, all = o.gone.has(i) ? gone.pieces(o.gone.get(i)) : [i], p = o.net.points(all.reduce((a, b) => o.m[b] > o.m[a] ? b : a)), j = (p.length >> 2) * 2; if (!S.on.gone) app.layer('gone'); app.set(END - 1); pick({ old: i, T: S.time }, [p[j], p[j + 1]]); await still(); app.map.fit(wide(gone.boxOf(all)), 900); } // a road that is gone, as the dashes it is today
 const still = () => new Promise(requestAnimationFrame);
 async function latest(r) { if (r.ids.every(i => r.net.year[i] >= S.time)) app.set(END - 1); } // don't land on a year before the road was there
 async function show(xy, ft) { app.map.fly({ x: xy[0], y: xy[1], k: zoom(ft) }, 900); await still(); }
@@ -208,8 +222,8 @@ export function wire() {
   const q = $('#q'); q.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(search, 50, q.value); }); q.addEventListener('focus', () => { if (q.value) q.select(); search(q.value); }); q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== q) { $('#hits').hidden = true; q.setAttribute('aria-expanded', false); } }, 150));
   q.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!found.length) return; mark = (mark + (e.key === 'ArrowDown' ? 1 : -1) + found.length + (mark < 0 && e.key === 'ArrowUp' ? 1 : 0)) % found.length; [...$('#hits').children].forEach((li, i) => { li.setAttribute('aria-selected', i === mark); if (i === mark) { q.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); } }); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (soon) search(q.value); if (found.length) choose(Math.max(0, mark)); else eager = turn; } else if (e.key === 'Escape') { e.stopPropagation(); if (q.value) { q.value = ''; search(''); } else q.blur(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (soon) search(q.value); if (found.length) choose(Math.max(0, mark)); else eager = turn; } else if (e.key === 'Escape') { e.stopPropagation(); if (q.value) { q.value = ''; search(''); } else { q.blur(); S.drive?.cancel(); } }
   });
-  $('#find').addEventListener('submit', e => e.preventDefault()); $('#clear').addEventListener('pointerdown', e => e.preventDefault()); $('#clear').addEventListener('click', () => { q.value = ''; q.focus(); search(''); pick(null); }); $('#me').addEventListener('click', me); if (!navigator.geolocation) $('#me').hidden = true;
+  $('#find').addEventListener('submit', e => e.preventDefault()); $('#clear').addEventListener('pointerdown', e => e.preventDefault()); $('#clear').addEventListener('click', () => { if (S.drive && !q.value) return S.drive.cancel(); q.value = ''; q.focus(); search(''); if (!S.drive) pick(null); }); $('#me').addEventListener('click', me); if (!navigator.geolocation) $('#me').hidden = true;
   addEventListener('keydown', e => { if (e.key === '/' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !$('#about').open) { e.preventDefault(); q.focus(); } });
 }

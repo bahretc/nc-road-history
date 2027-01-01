@@ -7,6 +7,7 @@ import { stories, route, secondary, summary, eventFor, meanwhile, mainOf, length
 import { clues, clue, facts, because, projects } from './clues.js';
 import { why } from './why.js';
 import * as plan from './plan.js';
+import * as gone from './gone.js';
 
 const CLASS = { i: 0, us: 1, nc: 2, sr: 3 };
 let turn = 0, spot = null, side = '', size = [340, 200];
@@ -16,7 +17,8 @@ export function light(road, alone = false, fix = null) { // fix: years to use in
   const P = app.map.painter; if (road && !fix && S.focus?.road === road) { S.focus.alone = alone; return app.map.ask(); }
   P.dropNet('focus'); P.dropNet('part'); S.focus = null; if (!road) return app.map.ask();
   const { net, ids } = road, marks = [];
-  P.addNet('focus', new Net({ lines: ids.map(i => net.points(i)), year: ids.map(i => fix?.get(i) ?? net.year[i]), cls: ids.map(i => road.kind === 'sr' ? net.cls[i] : CLASS[road.kind]), how: ids.map(i => net.how[i]) }));
+  const o = D.olds, old = o && road.kind !== 'sr' ? o.n.flatMap((n, i) => n === road.name ? [i] : []) : []; // and the stretches it has left since
+  P.addNet('focus', new Net({ lines: [...ids.map(i => net.points(i)), ...old.map(i => o.net.points(i))], year: [...ids.map(i => fix?.get(i) ?? net.year[i]), ...old.map(i => o.from[i])], cls: [...ids.map(i => road.kind === 'sr' ? net.cls[i] : CLASS[road.kind]), ...old.map(() => CLASS[road.kind])], how: [...ids.map(i => net.how[i]), ...old.map(() => 0)], until: [...ids.map(() => 0), ...old.map(i => o.until[i])] }));
   for (const i of ids) { const p = net.points(i), j = (p.length >> 2) * 2, b = net.box.subarray(i * 4, i * 4 + 4); marks.push({ n: road.name, own: true, y: net.year[i], x: p[j], y0: p[j + 1], len: Math.hypot(b[2] - b[0], b[3] - b[1]) }); }
   S.focus = { road, alone, marks: marks.sort((a, b) => b.len - a.len) }; app.map.ask();
 }
@@ -41,6 +43,7 @@ function whence(road, i, c) { // where a section's own year comes from; c is wha
   return `${none}It is drawn from ${y}, ${road.kind === 'us' ? 'when the state highway system began' : y < TAKEOVER ? 'when the number was first used' : 'when the state took over the county roads'}.`;
 }
 const oldMaps = (x, y, yr) => { const [lo, la] = toLonLat(x, y), q = `${la.toFixed(5)},${lo.toFixed(5)}`; return el('a', { href: `https://bahretc.github.io/old-maps/#${q},15,${Math.max(1895, yr)},${q}`, target: '_blank', rel: 'noopener', textContent: 'Old maps here' }); };
+const toHere = (t, at) => S.drive ? '' : button('Drive to here', () => app.drive({ to: { t, at } }), { className: 'as-link' });
 export const source = s => el('a', { href: s.href, target: '_blank', rel: 'noopener', textContent: s.t });
 const button = (text, go, props = {}) => { const b = el('button', { type: 'button', textContent: text, ...props }); b.addEventListener('click', go); return b; };
 const countyButton = (name, x, y) => button(`${name} County`, async () => { await rings().catch(() => {}); const u = unitAt(x, y, S.time) || unitAt(x, y); if (u) pick({ unit: u, T: S.time }, [x, y]); }, { className: 'as-link' });
@@ -62,7 +65,7 @@ export function pick(what, at) {
   light(null);
   if (what.town) {
     const t = what.town, T = what.T ?? S.time, y = Math.min(2020, Math.floor((T - 1) / 10) * 10), n = y >= t.q ? t.count(y) : 0; S.pick = { at: t.at };
-    show(t.n, [p('sub', countyButton(t.c, ...t.at)), p('', `${t.y ? `Incorporated in ${t.y}.` : 'NCDOT’s file has no year of incorporation, so it appears at its first head count.'} ${n ? `${num(n)} people in ${y}.` : ''}`), nearby(...t.at, what), p('foot', oldMaps(t.at[0], t.at[1], T - 1 | 0))], { at: at || t.at });
+    show(t.n, [p('sub', countyButton(t.c, ...t.at)), p('', `${t.y ? `Incorporated in ${t.y}.` : 'NCDOT’s file has no year of incorporation, so it appears at its first head count.'} ${n ? `${num(n)} people in ${y}.` : ''}`), nearby(...t.at, what), p('foot', toHere(t.n, t.at), oldMaps(t.at[0], t.at[1], T - 1 | 0))], { at: at || t.at });
   } else if (what.bridge !== undefined) {
     const i = what.bridge; bridges().then(b => { if (my !== turn) return; const xy = [b.xy[i * 2], b.xy[i * 2 + 1]]; S.pick = { at: xy }; show(b.on[i], [p('sub', `Over ${b.over[i]}`), p('', `Built in ${b.year[i]}.${b.len[i] ? ` ${num(b.len[i])} feet long.` : ''}`), nearby(...xy, what), p('foot', oldMaps(xy[0], xy[1], b.year[i]))], { at: xy }); });
   } else if (what.rail) {
@@ -83,9 +86,37 @@ export function pick(what, at) {
       more.length ? p('why', 'Also here: ', ...more.flatMap((k, i) => [i ? ', ' : '', button(plan.number(k), () => pick({ ...what, plan: k, also: [j, ...more] }, at), { className: 'as-link' })])) : null,
       chips.childNodes.length ? chips : null, p('foot', button('Zoom to it', () => app.map.fit(wide(j.box), 700), { className: 'as-link' }), source(plan.LIST))
     ], { at, badge: sign ? shield(sign, 1.9) : null });
+  } else if (what.old !== undefined) { // a highway that is another road now, or a road that is gone
+    const i = what.old, o = D.olds, T = what.T ?? S.time, g = o.gone.has(i) ? o.roads[o.gone.get(i)] : null, all = g ? gone.pieces(o.gone.get(i)) : [i], y = o.to[i], live = o.live(i, T), rows = gone.years(i), name = gone.title(i, T), n = o.n[i]; S.pick = { xy: all.map(k => o.net.points(k)), old: i };
+    const chips = el('div', { className: 'chips' }), on = [...new Set([...(what.also || []), n])].filter(k => D.main?.routes.has(k)), sr = o.sr[i] ? `SR ${o.sr[i]}` : ''; if (sr) on.unshift(sr);
+    if (on.length) chips.append(el('span', { textContent: 'Today' }), ...on.slice(0, 5).map(k => chip(k, async () => { if (k !== sr) return pick({ road: route(k), T: S.end }); const d = await names().catch(() => null), r = d && secondary(d, o.sr[i], o.k[i] + 1); if (r) pick({ road: r, T: S.end }); })));
+    const list = el('ol', {}, ...rows.map(([y, t, src]) => { const [a, w, z] = t.split(/[{}]/); return el('li', {}, el('b', { textContent: y }), el('span', {}, tidy(a), ...(w ? [src ? source({ t: w, href: src.href }) : w, tidy(z)] : []))); })), from = g ? gone.sources(g) : [];
+    show(g ? g.name : name, [
+      p('sub', `${g ? `${gone.kind(g)}, ` : `Now ${gone.today(i)}, `}${gone.place(i)}, ${mi(gone.miles(i))}`), g ? el('div', { className: 'then' }, el('b', { textContent: o.since[i] ? `${o.since[i]} to ${y}` : y }), p('', tidy(g.t))) : null,
+      rows.length ? el('div', { className: 'proof' }, el('h3', { textContent: 'What it was' }), list) : null,
+      g?.seen || from.length ? p('note', ...(g?.seen ? [`Drawn from ${g.seen}. `] : []), ...from.flatMap((s, k) => [k ? ', ' : from.length && !k ? 'From ' : '', source(s)]), ...(from.length ? ['.'] : [])) : null,
+      el('div', { className: 'row' }, ...(live || !y ? [] : [button(`See it in ${y - 1}`, () => { app.set(y - 1); pick({ old: i, T: y, also: what.also }, at); }, { className: 'main' })]), ...(live && y ? [button(`See it in ${Math.min(END - 1, y)}`, () => { app.set(Math.min(END - 1, y)); pick({ old: i, T: Math.min(END - 1, y) + 1, also: what.also }, at); }, { className: 'main' })] : [])),
+      chips.childNodes.length ? chips : null, p('foot', button('Zoom to it', () => app.map.fit(wide(gone.boxOf(all), 800), 700), { className: 'as-link' }), ...(at ? [oldMaps(...at, Math.min(1993, y ? y - 1 : 1936))] : []))
+    ], { at, badge: gone.sign(i, T)[0] === 'S' || !gone.sign(i, T) ? null : shield(gone.sign(i, T), 1.9) });
+  } else if (what.lost !== undefined) { // a local road that only the old maps have
+    const i = what.lost, o = D.lost, w = gone.lostWords(i), T = what.T ?? S.time, live = o.live(i, T), y = live ? Math.min(END - 1, o.until[i] + 1) : o.until[i]; S.pick = { xy: [o.net.points(i)], lost: i };
+    show(w.title, [
+      p('sub', w.sub), w.when ? el('div', { className: 'then' }, el('b', { textContent: w.when }), p('', tidy(w.what))) : p('lead', tidy(w.what)), p('why', w.seen), p('note', w.note),
+      el('div', { className: 'row' }, button(`See it in ${y}`, () => { app.set(y); pick({ lost: i, T: y + 1 }, at); }, { className: 'main' }), el('a', { className: 'button', href: oldMaps(...at, o.last[i]).href, target: '_blank', rel: 'noopener', textContent: 'The old map' })),
+      p('foot', button('Zoom to it', () => app.map.fit(wide([...o.net.box.subarray(i * 4, i * 4 + 4)], 500), 700), { className: 'as-link' }))
+    ], { at });
+  } else if (what.past !== undefined) { // a number that is gone, on everything that carried it
+    const o = D.olds, q = o.past[what.past], { mains, old } = gone.carried(q), P = app.map.painter, net = D.main.net, lines = [...mains.map(i => net.points(i)), ...old.map(i => o.net.points(i))], cls = lines.map(() => q.n[0] === 'U' ? 1 : 2), m = mains.reduce((s, i) => s + D.main.m[i] / 100, 0) + old.reduce((s, i) => s + o.m[i], 0);
+    if (lines.length) P.addNet('focus', new Net({ lines, year: lines.map(() => q.first), cls, how: lines.map(() => 0) })); S.focus = lines.length ? { road: { name: q.n, past: true, last: q.last }, alone: false, marks: lines.map(l => { const j = (l.length >> 2) * 2; return { n: q.n, own: true, y: 0, x: l[j], y0: l[j + 1], len: Math.hypot(l.at(-2) - l[0], l.at(-1) - l[1]) }; }).sort((a, b) => b.len - a.len) } : null; S.pick = {};
+    const now = new Map(); for (const i of mains) { const n = D.main.route[D.main.r[i]]; now.set(n, (now.get(n) || 0) + D.main.m[i]); } const top = [...now].sort((a, b) => b[1] - a[1]).map(([n]) => n).filter((n, i, l) => l.findIndex(k => k.replace(/ [A-Z].*/, '') === n.replace(/ [A-Z].*/, '')) === i).slice(0, 5);
+    show(`Old ${q.n}`, [
+      p('sub', `${q.n[0] === 'U' ? 'US' : 'State'} route number, ${q.first} to ${q.last}`), p('lead', tidy(gone.about(q))),
+      lines.length ? p('why', `Lit up: ${num(m)} miles of road that carried it${gone.best(q) === 1930 || gone.best(q) === 1936 ? ` on the state’s county maps of ${gone.best(q)}` : ''}, as far as they could be matched to a road of today.`) : p('why', 'None of it is matched to a road of today.'),
+      top.length ? el('div', { className: 'chips' }, el('span', { textContent: 'Now' }), ...top.map(n => chip(n, () => pick({ road: route(n), T: S.end })))) : null, p('foot', ...gone.from(q).map(source))
+    ], { badge: shield(q.n, 1.9) });
   } else if (what.pin) { // somewhere found by searching
     const [x, y] = what.pin; S.pick = { at: [x, y], pin: true };
-    show(what.t, [what.n && p('sub', what.n), nearby(x, y, what), p('foot', oldMaps(x, y, 1950))], { at: [x, y] });
+    show(what.t, [what.n && p('sub', what.n), what.extra, nearby(x, y, what), p('foot', toHere(what.t, [x, y]), oldMaps(x, y, 1950))], { at: [x, y] });
   }
   app.link();
 }
@@ -146,6 +177,7 @@ async function road(what, at, my) {
   show(r.name, [
     sub, s.lead && p('lead', tidy(opening(s.lead))),
     el('div', { className: 'then' }, el('b', { textContent: e.when || e.y }), p('', tidy(e.t))),
+    was_(r, i),
     reason ? p('why', el('b', { textContent: 'Why then:' }), ' ', tidy(reason.t), ...(reason.src ? [' ', source(reason.src)] : [])) : null,
     path ? p('why', el('b', { textContent: `Back in ${path.y}:` }), ' ', tidy(path.on), ' ', source({ t: path.s[0], href: path.s[1] })) : null,
     also.length ? el('div', { className: 'also' }, el('h3', { textContent: also[0].y === e.y ? `Also in ${e.y}` : `Also in ${also[0].y}` }), alsoList(also)) : null,
@@ -154,6 +186,12 @@ async function road(what, at, my) {
     proof.length ? el('div', { className: 'proof' }, el('h3', { textContent: c1 ? 'No date on file. What shows its age' : 'In the state’s own reports' }), el('ol', {}, ...proof.map(([, y, t, src]) => el('li', {}, el('b', { textContent: y }), el('span', {}, tidy(t), ...(src ? [' ', source(src)] : [])))))) : null,
     note && p('note', tidy(note)), chips.childNodes.length ? chips : null, p('foot', ...links)
   ], { at, badge: shield(r.name, 1.9), told: `${r.name}. ${sub.textContent}. ${s.lead ? opening(s.lead) : ''} ${e.when || e.y}. ${e.t} ${also.map(m => m.t).join(' ')}` });
+}
+// what the road used to be: the old highway a local road was part of, or the numbers a highway had in 1930 and 1936
+function was_(r, i) {
+  if (i < 0 || !D.olds) return null; if (r.kind === 'sr') { const list = gone.under(r.net, i); if (!list.length) return null; const o = D.olds, k = list[0], y = o.to[k]; return p('why', el('b', { textContent: `Used to be ${gone.and([...new Set(list.map(j => o.n[j]))].slice(0, 3))}${y ? `, until ${o.how[k] === 'log' ? '' : 'about '}${y}` : ''}.` }), ' ', button('More', () => pick({ old: k, T: S.time, also: [] }, S.pick?.spot), { className: 'as-link' })); }
+  const [a, b] = gone.mapped(i), same = a.join() === b.join(), other = l => l.length && !(l.length === 1 && l[0] === r.name); if (!other(a) && !other(b)) return null; const say = (y, l) => `In ${y} it was ${gone.and(l)}.`;
+  return p('why', el('b', { textContent: 'Number then:' }), ' ', tidy(same ? say('1930 and 1936', a) : [a.length ? say(1930, a) : '', b.length ? say(1936, b) : ''].filter(Boolean).join(' ')));
 }
 function nearest(name, at) { const r = route(name); if (!r) return {}; const ids = new Set(r.ids), h = at && r.net.within(...at, 60000, i => ids.has(i))[0]; return h ? { main: h.i, as: name } : { road: r }; }
 
@@ -169,6 +207,7 @@ export function follow() {
 // what the pop-up hides of the map: pixels at the top, right, bottom and left
 export function covered() {
   const card = $('#card'), s = $('#stage').getBoundingClientRect(), c = card.hidden ? null : card.getBoundingClientRect(), top = S.focus?.alone && !DESK.matches ? 8 : 62;
+  if (!c && S.drive) return DESK.matches ? [top, 66, 12, 0] : [S.drive.wants === null ? 14 : 62, 0, 62, 0]; // the pins have to stay clear of the buttons
   if (!c) return [top, 0, 12, 0]; if (DESK.matches) return spot ? [top, 0, 12, 0] : [top, c.width + 14, 12, 0];
   return c.left < s.left + 40 && c.top < s.bottom && c.right > s.left + 60 ? [top, 0, Math.max(12, s.bottom - c.top), 0] : [top, 0, 12, 0];
 }

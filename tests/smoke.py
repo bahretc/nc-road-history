@@ -29,6 +29,14 @@ YEAR = r"(About |By |After )?\d{4}s?( to \d{4})?"
 UNDATED = """async () => { const C = await import('./js/clues.js'), S = await import('./js/stories.js'), K = await import('./js/card.js'), c = await C.clues(), r = S.route('US 321'), i = r.ids.find(i => C.clue(c, r, i)?.why === 'g'), p = r.net.points(i), j = (p.length >> 2) * 2; K.pick({ main: i }, [p[j], p[j + 1]]); }"""
 
 
+# brings the middle of something to the middle of the map in a given year, and gives the spot to press: a street in Kinston that was US 70 once, and a road under a lake
+SHOW = """([y, k, net, i]) => { const p = net.points(i), j = (p.length >> 2) * 2, x = (p[j] + p[j - 2]) / 2, y0 = (p[j + 1] + p[j - 1]) / 2, m = __map.map; __map.set(y); m.fly({ x, y: y0, k }, 0); const s = document.querySelector('#stage').getBoundingClientRect(), q = m.toScreen(x, y0); return [s.left + q[0], s.top + q[1]]; }"""
+OLD = f"""y => {{ const o = __map.D.olds, i = o.n.findIndex((n, i) => n === 'US 70' && o.street[i] === 'W Vernon Ave' && o.m[i] > 1); return ({SHOW})([y, 1 / 60, o.net, i]); }}"""
+DROWNED = f"""y => {{ const o = __map.D.lost, i = o.kind.reduce((a, k, i) => k === 'lake' && (a < 0 || o.m[i] > o.m[a]) ? i : a, -1); return ({SHOW})([y, 1 / 200, o.net, i]); }}"""
+# the handle in the middle of the drive
+HANDLE = """() => { const b = document.querySelector('#pins .mid:not(.ghost)').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }"""
+
+
 SCANS = "prd-tnm.s3.amazonaws.com"  # the old maps; the tests get by without them
 
 
@@ -101,6 +109,32 @@ def main():
             # one that an old newspaper tells of, with a link to the page it is on
             page.fill("#q", "sr 1281 lincoln"); page.wait_for_function("document.querySelector('#hits li b')?.textContent === 'SR 1281'", timeout=20000); page.keyboard.press("Enter")
             page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'SR 1281'", timeout=20000); assert "petition" in text("#card .then") and page.query_selector('#card .proof a[href="https://newspapers.digitalnc.org/lccn/sn93065779/1955-01-06/ed-1/seq-10/"]'), text("#card"); page.click("#card > .x")
+            # an old highway: its number in each age, and what the road of today says about it
+            page.wait_for_function("__map.D.olds", timeout=20000); title = lambda name: page.wait_for_function(f"document.querySelector('#card:not([hidden]) h2')?.textContent === {name!r}", timeout=10000)
+            for year, want in ((1930, "NC 10"), (1950, "US 70")):
+                press(page.evaluate(OLD, year)); title(want); assert "1957" in text("#card"), text("#card"); page.click("#card > .x")
+            press(page.evaluate(OLD, 2026)); page.wait_for_selector("#card:not([hidden]) .sub"); assert "Used to be US 70" in text("#card") and "Vernon" in text("#card"), text("#card"); page.click("#card > .x")
+            # a number that is gone, on the roads that carried it, and a highway that is under a lake
+            find = lambda q, want: (page.fill("#q", q), page.wait_for_function(f"[...document.querySelectorAll('#hits li b')].some(b => b.textContent === {want!r})", timeout=20000), page.locator("#hits li", has=page.get_by_text(want, exact=True)).first.click())
+            find("nc 288", "Old NC 288"); title("Old NC 288"); assert "1929 to 1944" in text("#card") and "Lit up" in text("#card") and page.evaluate("location.hash").endswith("-oNC288x1944"), (text("#card"), page.evaluate("location.hash")); page.click("#card > .x")
+            find("nc 288", "NC 288 along the Little Tennessee"); title("NC 288 along the Little Tennessee"); page.wait_for_timeout(300); gone = page.evaluate("location.hash"); assert "Fontana" in text("#card .then") and "-g" in gone and page.query_selector("#card .from a[href], #card a[href*='http']"), (text("#card"), gone); page.click("#card > .x")
+            # local roads that are gone come when the map is close
+            page.evaluate("""() => { const t = __map.D.towns.find(t => t.n === 'Bryson City'); __map.map.fly({ x: t.at[0], y: t.at[1], k: 1 / 200 }, 0); }"""); page.wait_for_function("__map.D.lost", timeout=30000)
+            press(page.evaluate(DROWNED, 2026)); page.wait_for_function("document.querySelector('#card:not([hidden]) .then')?.textContent.includes('covered it')", timeout=10000); assert "USGS map" in text("#card"), text("#card"); page.click("#card > .x"); page.evaluate("__map.set(2026)")
+            if page.evaluate("__map.S.on.gone"):
+                page.evaluate("__map.app.layer('gone')")
+            # the drive: two places, the year, the line sent another way, a stop taken out, the link, and out again
+            page.click("#t-drive"); page.wait_for_selector("#d-places .none")
+            for q, n in (("raleigh", "Raleigh"), ("asheville", "Asheville")):
+                page.fill("#q", q); page.wait_for_function(f"document.querySelector('#hits li b')?.textContent === {n!r}", timeout=20000); page.keyboard.press("Enter"); page.wait_for_function(f"document.querySelector('#d-places').textContent.includes({n!r})", timeout=10000)
+            took = lambda: page.evaluate("(() => { const t = document.querySelector('#d-sum tbody td').textContent.match(/(?:(\\d+) hr)?(?: ?(\\d+) min)?/); return (+t[1] || 0) * 60 + (+t[2] || 0); })()")
+            drive = lambda year: (page.evaluate(f"__map.set({year})"), page.wait_for_function(f"document.querySelector('#d-sum tbody th')?.textContent === '{'Today' if year >= 2026 else year}'", timeout=60000))
+            drive(2026); assert 210 < took() < 270, took(); drive(1965); assert 280 < took() < 340, took(); drive(1925); assert 660 < took() < 800, took()
+            page.wait_for_function("document.querySelectorAll('#d-sum tbody tr').length === 2 && document.querySelectorAll('#d-steps li').length > 2", timeout=30000); drive(1950); before = took(); page.wait_for_timeout(1300)
+            x, y = page.evaluate(HANDLE); page.mouse.move(x, y); page.mouse.down(); [(page.mouse.move(x - 2 * i, y - 7 * i), page.wait_for_timeout(40)) for i in range(1, 9)]; page.mouse.up()
+            page.wait_for_function("document.querySelectorAll('#d-places li.stop').length === 1", timeout=10000); page.wait_for_timeout(900); assert took() > before, (took(), before); link = page.evaluate("location.hash"); assert link.count("_") == 2 and "-d" in link, link
+            page.click("#d-places .stop .side"); page.wait_for_function("!document.querySelector('#d-places li.stop')", timeout=10000); page.click("#d-swap"); page.wait_for_function("document.querySelector('#d-places li').textContent.includes('Asheville')", timeout=10000)
+            page.click("#d-back"); page.wait_for_selector("main:not(.drive)"); page.evaluate("__map.set(2026)"); page.wait_for_timeout(200); assert "-d" not in page.evaluate("location.hash"), page.evaluate("location.hash")
             # press a road of each kind, read its story, and come back
             for route in ("I-40", "US 74", "NC 11", "US 70 Business"):
                 press(page.evaluate(SPOT, route)); page.wait_for_function(f"document.querySelector('#card:not([hidden]) h2')?.textContent === {route!r}", timeout=10000)
@@ -145,6 +179,8 @@ def main():
             page.goto("about:blank"); page.goto(url + "#y1999-rNC12-t"); page.wait_for_function("document.querySelector('main.story #s-name')?.textContent === 'NC 12'", timeout=90000)
             page.goto("about:blank"); page.goto(url + "#y2026-rSR1217c28"); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'SR 1217'", timeout=90000)
             page.goto("about:blank"); page.goto(url + "#y2026-rI40-b"); page.wait_for_function("document.querySelector('main.before #b-name')?.textContent.includes('I-40')", timeout=90000)
+            page.goto("about:blank"); page.goto(url + link); page.wait_for_function("document.querySelectorAll('#d-places li.stop').length === 1 && document.querySelector('#d-sum tbody th')?.textContent === '1950'", timeout=90000)
+            page.goto("about:blank"); page.goto(url + gone); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'NC 288 along the Little Tennessee'", timeout=90000)
             page.goto("about:blank"); page.goto(url + "#y2027-pR_2576"); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'Mid-Currituck Bridge'", timeout=90000)
             assert not bad, bad
             page.context.close(); print("ok", name)
