@@ -100,6 +100,11 @@ def main():
     add = collections.defaultdict(lambda: [0, 0, 0])
     for c, y, m in zip(r1["c"], r1["y"], r1["m"]):
         add[y][c - 1] += m
+    s = secondary()
+    guess = collections.defaultdict(lambda: [0, 0, 0, 0])  # the part of each year's miles with no date on file, so the page does not call them that
+    for c, y, m, h in [*zip(r1["c"], r1["y"], r1["m"], r1["h"]), *((4, y, m, int(h) % 4) for y, m, h in zip(s["year"], s["m"], s["h"]))]:
+        if int(h) > 1:
+            guess[y][c - 1] += m
     seen = marks(r1)
     old = json.loads((HERE / "oldmaps.json").read_text(encoding="utf-8"))  # which old map goes with which road; see EVIDENCE.md
     assert len(old["old"]) == len(r1["g"]), "oldmaps.json was made for other road pieces"
@@ -116,13 +121,12 @@ def main():
         "units": [{**{k: v for k, v in u.items() if k != "g"}, **({"box": box(u)} if latest[u["n"]] == i else {})} for i, u in enumerate(co["units"])],
         "state": co["state"], "relief": read("relief.json"), "towns": read("towns.json"), "miles": read("miles.json")["rows"], "dates": read("dates.json"),
         "old": old["old"],  # 1: a detailed map from before this piece
-        "add": [[y, *(round(v) for v in m)] for y, m in sorted(add.items())], "sr": r1["sr"],
+        "add": [[y, *(round(v) for v in m)] for y, m in sorted(add.items())], "sr": r1["sr"], "guess": [[y, *(round(v) for v in m)] for y, m in sorted(guess.items())],
         "roads": {**columns([thin(lines[i], 600) for i in order], Q), "t": ints(steps([kinds[i][1] for i in order])),
                   "h": "".join(str(kinds[i][0] - 1 + 4 * kinds[i][2]) for i in order)},
         "marks": {"n": [r1["route"][i] for i in names], "m": [[names.index(m[0]), *m[1:]] for m in seen]}})
     print(f"  {len(lines):,} main lines, {len(seen):,} places for route markers")
 
-    s = secondary()
     lines, kinds = join(s["lines"], [(y, int(h) > 3, int(h) % 4 > 1) for y, h in zip(s["year"], s["h"])])
     keep = [i for i in by_place(lines) if sum(math.dist(a, b) for a, b in zip(lines[i], lines[i][1:])) > 900]  # about a pixel where the full lines take over
     order = [i for k in range(0, len(keep), 1200) for i in sorted(keep[k:k + 1200], key=lambda i: kinds[i][0])]

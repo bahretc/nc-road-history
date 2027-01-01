@@ -12,8 +12,8 @@ About 28% of the miles have no date. They are kept, marked, and drawn from a sta
   3. US routes: 1921, since they were laid over the first state highway system
   4. NC routes: the year the route number was first used, but no later than 1931
   5. secondary roads: 1931, when the state took over the county roads
-Where old maps, bridges, state records or houses show that such a road came later, clues.csv has a better year, and that one
-replaces 2 to 5. projects.csv has the state's road projects of the 1920s, and news.csv what the State Highway Commission's own
+Where the state's county maps, USGS maps, bridges, state records or houses show that such a road came later, clues.csv has a better
+year, and that one replaces 2 to 5. projects.csv has the state's road projects of the 1920s, and news.csv what the State Highway Commission's own
 magazine and newsletter reported from 1946 to 1968. EVIDENCE.md says how these files were made.
 """
 import collections
@@ -302,23 +302,26 @@ def shown(c, *groups):
     """What the pop-up shows for a road with no date, and the state's projects of the 1920s, by the place of each piece in the
     road files."""
     col = lambda n: c[n].to_numpy()
-    out = {"on": [], "seen": [], "part": [], "missing": [], "bridge": [], "paved": [], "houses": [], "number": [], "why": "", "words": {}, "told": {}}
-    letter = {"": ".", "bridges": "b", "ordinance": "o", "history": "h", "number": "n", "houses": "l", "maps": "m", "map": "s", "after": "a", "minutes": "r", "news": "g"}
+    years = {"seen": "seen", "part": "part", "missing": "missing", "bridge": "bridge", "paved": "paved", "houses": "houses", "number": "number", "has": "county_map", "lacks": "county_missing"}
+    out = {"on": [], **{n: [] for n in years}, "why": "", "words": {}, "told": {}}
+    letter = {"": ".", "county maps": "c", "county road": "k", "state highway": "v", "network": "w", "bridges": "b", "ordinance": "o", "history": "h", "number": "n", "houses": "l", "maps": "m", "map": "s", "after": "a", "minutes": "r", "news": "g"}
     for k, group in enumerate(groups):
         # p: the year is that of a project, and there may be no other clue
         by_project = [t["key"][2] == NEAR and t["key"][1] <= 1926 and (t["key"][7] < 0 or not col("year")[t["key"][7]]) for t in group]
         have = [(i, t["key"][7]) for i, t in enumerate(group) if t["key"][7] >= 0 or by_project[i]]
         out["on"].append(steps([i for i, _ in have]))
         for i, q in have:
-            for n in ("seen", "part", "missing", "bridge", "paved", "houses", "number"):
-                out[n].append(int(col(n)[q]) if q >= 0 else 0)
+            for n, c_ in years.items():
+                out[n].append(int(col(c_)[q]) if q >= 0 else 0)
             out["why"] += "p" if by_project[i] else letter[col("why")[q]]
             if q >= 0 and col("news")[q]:
                 out["told"][len(out["why"]) - 1] = int(col("news")[q]) - 1
             if q >= 0 and (col("note")[q] or col("subdivision")[q]):
                 out["words"][len(out["why"]) - 1] = [col("note")[q], col("subdivision")[q]]
-    for n in ("seen", "part", "missing", "bridge", "paved", "houses", "number"):
+    for n in years:
         out[n] = steps(out[n])
+    # NCDOT's books of county maps: the file, its size in MB, and the page each county is on
+    out["maps"] = {y: [m["file"], m["mb"], m["pages"]] for y, m in json.loads((HERE / "county_maps.json").read_text())["sets"].items()}
     n = pd.read_csv(HERE / "news.csv", keep_default_na=False)
     out["news"] = [[r.routes.split(";"), [COUNTIES.index(x) for x in r.counties.split(";")], r.year, r.when, r.text, r.issue, r.item] for r in n.itertuples(index=False)]
     # the 1920s projects: which pieces each one covers, if it covers a mile of the piece or 40% of it

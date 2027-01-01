@@ -1,6 +1,6 @@
 # NC road history
 
-A map of North Carolina's state road system that runs through time. Each road shows up in the year it was built or joined the system, on top of the county lines, railroads and towns of that year. Tap one and it tells how it got built and what else was going on then. It covers 1665 to 2026, with roads from 1921.
+A map of North Carolina's state road system that runs through time. Each road shows up in the year it was built or joined the system, on top of the county lines, railroads and towns of that year. Tap one and it tells how it got built and what else was going on then. It covers 1665 to 2026, with state roads from 1921 and the old trails and wagon roads before that.
 
 **Open the map:** https://bahretc.github.io/nc-road-history/
 
@@ -9,8 +9,9 @@ A map of North Carolina's state road system that runs through time. Each road sh
 - **Tap a road** for a pop-up with its history there, what else happened that year, its date and project number, the other routes on it, and a link to [old maps](https://github.com/bahretc/old-maps) of that spot near that year. Towns, bridges, railroads and counties work too.
 - **Full story:** a timeline beside the map. Scroll it, or press play, and the road gets built as you read.
 - **Before:** today's Interstates, and the freeways and bypasses on US and NC routes, as see-through bands over the last detailed USGS map from before they were built. Follow a road end to end, hide it, wipe between then and now, or pick from a list of places. The pop-up of a road that has such a map goes straight there.
-- **Layers:** route classes, planned roads, bridges by year built, railroads, towns by population, homes by decade built, people per square mile, county lines, relief.
-- **Key dates:** 17 dates with sources. Each one sets the year and moves the map.
+- **Why then:** the pop-up of a secondary road says why it came into the state system when it did, with the statute or the newspaper it comes from.
+- **Layers:** route classes, planned roads, bridges by year built, old trails and wagon roads, railroads, towns by population, homes by decade built, people per square mile, county lines, relief.
+- **Key dates:** 21 dates with sources. Each one sets the year and moves the map.
 - **Table:** every Interstate, US and NC section with county, year, miles and project. Pick a row to go there.
 - **Compare:** any year beside 2026.
 - **Link:** the address bar keeps the year, place, layers, road and story, so any view can be sent to someone.
@@ -37,7 +38,7 @@ After changing anything but the stories, run `python pipeline/stamp.py`. It writ
 
 The year is NCDOT's `AddDate`: "The construction date for the section of the road (or, if built already, the date when the road was added to the state maintenance system)." Colors and route numbers are today's.
 
-About 28% of the miles have no date (`12/31/1901` in the file means unknown). Those are marked as such when you tap them, and can be turned off. The pop-up lists what there is on their age: old maps, bridges, the state's own road news, ordinances, houses, the SR numbers next to it. Where that shows a road came later, it is drawn from the year the evidence points to. [EVIDENCE.md](EVIDENCE.md) has the method, the numbers and what could not be found. The rest are drawn from a stand-in year:
+About 28% of the miles have no date (`12/31/1901` in the file means unknown). Those are marked as such when you tap them, and can be turned off. The pop-up lists what there is on their age: the state's county maps, USGS maps, bridges, the state's own road news, ordinances, petitions, houses, the SR numbers next to it. Where that shows a road came later, it is drawn from the year the evidence points to. [EVIDENCE.md](EVIDENCE.md) has the method, the numbers and what could not be found. The rest are drawn from a stand-in year:
 
 | Kind of road | Drawn from |
 | --- | --- |
@@ -46,6 +47,8 @@ About 28% of the miles have no date (`12/31/1901` in the file means unknown). Th
 | Other freeways | The nearest dated freeway on the same route |
 | US routes | 1921, when the state highway system began |
 | NC routes | The year the number was first used, no later than 1931 |
+| NC routes numbered later that were state highways on the survey of 1930 | 1930 |
+| US and NC routes that were county roads on that survey | 1931 |
 | Secondary roads | 1931, when the state took over the county roads |
 
 About 30,000 miles are dated 12/31/1930 in the file. Those are the county roads the state took over on July 1, 1931, so they are drawn in 1931.
@@ -90,6 +93,7 @@ The first run downloads about 500 MB of public files into `pipeline/raw`, which 
 | `js/tale.js` | The full story and its play button |
 | `js/stories.js` | Reads the story files, and writes stories for roads without one |
 | `js/clues.js` | What shows the age of a road with no date on file |
+| `js/why.js` | Why a secondary road joined when it did, by era |
 | `js/before.js`, `js/scans.js` | Before the Interstate, and the reader for the scanned maps |
 | `js/shield.js` | Route signs |
 | `js/core.js` | What the other scripts share: the year, the layers, the data, downloads and retries |
@@ -111,8 +115,11 @@ The map is drawn in NAD83 / North Carolina state plane, US survey feet (EPSG 226
 - **First use of route numbers and some opening dates:** Wikipedia, CC BY-SA 4.0. The pages are listed in `pipeline/fetch.py` and `pipeline/overrides.csv`.
 - **Route histories and other events:** Wikipedia, CC BY-SA 4.0. Each story and event names its article.
 - **Road news and reports:** State Highway Commission of North Carolina, *North Carolina Highways & Public Works* (1945 to 1948), *North Carolina Roadways* (1950 to 1973) and the biennial reports of 1922, 1924 and 1926, put online by the State Library of North Carolina at the [Internet Archive](https://archive.org/details/statelibrarynorthcarolina). `pipeline/news.csv` names the issue for each item.
+- **County maps:** NCDOT, [old county maps](https://xfer.services.ncdot.gov/imgdot/DOTCountyMaps/historic/), 1930 to 2000. `pipeline/county_maps.json` has the page each county is on.
+- **Old trails and wagon roads:** the state's highway markers ([NCDNCR](https://www.dncr.nc.gov/)), W. E. Myer, [Indian Trails of the Southeast](https://archive.org/details/annualreportofbu42smithso) (1928), [NCpedia](https://www.ncpedia.org/), and the [National Park Service](https://www.nps.gov/trte/learn/historyculture/upload/NC_Counties_sm.pdf) for the ones the Army surveyed in 1837. `pipeline/trails.json` names the source of each.
+- **Why roads joined:** North Carolina General Statutes, chapter 136, and newspapers at [DigitalNC](https://newspapers.digitalnc.org/). `js/why.js` has them.
 - **Old maps:** US Geological Survey, [Historical Topographic Map Collection](https://www.usgs.gov/programs/national-geospatial-program/historical-topographic-maps-preserving-past), with the Army Map Service's maps of the 1950s in it. The page loads the ones under Before from the Survey's file store as you look.
-- **State ordinances and road board minutes:** NCDOT's route change files, 1961 on, and the Board of Transportation, 2024 to 2026.
+- **State ordinances and road board petitions:** NCDOT's route change files, 1961 on, the petition numbers in its road file, and the Board of Transportation's minutes, 1996 on.
 - **Building years:** county tax records in 30 counties, by way of [NC OneMap](https://www.nconemap.gov/).
 - **Place names:** US Geological Survey and US Census Bureau, by way of [old-maps](https://github.com/bahretc/old-maps).
 - **Street addresses:** [NC OneMap](https://www.nconemap.gov/), AddressNC. The page asks it as you type an address. That and the old maps under Before are the only times it talks to another site.

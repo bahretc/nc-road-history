@@ -30,7 +30,7 @@ export function createMap(stage, S, D, on) {
   // --- colors come from style.css, so the panel and the map always agree ---
   function colors() {
     const s = getComputedStyle(document.documentElement);
-    for (const n of ['paper', 'ink', 'soft', 'sea', 'seaink', 'land', 'away', 'county', 'state', 'i', 'us', 'nc', 'sr', 'dirt', 'new', 'rail', 'home', 'bridge', 'town', 'plan', 'mark', 'blue', 'd0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']) C[n] = s.getPropertyValue('--' + n).trim();
+    for (const n of ['paper', 'ink', 'soft', 'sea', 'seaink', 'land', 'away', 'county', 'state', 'i', 'us', 'nc', 'sr', 'dirt', 'new', 'rail', 'trail', 'home', 'bridge', 'town', 'plan', 'mark', 'blue', 'd0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']) C[n] = s.getPropertyValue('--' + n).trim();
     C.dark = s.colorScheme === 'dark'; chips.clear(); layers[1].key = ''; on.colors?.([1, 3, 5].map(i => parseInt(C.land.slice(i, i + 2), 16)), C.dark); ask();
   }
 
@@ -46,6 +46,7 @@ export function createMap(stage, S, D, on) {
   let lines = { i: -1 }, tracks = { i: -1 };
   const countyLines = t => { const i = since(cuts, t); if (lines.i !== i) lines = { i, path: pathOf(D.counties.arcs.filter(a => a.t.some(([s, e]) => s < t && e >= t)).map(a => a.xy)) }; return lines.path; };
   const railLines = t => { const i = since(railYears, t); if (tracks.i !== i) tracks = { i, path: pathOf(D.rail.filter(r => r.y < t).map(r => r.xy)) }; return tracks.path; };
+  const paths = t => !D.trails || (!S.on.trails && t > 1921) ? [] : D.trails.filter(k => k.y < t); // the old trails: on their own before the state had roads, and in any year with the layer on
   const alive = t => D.counties.units.filter(u => u.s < t && u.e >= t);
   const census = t => clamp(Math.floor((t - .001) / 10) * 10, 0, 2020);
   const people = (u, t) => { const y = census(t); return y < 1790 ? null : D.counties.pop?.[y][u.n] ?? null; };
@@ -130,7 +131,7 @@ export function createMap(stage, S, D, on) {
   // --- drawing ---
   const flat = (c, d) => c.setTransform(d, 0, 0, d, M * d, M * d), world = (c, d) => c.setTransform(cam.k * d, 0, 0, -cam.k * d, (M + w / 2 - cam.x * cam.k) * d, (M + h / 2 + cam.y * cam.k) * d);
   const split = () => S.compare ? [[0, S.split * w, S.time], [S.split * w, w, S.end, true]] : [[-M, w + M, S.time]], room = (c, d) => { const W = Math.round((w + 2 * M) * d), H = Math.round((h + 2 * M) * d); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } };
-  const landKey = () => split().map(([a, b, t]) => [a | 0, b | 0, since(cuts, t), since(railYears, t), D.base.lakes.filter(k => k.y < t).length, S.on.people ? census(t) : 0, t >= S.end]).join() + [w, h, dpr, JSON.stringify(S.on), !!hills, !!D.counties.pop, S.before?.key];
+  const landKey = () => split().map(([a, b, t]) => [a | 0, b | 0, since(cuts, t), since(railYears, t), paths(t).length, D.base.lakes.filter(k => k.y < t).length, S.on.people ? census(t) : 0, t >= S.end]).join() + [w, h, dpr, JSON.stringify(S.on), !!hills, !!D.counties.pop, S.before?.key];
 
   function drawLand() {
     const d = Math.min(dpr, S.before ? 2.25 : 1.75), ft = feet(); room(land, d);
@@ -153,6 +154,10 @@ export function createMap(stage, S, D, on) {
         L.strokeStyle = C.rail; L.globalAlpha = t > 1921 ? .55 : 1; L.lineWidth = (ft > 1500 ? 1 : 1.3) * ft; L.stroke(railLines(t));
         if (ft < 2600) { L.lineWidth = 5 * ft; L.setLineDash([1.1 * ft, 6 * ft]); L.stroke(railLines(t)); L.setLineDash([]); }
         L.globalAlpha = 1;
+      }
+      for (const k of paths(t)) { // round dots for a trail, dashes for a wagon road, short ones for planks
+        L.strokeStyle = C.trail; L.lineCap = 'round'; L.lineWidth = (k.k === 'trail' ? 2.6 : 2.2) * ft; L.globalAlpha = t > 1921 ? .8 : 1; L.setLineDash((k.k === 'trail' ? [.1, 5.5] : k.k === 'plank' ? [3.5, 4.5] : [9, 5.5]).map(v => v * ft)); L.stroke(k.path ||= pathOf(k.xy));
+        L.setLineDash([]); L.lineCap = 'butt'; L.globalAlpha = 1;
       }
       if (S.on.plan && t >= S.end && D.main) { plan ||= pathOf(D.main.plan.map(p => line(p.g))); L.strokeStyle = C.plan; L.lineWidth = 2.4 * ft; L.setLineDash([7 * ft, 5 * ft]); L.stroke(plan); L.setLineDash([]); }
       L.restore();
@@ -218,6 +223,11 @@ export function createMap(stage, S, D, on) {
       }
       // seas and neighbor states, where the towns leave room
       for (const [s, x, y, sea, a, b] of WORDS) if (!old && ft < a && ft > b) { const [px, py] = toScreen(x, y); if (px < x0 - 80 || px > x1 + 80 || py < -M - 20 || py > h + M + 20 || (S.compare && (px < x0 + 60 || px > x1 - 60))) continue; T.textAlign = 'center'; T.font = `${sea ? 500 : 600} ${sea ? 14 : 15}px Overpass, Arial, sans-serif`; const q = T.measureText(s).width / 2, r = [px - q, py - 9, px + q, py + 9]; if (!free(...r)) continue; taken.push(r); T.fillStyle = sea ? C.seaink : C.soft; T.globalAlpha = sea ? .95 : .7; T.fillText(s, px, py); T.globalAlpha = 1; }
+      if (!old && ft < 4200) for (const k of paths(t)) { // each trail's name once, at the middle of the part in view
+        T.font = 'italic 600 13px Overpass, Arial, sans-serif'; T.textAlign = 'center'; const q = T.measureText(k.n).width / 2, seen = k.xy.map(a => { const o = []; for (let i = 0; i < a.length; i += 2) { const [px, py] = toScreen(a[i], a[i + 1]); if (px > x0 + 8 && px < x1 - 8 && py > 8 && py < h - 8) o.push([px, py]); } return o; }).sort((a, b) => b.length - a.length)[0];
+        if (!seen?.length) continue; const i = seen.length >> 1, a = seen[Math.max(0, i - 1)], b = seen[i], spots = [[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], ...seen];
+        for (const [px, py] of spots) { const r = [px - q, py - 20, px + q, py - 4]; if (r[0] < x0 + 4 || r[2] > x1 - 4 || !free(...r, 2)) continue; text(k.n, px, py - 11, T.font, C.trail); taken.push(r); break; }
+      }
       const kinds = ft > 2600 ? 0 : ft > 700 ? 1 : 2, near = new Map(), own = S.focus?.marks || [];
       for (const m of old ? S.before.marks : S.focus?.alone ? own : [...own, ...D.marks]) {
         if (!old && !m.own && (m.c > kinds || !S.on[['i', 'us', 'nc'][m.c]] || (m.h > 1 && !S.on.undated) || m.len < (ft > 700 ? 16 : 26) * ft) || (!old && m.y >= t)) continue;

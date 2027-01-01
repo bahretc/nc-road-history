@@ -6,7 +6,7 @@
   --paper: #fff; --ink: #14171a; --soft: #565c62; --line: #14171a; --wash: #eceef0; --blue: #1a73e8; --sign: #00664a;
   --sea: #b4d2de; --seaink: #2b6076; --land: #f7f6f0; --away: #dee0db; --county: #a3a8a1; --state: #59605b;
   --i: #0b4ea2; --us: #c1121f; --nc: #3c4247; --sr: #8b8579; --dirt: #bd8a45; --new: #f36c00;
-  --rail: #5b3a29; --home: #8b3fa0; --bridge: #14171a; --town: #ffd23f; --plan: #00664a; --mark: #ffe100;
+  --rail: #5b3a29; --trail: #94510f; --home: #8b3fa0; --bridge: #14171a; --town: #ffd23f; --plan: #00664a; --mark: #ffe100;
   --d0: #efe3f2; --d1: #dfc7e6; --d2: #cba6d6; --d3: #b382c4; --d4: #985fae; --d5: #7b4194; --d6: #5f2878; --d7: #431559;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
@@ -14,7 +14,7 @@
   --paper: #17191b; --ink: #f1f2f0; --soft: #aab0b5; --line: #dfe2e1; --wash: #2a2e32; --blue: #4c95ff; --sign: #007a59;
   --sea: #0c1c25; --seaink: #74a3b8; --land: #272d31; --away: #171b1e; --county: #525b61; --state: #89938f;
   --i: #6aa5ff; --us: #ff6b63; --nc: #b3bbbb; --sr: #7d898f; --dirt: #b98d50; --new: #ff8a1f;
-  --rail: #cb9c7d; --home: #d092e1; --bridge: #f1f2f0; --town: #e6bf3a; --plan: #4dc9a0; --mark: #ffe14a;
+  --rail: #cb9c7d; --trail: #e0a566; --home: #d092e1; --bridge: #f1f2f0; --town: #e6bf3a; --plan: #4dc9a0; --mark: #ffe14a;
   --d0: #33283a; --d1: #433150; --d2: #573d68; --d3: #6f4d85; --d4: #8a62a4; --d5: #a77dc1; --d6: #c59fdc; --d7: #e6caf5;
 } }
 :root[data-theme=dark] {
@@ -22,7 +22,7 @@
   --paper: #17191b; --ink: #f1f2f0; --soft: #aab0b5; --line: #dfe2e1; --wash: #2a2e32; --blue: #4c95ff; --sign: #007a59;
   --sea: #0c1c25; --seaink: #74a3b8; --land: #272d31; --away: #171b1e; --county: #525b61; --state: #89938f;
   --i: #6aa5ff; --us: #ff6b63; --nc: #b3bbbb; --sr: #7d898f; --dirt: #b98d50; --new: #ff8a1f;
-  --rail: #cb9c7d; --home: #d092e1; --bridge: #f1f2f0; --town: #e6bf3a; --plan: #4dc9a0; --mark: #ffe14a;
+  --rail: #cb9c7d; --trail: #e0a566; --home: #d092e1; --bridge: #f1f2f0; --town: #e6bf3a; --plan: #4dc9a0; --mark: #ffe14a;
   --d0: #33283a; --d1: #433150; --d2: #573d68; --d3: #6f4d85; --d4: #8a62a4; --d5: #a77dc1; --d6: #c59fdc; --d7: #e6caf5;
 }
 
@@ -76,7 +76,7 @@ h1 { font-size: 1.1875rem; line-height: 1.2; font-weight: 800; padding-top: 2px;
 #card { position: absolute; z-index: 20; background: var(--paper); border: 1.5px solid var(--line); border-radius: 4px; }
 #card .in { overflow: auto; overscroll-behavior: contain; max-height: inherit; padding: 13px 15px 9px; line-height: 1.35; } #card > .x { position: absolute; z-index: 2; right: 0; top: 0; background: none; }
 #card .top { display: flex; align-items: center; gap: 10px; min-height: 30px; padding-right: 34px; } #card h2 { font-size: 1.3125rem; padding-top: 3px; } .shield { display: block; flex: none; }
-#card .sub { color: var(--soft); } #card .lead { margin-top: 7px; } #card .note { margin-top: 9px; font-size: .875rem; line-height: 1.35; color: var(--soft); }
+#card .sub { color: var(--soft); } #card .lead { margin-top: 7px; } #card .why { margin-top: 9px; line-height: 1.38; } #card .why b { font-weight: 700; } #card .note { margin-top: 9px; font-size: .875rem; line-height: 1.35; color: var(--soft); }
 #card .then { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 11px; align-items: start; margin-top: 11px; } #card .then b { background: var(--sign); color: #fff; border-radius: 4px; padding: 7px 8px 3px; font-weight: 750; line-height: 1.05; box-shadow: inset 0 0 0 1.5px var(--sign), inset 0 0 0 2.5px #fff; } #card .then p { padding-top: 2px; font-weight: 600; }
 #card .proof { margin-top: 11px; } #card .proof h3 { font-size: .9375rem; font-weight: 700; } .proof ol { list-style: none; padding: 0; } .proof li { display: grid; grid-template-columns: 4.1em minmax(0, 1fr); gap: 6px; margin-top: 3px; font-size: .9375rem; line-height: 1.35; } .proof b { font-variant-numeric: tabular-nums; }
 .also { color: var(--soft); } #card .also { margin-top: 11px; } #card .also h3 { font-size: .9375rem; font-weight: 700; color: var(--ink); } .also ul, ul.also { list-style: none; padding: 0; } #card .also li { margin-top: 3px; } .also a { text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }

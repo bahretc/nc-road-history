@@ -81,6 +81,17 @@ def main():
             assert "Dare County" in text("#card .sub") and "1931" in text("#card .then"), text("#card")
             assert not away, f"asked other sites for something: {away}"
             page.click("#card > .x")
+            # the old trails: there by themselves before the state had roads, found by name, and under the roads that still follow them
+            page.evaluate("__map.set(1840)"); page.wait_for_function("__map.D.trails", timeout=20000)
+            at = page.evaluate("""() => { const t = __map.D.trails.find(t => t.n === 'Great Wagon Road'), p = t.xy[0], m = __map.map, x = (p[8] + p[10]) / 2, y = (p[9] + p[11]) / 2; m.fly({ x, y, k: 1 / 300 }, 0); const s = document.querySelector('#stage').getBoundingClientRect(), q = m.toScreen(x, y); return [s.left + q[0], s.top + q[1]]; }""")
+            press(at); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'Great Wagon Road'", timeout=10000); page.click("#card > .x"); page.keyboard.press("Escape")
+            page.fill("#q", "unicoi turnpike"); page.wait_for_function("document.querySelector('#hits li b')?.textContent === 'Unicoi Turnpike'", timeout=20000); page.keyboard.press("Enter")
+            page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'Unicoi Turnpike'", timeout=20000); assert "3,000 Cherokee" in text("#card"), text("#card"); page.click("#card > .x"); page.evaluate("__map.set(2026)")
+            page.fill("#q", "sr 1326 cherokee"); page.wait_for_function("document.querySelector('#hits li b')?.textContent === 'SR 1326'", timeout=20000); page.keyboard.press("Enter")
+            page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'SR 1326'", timeout=20000); assert "Why then" in text("#card") and "Unicoi Turnpike" in text("#card"), text("#card"); page.click("#card > .x")
+            # a road with no date, dated between two of the state's county maps, with a link to the county's page
+            page.fill("#q", "sr 1921 lincoln"); page.wait_for_function("document.querySelector('#hits li b')?.textContent === 'SR 1921'", timeout=20000); page.keyboard.press("Enter")
+            page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'SR 1921'", timeout=20000); assert "1944 to 1949" in text("#card .then") and page.query_selector('#card .proof a[href*="1949_county_maps.pdf#page="]'), text("#card"); page.click("#card > .x")
             # press a road of each kind, read its story, and come back
             for route in ("I-40", "US 74", "NC 11", "US 70 Business"):
                 press(page.evaluate(SPOT, route)); page.wait_for_function(f"document.querySelector('#card:not([hidden]) h2')?.textContent === {route!r}", timeout=10000)
@@ -118,7 +129,7 @@ def main():
             page.click("#t-about"); assert "%" in text("#a-close"); page.click("#about .x")
             if phone:
                 page.click("#t-layers")
-            for box in ("homes", "bridges", "people", "plan"):
+            for box in ("homes", "bridges", "people", "plan", "trails"):
                 page.click(f"#l-{box}"); page.wait_for_function("!document.querySelector('#busy').textContent", timeout=30000)
             assert "-l" in page.evaluate("location.hash"), "layers are not in the link"
             # a link that opens a story, and one that opens a secondary road

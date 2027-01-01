@@ -1,15 +1,19 @@
-// What shows the age of a road with no date on file: old maps, bridges, houses, the SR numbers next to it, and what the state wrote
-// and printed at the time. pipeline/roads.py packs all of it into data/clues.json.
-import { COUNTIES, later, mi, num } from './core.js';
+// What shows the age of a road with no date on file: the state's own county maps, USGS maps, bridges, houses, the SR numbers next to
+// it, and what the state wrote and printed at the time. pipeline/roads.py packs all of it into data/clues.json.
+import { COUNTIES, D, later, mi, num } from './core.js';
 import { unstep } from './geo.js';
 
-const KEYS = ['seen', 'part', 'missing', 'bridge', 'paved', 'houses', 'number'];
+const KEYS = ['seen', 'part', 'missing', 'bridge', 'paved', 'houses', 'number', 'has', 'lacks']; // has and lacks: the first county map that has it, and the last that does not
 export const clues = () => later('clues.json', d => { let n = 0; for (const k of KEYS) d[k] = unstep(d[k]); d.at = d.on.map(s => new Map(Array.from(unstep(s), i => [i, n++]))); return d; });
 const side = road => road.kind === 'sr' ? 1 : 0;
 export function clue(d, road, i) { // for one section with no date, or null
   const n = d?.at[side(road)].get(i); if (n === undefined) return null;
-  const c = { y: road.net.year[i], why: d.why[n], note: d.words[n]?.[0] || '', sub: d.words[n]?.[1] || '', told: d.told[n] === undefined ? null : report(d, d.told[n]) }; for (const k of KEYS) c[k] = d[k][n]; return c;
+  const c = { y: road.net.year[i], why: d.why[n], note: d.words[n]?.[0] || '', sub: d.words[n]?.[1] || '', told: d.told[n] === undefined ? null : report(d, d.told[n]) }; for (const k of KEYS) c[k] = d[k][n];
+  const k = road.kind === 'sr' ? road.k : D.main.k[i] - 1; c.sheets = { [c.has]: sheet(d, c.has, k), [c.lacks]: sheet(d, c.lacks, k) }; return c;
 }
+// NCDOT's books of county maps, open at the county's page
+export const MAPS = 'https://xfer.services.ncdot.gov/imgdot/DOTCountyMaps/historic/';
+const sheet = (d, y, k) => { const m = d.maps[y], p = m?.[2][k]; return p ? { t: `The map (${m[1]}\u00a0MB\u00a0PDF)`, href: `${MAPS}${m[0]}#page=${p}` } : null; };
 // the State Highway Commission's own magazine and newsletter, 1946 to 1968: news of particular roads
 const report = (d, n) => { const [routes, at, y, when, t, issue, item] = d.news[n]; return { n, routes, at, y, when: when || `${y}`, t, src: { t: issue, href: `https://archive.org/details/${item}` }, key: `news ${n}`, extra: true }; };
 export function reports(d, road) { // the news of one route, for its full story; the same words are never told twice
@@ -25,18 +29,24 @@ export function moment(c, road, y, built = []) {
   const m = {
     b: [`About ${y}`, 'Built, going by its bridges.'], o: [`${y}`, () => `The state puts ${road.name} on this new road, by an ordinance of ${day(c.note)}.`], h: [/\ds?$/.test(c.note) ? '1950s' : `${y}`, `${c.note}.`],
     n: [`About ${y}`, 'Added to the state’s roads, going by the SR numbers next to it.'], l: [`About ${y}`, 'Built, going by the houses on it.'], m: [`${c.missing} to ${c.seen}`, 'Built somewhere in these years, going by old maps.'],
-    s: [`By ${y}`, 'On a map by now, the first one we have that shows it.'], a: [`After ${c.missing}`, 'Built after the last map we have, which leaves it out.'], r: [`${y}`, `The state road board adds it to the system in ${c.note}.`]
+    c: [c.lacks && c.has ? `${c.lacks} to ${c.has}` : c.has ? `By ${c.has}` : c.lacks ? `After ${c.lacks}` : `About ${y}`, road.kind === 'sr' ? 'The state takes it on, going by its own county maps.' : 'The road is built along this line, going by the state’s county maps.'], k: ['1931', 'The state takes over the county roads in July, and this was one of them. It is a light line on the county survey of 1930, which draws state highways heavy.'],
+    v: ['By 1930', `Already a state highway, on the survey the state made of every county’s roads.`],
+    w: [`About ${y}`, () => `The state takes it on about when ${c.note} joins, the road it comes off of.`],
+    s: [`By ${y}`, 'On a map by now, the first one we have that shows it.'], a: [`After ${c.missing}`, 'Built after the last map we have, which leaves it out.'], r: [`${y}`, `The state road board adds it to the system in ${c.note}${c.sub ? `, with ${c.sub}` : ''}.`]
   }[c.why];
   return m ? { y, when: m[0], t: typeof m[1] === 'function' ? m[1]() : m[1], key: `clue ${y}` } : null;
 }
 
 // the list in the pop-up: a year and what it shows, oldest first
 export function facts(c, road, built) {
-  const told = new Set(), out = [...built].sort((a, b) => a.y - b.y).map(p => [p.y, p.st === 'by' ? `By ${p.y}` : p.y, `${sentence(p)}.${p.route && !told.has(p.route) && told.add(p.route) ? ` It is Route ${p.route} then.` : ''}`]), add = (y, t) => y && out.push([y, y, t]);
+  const told = new Set(), out = [...built].sort((a, b) => a.y - b.y).map(p => [p.y, p.st === 'by' ? `By ${p.y}` : p.y, `${sentence(p)}.${p.route && !told.has(p.route) && told.add(p.route) ? ` It is Route ${p.route} then.` : ''}`]), add = (y, t, src) => y && out.push([y, y, t, src]);
   if (c) {
     if (c.missing) { add(c.missing, 'Not on the USGS map yet.'); add(c.seen, 'On the USGS map.'); }
     else if (c.part) { add(c.part, 'Part of it is on the USGS map.'); add(c.seen, 'All of it, or nearly, is on the map.'); }
     else add(c.seen, 'On the USGS map.');
+    if (c.lacks) add(c.lacks, c.lacks === 1930 ? 'Not on the survey the state made of every county’s roads.' : road.kind === 'sr' ? 'Not one of the state’s roads yet, going by its county map.' : 'The state’s county map has no road along this line yet.', c.sheets[c.lacks]);
+    if (c.has === 1930) add(1930, road.kind === 'sr' ? 'On the county road survey the state made the year before the takeover.' : c.why === 'k' ? 'A county road, on the survey the state made the year before the takeover.' : 'A state highway by now, on the state’s survey of every road in the county.', c.sheets[1930]); else if (c.has) add(c.has, road.kind === 'sr' ? 'One of the state’s roads, going by its county map.' : 'On the state’s county map.', c.sheets[c.has]);
+    if (c.why === 'w') add(c.y, `The road it comes off of, ${c.note}, joins the system.`);
     if (c.why === 'h') out.push([c.y, /\ds?$/.test(c.note) ? '1950s' : c.y, `${c.note}.`]);
     if (c.told) out.push([c.told.y, c.told.when, 'In the state’s own road news:', c.told.src]);
     if (c.why === 'o') add(+c.note.slice(0, 4), `A state ordinance of ${day(c.note, false)} puts ${road.name} on it.`);
@@ -45,7 +55,7 @@ export function facts(c, road, built) {
   }
   return out.sort((a, b) => a[0] - b[0]);
 }
-const LAST = { b: y => `It is drawn from ${y}, like its bridges.`, o: () => '', h: () => '', n: y => `It is drawn from ${y}, like the roads numbered next to it.`, l: y => `It is drawn from ${y}, when the houses start.`, m: y => `It is drawn from ${y}, about halfway between the two maps.`, s: y => `It is drawn from ${y}, the first map that shows it.`, a: y => `It is drawn from ${y}, the year after that map.`, r: () => '', g: y => `It is drawn from ${y}, going by the state’s own report.`, p: y => `It is drawn from ${y}, when the state worked on it.` };
+const LAST = { c: y => `No record gives the year, so it is drawn from ${y}.`, k: () => '', v: () => 'The survey does not say since when, so it is drawn from 1930.', w: y => `It is drawn from ${y}, like that road.`, b: y => `It is drawn from ${y}, like its bridges.`, o: () => '', h: () => '', n: y => `It is drawn from ${y}, like the roads numbered next to it.`, l: y => `It is drawn from ${y}, when the houses start.`, m: y => `It is drawn from ${y}, about halfway between the two maps.`, s: y => `It is drawn from ${y}, the first map that shows it.`, a: y => `It is drawn from ${y}, the year after that map.`, r: () => '', g: y => `It is drawn from ${y}, going by the state’s own report.`, p: y => `It is drawn from ${y}, when the state worked on it.` };
 export const because = (c, y) => LAST[c.why]?.(y);
 
 // --- the state's own reports of 1922, 1924 and 1926, which list the road projects county by county ---

@@ -1,6 +1,6 @@
 // The search box: roads by number or name, crossings, towns, counties, landmarks, ZIP codes, coordinates and street addresses.
 // Everything but addresses is looked up in the page's own files. Addresses go to the state's public lookup at NC OneMap.
-import { $, el, S, D, app, COUNTIES, END, say, store, back, names, places, rings, loaded, unitAt, townNear, boxOf, boxOfCounty } from './core.js';
+import { $, el, S, D, app, COUNTIES, END, say, store, back, names, places, rings, trails, loaded, unitAt, townNear, boxOf, boxOfCounty } from './core.js';
 import { toPlane } from './geo.js';
 import { shield } from './shield.js';
 import { route, secondary } from './stories.js';
@@ -8,7 +8,7 @@ import { pick } from './card.js';
 
 const ICON = {
   town: '<circle cx="12" cy="12" r="6" fill="var(--town)" stroke="#14171a" stroke-width="1.5"/>', county: '<path d="M4 6l7-1 9 2-1 6-3 6-8-1-4-5z"/>', place: '<path d="M12 21c-1-4-6-6-6-11a6 6 0 0112 0c0 5-5 7-6 11z"/><circle cx="12" cy="10" r="1.6"/>',
-  home: '<path d="M4 11l8-7 8 7M6 10v9h12v-9"/>', cross: '<path d="M8 3v18M16 3v18M3 8h18M3 16h18"/>', past: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l4 2"/>', me: '<circle cx="12" cy="12" r="5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'
+  home: '<path d="M4 11l8-7 8 7M6 10v9h12v-9"/>', cross: '<path d="M8 3v18M16 3v18M3 8h18M3 16h18"/>', past: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l4 2"/>', trail: '<path d="M4 19c8-1 3-8 9-9s4-5 7-6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray=".1 4.4"/>', me: '<circle cx="12" cy="12" r="5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'
 };
 const icon = k => { const s = el('span', { className: 'icon', innerHTML: `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ICON.place}</svg>` }); return s; };
 const KINDS = { c: 'Church', s: 'School', g: 'Cemetery', l: 'Lake', m: 'Mountain', p: 'Park', d: 'Dam', a: 'Airport', i: 'Island', h: 'Hospital', b: 'Bay', w: 'Mountain gap', r: 'Bridge', f: 'Waterfall', e: 'Beach', o: 'Forest', u: 'Harbor', T: 'Trail', v: 'Tunnel', y: 'College', n: 'Mine', q: 'Swamp', H: 'Historic district', t: 'Community', z: 'ZIP code' };
@@ -35,7 +35,7 @@ function ready() {
     const streets = await likened(d.s), by = new Map(), of = new Map(); // pieces by road, and roads by street name
     await slices(d.num.length, (a, b) => { for (; a < b; a++) { const key = d.num[a] * 1000 + d.k[a], g = by.get(key), s = d.n[a]; g ? g.push(a) : by.set(key, [a]); if (s) (of.get(s) || of.set(s, new Set()).get(s)).add(key); } }, 12000);
     index.streets = streets; index.roads = by; index.byStreet = of;
-  }), app.main, rings()])
+  }), app.main, rings(), trails()])
     .then(r => { if (r.some(k => k.status === 'rejected')) { wanted = null; } if (document.activeElement === $('#q')) search($('#q').value); });
 }
 
@@ -76,6 +76,7 @@ function placesLike(q, out, pl) {
   const words = split(q), name = q.replace(/ nc$/, ''), wn = split(name);
   if (!pl) { index.towns.forEach((n, i) => { const v = score(n, name, wn), t = D.towns[i]; if (v) out.push({ v: v + 14 + Math.log10(1 + t.p.at(-1)) * 5, t: t.n, n: `Town, ${t.c} County`, icon: 'town', act: { k: 'town', v: t.n } }); });
     COUNTIES.forEach((c, i) => { const v = Math.max(score(index.counties[i], name, wn), score(`${index.counties[i]} co`, name, wn)); if (v) out.push({ v: v + 22, t: `${c} County`, n: 'County', icon: 'county', act: { k: 'county', v: c } }); }); }
+  if (!pl) for (const t of D.trails || []) { const v = score(alike(t.n), name, wn); if (v) out.push({ v: v + 16, t: t.n, n: `${t.k === 'trail' ? 'Old trail' : 'Old road'}, ${t.when[0].toLowerCase()}${t.when.slice(1)}`, icon: 'trail', act: { k: 'trail', v: t.n } }); }
   if (!index.places || q.length < 2) return; const d = loaded('places.json');
   index.places.forEach((n, i) => {
     const v = score(n, name, wn); if (!v) return; const x = d.xy[i * 2], y = d.xy[i * 2 + 1], k = d.c.charCodeAt(i) - 41, kind = d.k[i], size = d.p.charCodeAt(i) - 48; if (pl && !near(pl, x, y, k)) return;
@@ -184,10 +185,12 @@ export async function go(a) {
     pick({ road: r, T: S.end }); await still(); map.fit(boxOf(r.net, ids), 900, zoom(30));
   } else if (a.k === 'town') { const t = D.towns.find(t => t.n === a.v); await show(t.at, 110 + Math.sqrt(t.p.at(-1)) * .3); pick({ town: t, T: S.time }, t.at); }
   else if (a.k === 'county') { await rings().catch(() => {}); const k = COUNTIES.indexOf(a.v), r = boxOfCounty(k); map.fit(r, 900); pick({ unit: unitAt((r[0] + r[2]) / 2, (r[1] + r[3]) / 2) || D.counties.units.filter(u => u.n === a.v).at(-1), T: S.time }); }
+  else if (a.k === 'trail') { const t = (await trails()).trails.find(t => t.n === a.v); if (!t) return; if (t.y >= S.time) app.set(t.y); pick({ trail: t, T: S.time }); await still(); app.map.fit(around(t.xy), 900); }
   else if (a.k === 'pin') { await show(a.v, a.ft || 60); pick({ pin: a.v, t: a.t, n: a.n }); }
   else if (a.k === 'address') { try { const xy = await locate(a); await show(xy, 22); pick({ pin: xy, t: a.t, n: a.n }); } catch { say('The address lookup did not answer. Try it again.'); } }
   else if (a.k === 'me') me();
 }
+const around = lines => { const r = [1e9, 1e9, -1e9, -1e9]; for (const a of lines) for (let i = 0; i < a.length; i += 2) { r[0] = Math.min(r[0], a[i]); r[1] = Math.min(r[1], a[i + 1]); r[2] = Math.max(r[2], a[i]); r[3] = Math.max(r[3], a[i + 1]); } return r; };
 const inRoute = (r, i) => (r.set ||= new Set(r.ids)).has(i);
 const still = () => new Promise(requestAnimationFrame);
 async function latest(r) { if (r.ids.every(i => r.net.year[i] >= S.time)) app.set(END - 1); } // don't land on a year before the road was there

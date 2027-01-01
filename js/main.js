@@ -3,7 +3,7 @@ import { toPlane, toLonLat } from './geo.js';
 import { Net } from './net.js';
 import { tasks } from './build.js';
 import { createMap, DENSITY } from './map.js';
-import { $, $$, el, num, DESK, CALM, FIRST, TAKEOVER, COUNTIES, S, D, app, year, hear, busy, say, json, pull, work, here, made, homes, showBridges, bridges, back, names, rings, fine, loaded, unitAt, boxOf } from './core.js';
+import { $, $$, el, num, DESK, CALM, FIRST, TAKEOVER, COUNTIES, S, D, app, year, hear, busy, say, json, pull, work, here, made, homes, showBridges, bridges, back, names, rings, trails, fine, loaded, unitAt, boxOf } from './core.js';
 import { stories, route, secondary } from './stories.js';
 import { clues } from './clues.js';
 import { pick, follow, covered, mark as part } from './card.js';
@@ -33,7 +33,7 @@ function readTowns(list) {
 // The first picture comes from one small file. Everything else follows in the order it is likely to be wanted, none of it holding up the map.
 async function start() {
   const d = await json('start.json'), add = Array.from({ length: 2028 }, () => [0, 0, 0]); for (const [y, ...m] of d.add) add[y] = m.map(v => v / 100);
-  Object.assign(D, { q: d.q, base: d.base, rail: d.rail, counties: { arcs: d.arcs, units: d.units, state: d.state }, towns: readTowns(d.towns), miles: new Map(d.miles.map(r => [r[0], r])), dates: d.dates, add, sr: d.sr });
+  Object.assign(D, { q: d.q, base: d.base, rail: d.rail, counties: { arcs: d.arcs, units: d.units, state: d.state }, towns: readTowns(d.towns), miles: new Map(d.miles.map(r => [r[0], r])), dates: d.dates, add, sr: d.sr, guess: new Map(d.guess.map(([y, ...m]) => [y, m.map(v => v / 100)])) });
   D.marks = d.marks.m.map(([n, c, y, h, x, y0, len]) => ({ n: d.marks.n[n].replace(/ ([EW])$/, '$1'), c, y, h, x, y0, len }));
   app.map = map = createMap($('#stage'), S, D, { wake, tap, touch, hover, moved, covered, drawn: follow, colors: (...c) => { paper = c; tinted(); } });
   map.painter.addNet('first', new Net(tasks.first(d.roads))); map.colors();
@@ -93,7 +93,7 @@ function miles(y) { // NCDOT's year-end figure, or the last one before it
 }
 const drawn = (y, c) => { let s = 0; for (let k = 0; k <= y; k++) s += D.add[k][c]; return s; };
 function tell() {
-  const y = year();
+  const y = year(); if ((y < 1921 || S.on.trails) && !D.trails) trails().catch(() => {});
   $('#grip').style.left = place(S.time) * 100 + '%';
   const now = [y, S.compare, S.playing].join(); if (told === now) return; told = now;
   $('#sign').textContent = $('#s-year').textContent = y;
@@ -110,10 +110,11 @@ function tell() {
 function words(y) {
   const d = D.dates.filter(d => d.y <= y).at(-1); if (S.playing) return `${d.y}: ${d.t}`; // while it runs, one line at a time to read
   if (y - d.y <= (y < 1840 ? 25 : y < 1920 ? 12 : 0)) return d.y === y ? d.t : `${d.y}: ${d.t}`;
-  if (y < 1921) { const n = map.alive(y + 1).length, r = D.rail.reduce((s, k) => s + (k.y <= y ? k.m : 0), 0); return r ? `${n} counties and about ${num(r)} miles of railroad. The state had no road system of its own until 1921.` : `${n} ${n === 1 ? 'county' : 'counties'}. The state had no road system of its own until 1921.`; }
-  const a = D.add[y], b = D.sr.added[y] || 0, list = [[a[0], 'Interstate'], [a[1], 'US route'], [a[2], 'NC route'], [b, 'secondary road']].filter(k => k[0] >= .5);
-  if (y === S.end - 1 && !S.playing) return `Every road on the state system, drawn in the year it was built or joined. Tap a road for its story, or press play.`;
-  return list.length ? `On file for ${y}: ${list.map(([n, t]) => `${num(n)} ${Math.round(n) === 1 ? 'mile' : 'miles'} of ${t}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : `Nothing on file for ${y}.`;
+  if (y < 1921) { const n = map.alive(y + 1).length, r = D.rail.reduce((s, k) => s + (k.y <= y ? k.m : 0), 0); return `${r ? `${n} counties and about ${num(r)} miles of railroad` : `${n} ${n === 1 ? 'county' : 'counties'}`}. ${y < 1870 ? 'Dotted lines are Indian trails and dashed ones wagon roads, about where they ran. Tap one.' : 'The state had no road system of its own until 1921.'}`; }
+  if (y === S.end - 1) return `Every road on the state system, drawn in the year it was built or joined. Tap a road for its story, or press play.`;
+  const g = D.guess.get(y) || [0, 0, 0, 0], a = [...D.add[y], D.sr.added[y] || 0], list = ['Interstate', 'US route', 'NC route', 'secondary road'].map((t, c) => [a[c] - g[c], t]).filter(k => k[0] >= .5), more = g.reduce((s, v) => s + v, 0);
+  const miles = n => `${num(n)} ${Math.round(n) === 1 ? 'mile' : 'miles'}`;
+  return (list.length ? `On file for ${y}: ${list.map(([n, t], i) => `${i ? num(n) : miles(n)} of ${t}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : `Nothing on file for ${y}.`) + (more >= .5 ? ` ${list.length ? `${num(more)} more ${Math.round(more) === 1 ? 'goes' : 'go'}` : `${miles(more)} ${Math.round(more) === 1 ? 'goes' : 'go'}`} by other clues.` : '');
 }
 // --- the slider and the chart over it ----------------------------------------------------------------------------------------
 function track() {
@@ -149,6 +150,7 @@ function layers() {
     ['undated', 'Roads with no date on file', 'Drawn from a stand-in year', '<svg viewBox="0 0 38 22" aria-hidden="true"><text x="19" y="17" text-anchor="middle" font-size="17" font-weight="750" fill="var(--soft)" stroke="none">?</text></svg>'],
     ['plan', 'Planned roads', 'Not built, shown at 2026', '<svg viewBox="0 0 38 22" aria-hidden="true"><path d="M1 16C10 15 12 7 20 8s10 1 17-3" fill="none" stroke="var(--plan)" stroke-width="2.6" stroke-dasharray="7 4"/></svg>'],
     ['bridges', 'Bridges and large culverts', 'By year built', '<svg viewBox="0 0 38 22" aria-hidden="true"><path d="M8 8h6v6H8zM24 8h6v6h-6z" fill="var(--bridge)" stroke="none"/></svg>'],
+    ['trails', 'Old trails and wagon roads', 'On by themselves before 1921', '<svg viewBox="0 0 38 22" aria-hidden="true"><path d="M2 16C10 15 12 7 20 8s10 1 16-3" fill="none" stroke="var(--trail)" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 5.6"/></svg>'],
     ['rail', 'Railroads', 'To 1911', '<svg viewBox="0 0 38 22" aria-hidden="true"><path d="M1 11h36" stroke="var(--rail)" stroke-width="1.6"/><path d="M5 7v8M12 7v8M19 7v8M26 7v8M33 7v8" stroke="var(--rail)" stroke-width="1.4"/></svg>'],
     ['People'],
     ['towns', 'Towns', 'From the year incorporated, sized by population', '<svg viewBox="0 0 38 22" aria-hidden="true"><g fill="var(--town)" stroke="#14171a"><circle cx="13" cy="11" r="8"/><circle cx="29" cy="12" r="4"/></g></svg>'],
@@ -166,7 +168,7 @@ function layers() {
     if (id === 'people') box.append(el('div', { id: 'ramp', className: 'ramp', hidden: true, innerHTML: DENSITY.map((n, i) => `<span><i style="background:var(--d${i})"></i>${i < DENSITY.length - 1 ? n : ''}</span>`).join('') }));
     input.addEventListener('change', async () => {
       S.on[id] = input.checked; if (id === 'people') $('#ramp').hidden = !input.checked;
-      if (input.checked && (id === 'people' ? !D.counties.pop : (id === 'homes' || id === 'bridges') && !map.painter.dots.has(id))) { busy(`Loading the ${id}`); try { await { homes, people: rings, bridges: showBridges }[id](); } catch { S.on[id] = input.checked = false; busy(''); hear(`The ${id} did not load.`); return; } busy(''); }
+      if (input.checked && (id === 'people' ? !D.counties.pop : id === 'trails' ? !D.trails : (id === 'homes' || id === 'bridges') && !map.painter.dots.has(id))) { busy(`Loading the ${id}`); try { await { homes, people: rings, bridges: showBridges, trails }[id](); } catch { S.on[id] = input.checked = false; busy(''); hear(`The ${id} did not load.`); return; } busy(''); }
       map.ask(); link();
     });
   }
@@ -210,6 +212,7 @@ async function tap(x, y, px) {
     return pick({ [hit.back ? 'back' : 'main']: hit.i, T, also: also.filter((n, i) => (n.n || n) !== me && also.findIndex(k => (k.n || k) === (n.n || n)) === i) }, [hit.x, hit.y]);
   }
   if (telling) return; if (town) return pick({ town, T }, town.at);
+  if (D.trails && (on.trails || T <= 1921)) { const r = nearLine(D.trails.filter(t => t.y < T).flatMap(t => t.xy.map(xy => ({ t, xy }))), x, y, px * ft); if (r) return pick({ trail: r.t, T }, [x, y]); }
   if (on.rail) { const r = nearLine(D.rail.filter(r => r.y < T), x, y, px * ft); if (r) return pick({ rail: r, T }, [x, y]); }
   if (S.pick) return pick(null); // the first tap off a road closes what is open; the next one asks about the county
   try { await rings(); } catch { return; } if (my !== taps) return; const u = unitAt(x, y, T); pick(u ? { unit: u, T } : null, [x, y]);
@@ -306,6 +309,6 @@ function keep() {
 const opening = () => S.playing && S.speed > 3 && S.speed < 4; // the run from 1921 to today that greets a first visit
 addEventListener('pointerdown', e => { if (!opening()) return; if (e.target.closest('#bar, #tools, #side')) play(false); else if (e.target.closest('#find, #me')) set(S.end - 1); }, true); // it steps aside
 
-Object.assign(app, { back, divide, before: old.before, set, play, panel, table, link, tell, tale, ticks, clear() { panel(null); if (!$('#table').hidden && !DESK.matches) table(false); if (S.before) old.leave(false); if (S.compare) compare(false); if (told_()) leave(false); } });
+Object.assign(app, { layer(id) { const box = $(`#l-${id}`); if (box && !box.checked) box.click(); }, back, divide, before: old.before, set, play, panel, table, link, tell, tale, ticks, clear() { panel(null); if (!$('#table').hidden && !DESK.matches) table(false); if (S.before) old.leave(false); if (S.compare) compare(false); if (told_()) leave(false); } });
 start().catch(e => { console.error(e); busy('The map data did not load. Reload the page to try again.'); });
 window.__map = { S, D, set, play, pick, tale, app, under, get map() { return map; } }; // for the tests

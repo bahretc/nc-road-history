@@ -9,27 +9,75 @@ This is how the evidence on their age was put together. It is evidence, not a da
 | | Miles |
 | --- | --- |
 | No date on file | 22,600 |
-| Something found that bears on the age | 22,400 |
-| Already on the first good map of the area | 21,000 |
-| On a map by 1955 | 13,400 |
-| Missing from an old map, so built later | 1,050 |
-| Given a better year than the stand-in | 1,900 |
+| Secondary roads among them | 11,000 |
+| of those, on the state's survey of 1930, the year before it took over the county roads | 8,700 |
+| of those, on the state's county maps by 1936 | 9,700 |
+| US and NC routes among them | 11,500 |
+| of those, state highways on the survey of 1930 | 7,100 |
+| of those, still county roads on the survey of 1930 | 1,700 |
+| Given a later year than 1931 | 2,350 |
 
-The 1,900 miles by where the year comes from: SR numbers next to it 470, state projects of the 1920s 410, the state's magazine and newsletter 320, bridges 250, halfway between two maps 160, published histories 90, ordinances 80, the last or first map 95, houses 30.
+So the takeover of 1931 is the right year for about 90% of the undated secondary roads.
 
-## The sources
+Where the later years come from:
 
-**Old maps.** Every detailed USGS map of North Carolina (2,151 different ones) and 14 Army maps at 1:250,000 from the 1950s. A program followed each undated road across each map and looked for road ink on the road's own line, next to the same measure a little to each side. Before it was used on undated roads it was tried on roads whose age is known:
+| | Secondary, miles | US and NC, miles |
+| --- | --- | --- |
+| The state's county maps | 910 | 400 |
+| The state's own road news | | 320 |
+| Bridges | | 260 |
+| Petitions to the road board | 100 | |
+| SR numbers next to it | 95 | |
+| Ordinances | | 80 |
+| Two USGS maps, one without it and a later one with it | | 60 |
+| The road it comes off of | 55 | |
+| Published histories | | 50 |
+| Houses | 20 | |
+
+Three things change the stand-in year without going past 1931. US and NC routes that were still county roads on the survey are drawn from 1931 (1,700 miles). NC routes that got their number later but were state highways on the survey are drawn from 1930 (1,500). About 400 miles take the year of a state project of the 1920s.
+
+## The state's county maps
+
+NCDOT keeps its old county maps online, [13 books from 1930 to 2020](https://xfer.services.ncdot.gov/imgdot/DOTCountyMaps/historic/). The first is the North Carolina County Road Survey of 1930, made by the Highway Commission with the State Tax Commission and the U.S. Bureau of Public Roads. It has every county road in all 100 counties, with the state highways in heavier lines.
+
+Eleven of the books were used: 1930, 1936, 1944, 1949, 1953, 1957, 1962, 1968, 1980, 1990 and 2000. Each county's page was lined up with today's roads. A program then followed each road across each page, measured the ink under its line next to the same measure a little to each side, and looked for a line of the same shape nearby. What counts as a road was learned from the roads that do have dates, with every county and every length of road given the same weight. `pipeline/county_maps.json` has the page each county is on, and the pop-up links to it.
+
+How far to trust it:
+
+- 80 undated roads were judged by eye on the survey and the later maps. Those judgments were used to set the reading right. An earlier version had put only half of the undated secondary miles on the survey, and this is what showed it was wrong.
+- 36 more were picked at random afterward, most of them from the roads given a later year, and judged by eye without knowing that year. 30 were clear enough to judge. The year was within 5 years of what the maps show for 24 of them, and within 10 for 28.
+- 260 long stretches of US and NC route, 1,900 miles, that seemed to be missing from the early maps were looked at one at a time. About 390 miles of them really were. For 340 miles it was not possible to tell, and those keep the stand-in year.
+- State highway or county road goes by how wide the line on the survey is. On the roads the state built in the 1920s, which were state highways for certain, 86% of the miles read that way, 9% read as county roads and 5% as nothing. Where the state's reports say it built the road, the reading is not used.
+
+The survey pages for Chatham, Clay and Dare don't line up, and neither do a few later ones, so nothing is said from those. The year is the one on NCDOT's book. A single page can be a year or two older.
+
+## Why roads joined when they did
+
+On July 1, 1931 the state took every county road in the state, about 47,000 miles, because the counties could no longer pay for them ([G.S. 136-51](https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_136/GS_136-51.html)). After that a road had to be added one at a time. The pop-up of a secondary road gives the rule in force in the year it is drawn. That is the rule of the time, not something on file for that road.
+
+- **1932 to 1941.** People asked the county commissioners, and the commissioners asked the state ([G.S. 136-62](https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_136/GS_136-62.html)). By 1936 the state had added 2,054 miles to the county road system, says the Commission's report of that year.
+- **1942 to 1945.** The highway chairman said no roads would be added until the war was over (Franklin Times, April 17, 1942).
+- **1946 to 1949.** Petitions again, with a yearly limit for each county, 7½ miles in Duplin, and at least four families to the mile (Wallace Enterprise, September 12, 1949).
+- **1950 on.** The state doubled what it took on, from 750 to 1,500 miles a year (Journal-Patriot, June 15, 1950).
+- **1957 on.** A street in a subdivision had to be paved first (Taylorsville Times, October 24, 1957).
+- **The 1960s.** Four homes, or five to the mile on a longer road, and a 60-foot right of way (Yancey Record, July 28, 1966).
+- **October 1975 on.** Developers build public streets to the state's standards, and the state takes them over on petition ([G.S. 136-102.6](https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_136/GS_136-102.6.html)).
+
+## The other sources
+
+**USGS maps.** Every detailed USGS map of North Carolina (2,151 different ones) and 14 Army maps at 1:250,000 from the 1950s, read the same way. It was first tried on roads whose age is known:
 
 - Roads from the 1931 takeover were found 96 to 97% of the time on 1:24,000 maps from the 1950s on.
 - Road shapes put down in the wrong place still seemed to fit 2 to 3% of the time.
 - Old roads were wrongly called missing 1 to 2% of the time.
 
-A road counts as built later only if a map leaves it out while drawing the old roads around it. One weak reading alone is not used.
+A road counts as built later only if a map leaves it out while drawing the old roads around it. One weak reading alone is not used. Where a USGS map and a county map disagree, the USGS map wins, since it is drawn much larger.
 
-**The State Highway Commission's own news.** *North Carolina Highways & Public Works* (1945 to 1948) and *North Carolina Roadways* (1950 to 1973), read by route and place, for openings, contracts and work under way. `pipeline/news.csv` has 114 of them with the issue and a link. 84 tell of new road on a route with no date there, and for 73 of those the old maps, read on their own, already showed a stretch at that place that came later and in the right years.
+**The State Highway Commission's own news.** *North Carolina Highways & Public Works* (1945 to 1948) and *North Carolina Roadways* (1950 to 1973), read by route and place, for openings, contracts and work under way. `pipeline/news.csv` has 114 of them with the issue and a link. 84 tell of new road on a route with no date there, and for 73 of those the USGS maps, read on their own, already showed a stretch at that place that came later and in the right years.
 
 **The Commission's reports of 1922, 1924 and 1926.** They list the first state projects county by county. 240 of them, about 2,400 miles, could be placed on today's roads by their ends and their length. They are in `pipeline/projects.csv` and `pipeline/project_roads.csv`.
+
+**Petitions.** NCDOT's road file has a road board petition number on about 130 miles of undated secondary road. On roads that have a date, the year of the petition and the date agree within a year 95% of the time. The board's minutes are in the state's web archive back to 1996.
 
 **Ordinances.** NCDOT's route change files from 1961 on, 220 of 258. The other 38 are listed but not on the server.
 
@@ -37,13 +85,25 @@ A road counts as built later only if a map leaves it out while drawing the old r
 
 **SR numbers.** Counties gave out secondary road numbers in batches. Where at least 7 of the 12 nearest numbers have dates within 6 years of each other, a road's own date falls within 3 years of the middle one 93 to 95% of the time (tried on roads that have dates).
 
-**Houses.** Tax records in 30 counties give the year each building was built. The early ones on a new street come about 3 years before NCDOT's date.
+**The road it comes off of.** A road whose only way out is a road that came in 1975 did not come in before that. On roads with dates this holds 98% of the time up to 1950 and 91 to 95% after.
 
-**Road board minutes.** The Board of Transportation's minutes for 2024 to 2026 match four short pieces. Older minutes are not online.
+**Houses.** Tax records in 30 counties give the year each building was built. The early ones on a new street come about 3 years before NCDOT's date. The census count of homes by decade was one of the clues the program had.
+
+## Old trails and wagon roads
+
+`pipeline/trails.json` has 14 of them, with the source of each: the state's highway markers, W. E. Myer's *Indian Trails of the Southeast* (1928), NCpedia, and a 2006 study of the Cherokee removal by Brett Riggs and Lance Greene for the National Park Service. Eleven are rough lines that join the places the source names. The Unicoi Turnpike, the state road from Franklin to Murphy and the Army road over the Snowbirds follow the Army's survey of 1837, as the Park Service has mapped it. About 50 miles of today's state roads still run on those three, and their pop-ups say so.
+
+## Places that were tried and gave little
+
+- **Old newspapers.** DigitalNC's papers from 30 counties. They explain the rules, but a road is nearly always named for the people on it, so only two in Jackson County could be matched to today's numbers. The other counties have not been searched yet.
+- **County commissioners' minutes.** Petitions went through the commissioners, so this is where the rest of the answers are. [Gaston County](https://www.gastongov.com/952/Agendas-Minutes-Videos) has its minutes from 1879 to 2020 online for people to read. They are closed to programs, so they were not searched. Most counties' older minutes are at the State Archives in Raleigh.
+- **Family records.** The State Archives' Bible records and family histories tell about people, not roads. Court minutes of the 1800s name the overseer of each road and the neighbors who worked on it. Both can show that a road is older than the state's date, not when the state took it.
+
+If you know a year, add a line to `pipeline/overrides.csv` with the source. It wins over everything here.
 
 ## Which map goes under which road
 
-The Before view needs the opposite: for each stretch of highway, the last map that does not have it yet. `pipeline/oldmaps.json` holds the answers, by 7.5-minute cell. It was put together outside the build, from the same 2,151 maps and the same reading:
+The Before view needs the opposite: for each stretch of highway, the last map that does not have it yet. `pipeline/oldmaps.json` holds the answers, by 7.5-minute cell. It was put together outside the build, from the same 2,151 USGS maps and the same reading:
 
 - A map counts if it is older than the road and the reading says no line runs along it. Where the map is more than 15 years older, a doubtful reading in town streets or mountain contours was let through.
 - Maps with a purple update count as of the year of the update.
@@ -51,22 +111,15 @@ The Before view needs the opposite: for each stretch of highway, the last map th
 - That leaves 1,044 of 1,465 Interstate miles with a detailed map from before the road, dated 1903 to 2002, and 945 miles of US and NC routes. Elsewhere the page falls back on 16 Army maps at 1:250,000, dated 1946 to 1955.
 - Each sheet is moved by the shift that lines it up best with today's roads, 0 for most and up to 112 meters for a few of the oldest.
 
-## What could not be reached
-
-- The 1930 county road surveys and the 1936 to 1949 county highway maps at UNC. They are online to look at, but not for a program to read.
-- Most old newspapers. DigitalNC's newspaper site did not answer, and the Library of Congress search was too unreliable to depend on.
-- County commissioners' and road board minutes from before 2024.
-
-Someone with an afternoon at the State Archives could settle many of these roads. If you know a year, add a line to `pipeline/overrides.csv` with the source. It wins over everything here.
-
 ## The files
 
 `pipeline/clues.csv` has one line for each stretch of undated road: NCDOT's route ID and mileposts (October 2026), then
 
 | Column | |
 | --- | --- |
-| `seen`, `part` | The first map with nearly all of it, and the first with part of it |
-| `missing` | The last map that leaves it out |
+| `seen`, `part` | The first USGS map with nearly all of it, and the first with part of it |
+| `missing` | The last USGS map that leaves it out |
+| `county_map`, `county_missing` | The first of the state's county maps that has it, and the last that leaves it out |
 | `year`, `why` | A better year than the stand-in, and what it rests on |
 | `bridge`, `paved`, `houses`, `number` | When its bridges were built, when it was first paved, when the houses start, and what the SR numbers next to it say |
 | `news` | A line of `pipeline/news.csv` |

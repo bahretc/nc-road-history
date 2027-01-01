@@ -65,6 +65,8 @@ def main():
         lost = set(co["pop"][str(y)]) - have
         assert not lost, (y, lost)
     clues(r1, r2, read("clues.json"))
+    trails = read("trails.json")
+    assert trails["of"] == [len(r1["g"]), len(r2["year"])], "trails.json was made for other road pieces: run trails.py"
     stories({n for n in r1["route"]} | {n for w in r1["with"] for n in w.split(";") if n})
     print("all good")
 
@@ -81,6 +83,10 @@ def clues(r1, r2, c):
         c[k] = undo(c[k])
         assert len(c[k]) == n and all(not y or 1880 < y <= 2026 for y in c[k]), k
     assert len(c["why"]) == n and all(not m or not s or m < s for m, s in zip(c["missing"], c["seen"])), "missing from a map after one that shows it"
+    has, lacks = undo(c["has"]), undo(c["lacks"])
+    assert len(has) == len(lacks) == n and all(not a or not b or a > b for a, b in zip(has, lacks)), "a county map leaves a road out after an earlier one that has it"
+    assert all(not y or str(y) in c["maps"] for y in (*has, *lacks)) and all(len(m[2]) == 100 for m in c["maps"].values()), "a county map that is not in county_maps.json"
+    assert set(c["why"]) <= set(".ckvwbohnlmsargp"), "a reason the page has no words for"
     assert all(1919 < p[2] <= p[10] and p[3] in ("done", "by", "way") and p[0] in COUNTIES and p[6] > 0 for p in c["projects"])
     assert all(q < len(c["projects"]) for d in c["built"] for v in d.values() for q in v)
     told = {n for r in r1["route"] for n in [r]} | {n for w in r1["with"] for n in w.split(";") if n}

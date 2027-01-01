@@ -1,10 +1,11 @@
 // The pop-up for whatever was tapped or found: a road, a town, a bridge, a railroad, a county, or a searched place.
-import { $, el, S, D, app, DESK, COUNTIES, TAKEOVER, END, num, mi, plural, hear, names, bridges, rings, unitAt, townNear, boxOf } from './core.js';
+import { $, el, S, D, app, DESK, COUNTIES, TAKEOVER, END, num, mi, plural, hear, names, trails, CHEROKEE, bridges, rings, unitAt, townNear, boxOf } from './core.js';
 import { Net } from './net.js';
 import { toLonLat } from './geo.js';
 import { shield } from './shield.js';
 import { stories, route, secondary, summary, eventFor, meanwhile, mainOf, lengthOf, span } from './stories.js';
 import { clues, clue, facts, because, projects } from './clues.js';
+import { why } from './why.js';
 
 const CLASS = { i: 0, us: 1, nc: 2, sr: 3 };
 let turn = 0, spot = null, side = '', size = [340, 200];
@@ -31,7 +32,7 @@ export const tidy = t => t.replace(/\b(I|US|NC|SR)([- ])(?=\d)/g, (_, a, b) => b
 function whence(road, i, c) { // where a section's own year comes from; c is what else shows its age
   const h = road.net.how[i], y = road.net.year[i], none = c ? '' : 'This section has no date on file. ';
   if (c?.why !== '.' && because(c || {}, y) !== undefined) return because(c, y);
-  if (road.kind === 'sr') return h > 1 ? c ? 'It was most likely one of the county roads the state took over in 1931, so it is drawn from then.' : `${none}It is drawn from 1931, when the state took over the county roads.` : y === TAKEOVER ? 'On file from the end of 1930, just before the takeover.' : '';
+  if (road.kind === 'sr') return h > 1 ? c ? c.has === 1930 ? 'No date on file, but the survey of 1930 has it, so it came with the county roads in 1931.' : c.lacks === 1930 && c.has === 1936 ? 'The survey of 1930 leaves it out and the map of 1936 has it. NCDOT dates most roads like that to the takeover, so it is drawn from 1931.' : 'It was most likely one of the county roads the state took over in 1931, so it is drawn from then.' : `${none}It is drawn from 1931, when the state took over the county roads.` : y === TAKEOVER ? 'On file from the end of 1930, just before the takeover.' : '';
   const d = D.main, doc = d.doc[d.d[i]];
   if (h === 0) return `NCDOT’s file dates this section ${y}${doc ? `, project ${doc}` : ''}.`;
   if (h === 1) return 'That is a published opening date. NCDOT’s file has none here, or one that is years off.';
@@ -65,6 +66,9 @@ export function pick(what, at) {
     const i = what.bridge; bridges().then(b => { if (my !== turn) return; const xy = [b.xy[i * 2], b.xy[i * 2 + 1]]; S.pick = { at: xy }; show(b.on[i], [p('sub', `Over ${b.over[i]}`), p('', `Built in ${b.year[i]}.${b.len[i] ? ` ${num(b.len[i])} feet long.` : ''}`), nearby(...xy, what), p('foot', oldMaps(xy[0], xy[1], b.year[i]))], { at: xy }); });
   } else if (what.rail) {
     const r = what.rail; S.pick = { xy: D.rail.filter(k => k.n === r.n && k.y <= r.y).map(k => k.xy) }; show(r.n ? `${r.n} Railroad` : 'Railroad', [p('', `Running by ${r.y}, the date of the first map that shows this piece.`)], { at });
+  } else if (what.trail) { // an old trail or wagon road
+    const t = what.trail; S.pick = { xy: t.xy }; if (S.time > 1921 && !S.on.trails) app.layer?.('trails');
+    show(t.n, [p('sub', t.when), p('', tidy(t.t)), p('note', t.rough ? `A rough line. It joins the places the source names: ${[...new Set(t.by.map(b => b[0]))].filter(n => !/^The fork| line$/.test(n)).join(', ')}.` : 'This line is from the Army’s survey of 1837, as the National Park Service has mapped it. Some of today’s roads still run on it.'), p('foot', source({ t: t.s[0], href: t.s[1] }))], { at });
   } else if (what.unit) {
     const u = what.unit, T = what.T ?? S.time, y = app.map.census(T), n = app.map.people(u, T); S.pick = {};
     show(/Precinct/.test(u.n) ? u.n : `${u.n} County`, [p('sub', `${num(u.a)} square miles`), p('', `${n ? `${num(n)} people in ${y}, ${num(n / u.a)} to the square mile. ` : ''}These lines date from ${Math.floor(u.s)}${u.e < 9000 ? ` and changed in ${Math.floor(u.e + .01)}` : ''}.`)], { at });
@@ -100,13 +104,15 @@ async function road(what, at, my) {
     const n = await names().catch(() => null); if (my !== turn) return; if (!n) return show('Secondary road', [p('', 'Its number did not load. Tap it again to retry.')], { at });
     r = secondary(n, n.num[i], n.k[i]);
   }
-  if (!r) return; light(r); app.map.painter.dropNet('part'); if (i >= 0) mark(r.net, [i]); S.pick = { road: r, i, spot: at }; app.link();
-  const [st, cl] = await Promise.all([stories().catch(() => null), clues().catch(() => null)]); if (my !== turn) return;
+  if (!r) return; if (i < 0 && r.kind === 'sr') i = r.ids.reduce((a, b) => D.back.m[b] > D.back.m[a] ? b : a); // found by name: its longest section speaks for it
+  light(r); app.map.painter.dropNet('part'); if (i >= 0) mark(r.net, [i]); S.pick = { road: r, i, spot: at }; app.link();
+  const [st, cl, tr] = await Promise.all([stories().catch(() => null), clues().catch(() => null), i >= 0 && CHEROKEE.has(r.kind === 'sr' ? r.k : d.k[i] - 1) ? trails().catch(() => null) : null]); if (my !== turn) return;
   const s = st ? summary(r, st) : { lead: '', ev: [] }, k = i < 0 ? -1 : r.kind === 'sr' ? r.k : d.k[i] - 1, y = i < 0 || r.net.how[i] > 1 ? 0 : r.net.year[i], mid = i < 0 ? null : r.net.points(i), c = mid && [mid[(mid.length >> 2) * 2], mid[(mid.length >> 2) * 2 + 1]];
   // the year to show, and what happened to the road then
   const c1 = i >= 0 && r.net.how[i] > 1 ? clue(cl, r, i) : null, built = i >= 0 ? projects(cl, r, i) : [], proof = facts(c1, r, built);
   let e = i < 0 ? s.ev[0] : eventFor(r, s, i, c1, built);
-  if (r.kind === 'sr' && !e) e = y > TAKEOVER ? { y, t: 'Built here, or handed over to the state.' } : { y: TAKEOVER, t: `The state takes over the county roads, about 47,000 miles of them, and this ${y ? 'is' : 'was most likely'} one.` };
+  if (r.kind === 'sr' && !e) e = y > TAKEOVER ? { y, t: 'Built here, or handed over to the state.' } : { y: TAKEOVER, t: `The state takes over the county roads, about 47,000 miles of them, and this ${y ? 'is' : c1?.has === 1930 ? 'was' : 'was most likely'} one.` };
+  const reason = e && (r.kind === 'sr' ? why(e.y, r) : c1?.why === 'k' && e.y === TAKEOVER && why(TAKEOVER)), path = tr?.on[r.kind === 'sr' ? 1 : 0].get(i); // why it joined then, and the old trail under it
   e ||= { y: i < 0 ? TAKEOVER : r.net.year[i], t: 'The first year it is drawn on this map.' };
   const len = i < 0 ? 0 : (r.kind === 'sr' ? D.back : d).m[i] / 100, also = st ? meanwhile(st, e.y) : [], ys = span(r), up = mainOf(r), counties = r.kind === 'sr' ? 1 : new Set(r.ids.map(q => d.k[q])).size;
   const sub = p('sub'); if (r.street) sub.append(`${r.street}, `); if (k >= 0) sub.append(countyButton(COUNTIES[k], ...(at || c)), ...(len ? [`, ${mi(len)} in this section`] : [])); else sub.append(`${mi(lengthOf(r))} in ${counties > 1 ? `${counties} counties` : `${COUNTIES[r.kind === 'sr' ? r.k : d.k[r.ids[0]] - 1]} County`}`);
@@ -119,6 +125,8 @@ async function road(what, at, my) {
   show(r.name, [
     sub, s.lead && p('lead', tidy(opening(s.lead))),
     el('div', { className: 'then' }, el('b', { textContent: e.when || e.y }), p('', tidy(e.t))),
+    reason ? p('why', el('b', { textContent: 'Why then:' }), ' ', tidy(reason.t), ...(reason.src ? [' ', source(reason.src)] : [])) : null,
+    path ? p('why', el('b', { textContent: `Back in ${path.y}:` }), ' ', tidy(path.on), ' ', source({ t: path.s[0], href: path.s[1] })) : null,
     also.length ? el('div', { className: 'also' }, el('h3', { textContent: also[0].y === e.y ? `Also in ${e.y}` : `Also in ${also[0].y}` }), alsoList(also)) : null,
     el('div', { className: 'row' }, button('Full story', () => app.tale(r, { from: e }), { className: 'main' }), play, ...(was ? [button('What was here before', () => app.before(r, { spot: i >= 0 ? at || c : null }))] : [])),
     proof.length ? el('div', { className: 'proof' }, el('h3', { textContent: c1 ? 'No date on file. What shows its age' : 'In the state’s own reports' }), el('ol', {}, ...proof.map(([, y, t, src]) => el('li', {}, el('b', { textContent: y }), el('span', {}, tidy(t), ...(src ? [' ', source(src)] : [])))))) : null,

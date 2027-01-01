@@ -1,6 +1,7 @@
 // The story of a road: what the files in stories/ say about it, or, for a road with no story there, what the data says.
-import { D, END, TAKEOVER, COUNTIES, num, mi, plural, bridges, rings, townNear, boxOf, boxOfCounty, grow, NOWHERE } from './core.js';
-import { clues, clue, moment, projectEvents, reports } from './clues.js';
+import { D, END, TAKEOVER, COUNTIES, num, mi, plural, bridges, trails, CHEROKEE, rings, townNear, boxOf, boxOfCounty, grow, NOWHERE } from './core.js';
+import { clues, clue, moment, projectEvents, reports, MAPS } from './clues.js';
+import { why } from './why.js';
 
 const text = async f => { const r = await fetch(`stories/${f}.txt`); if (!r.ok) throw Error(`${f} ${r.status}`); return r.text(); };
 const plain = t => t.replace(/\r/g, '').replace(/^#.*\n?/gm, '');
@@ -86,13 +87,14 @@ function srLead(road) {
   return { lead: `A secondary road in ${COUNTIES[road.k]} County${t ? ` near ${t.n}` : ''}, ${mi(road.miles)} long${rough > whole * .95 ? ' and still unpaved' : rough > .1 ? `, with ${mi(rough)} still unpaved` : ''}.` };
 }
 export async function full(road, st) { // everything, for the long version
-  const s = summary(road, st), cl = await clues().catch(() => null); if (road.kind !== 'sr') return withRecords(road, s, cl);
-  const at = [road.k], c = COUNTIES[road.k], ev = projectEvents(cl, road, i => length(road.net, i)), add = (y, t, more) => ev.push({ y, when: String(y), t, at, ...more }), by = joined(road), pop = (await rings().catch(() => null))?.pop[1920]?.[c], late = guessed(road, cl), old = by.get(0) || 0;
+  const s = summary(road, st), cl = await clues().catch(() => null), older = await under(road); if (road.kind !== 'sr') { const w = withRecords(road, s, cl); return older.length ? { ...w, ev: [...w.ev, ...older].sort((a, b) => a.y - b.y) } : w; }
+  const told = new Set(), reason = y => { const w = y > TAKEOVER && why(y, road); if (!w || told.has(w.t)) return null; told.add(w.t); return w; }; // each reason once
+  const at = [road.k], c = COUNTIES[road.k], ev = [...projectEvents(cl, road, i => length(road.net, i)), ...older], add = (y, t, more) => ev.push({ y, when: String(y), t, at, ...more }), by = joined(road), pop = (await rings().catch(() => null))?.pop[1920]?.[c], late = guessed(road, cl), old = by.get(0) || 0, sure = road.ids.reduce((m, i) => m + (clue(cl, road, i)?.has === 1930 ? length(road.net, i) : 0), 0) > old * .8; // on the survey of 1930
   add(1921, `The state highway system begins, but only for main roads. The rest are left to the counties${pop ? `, and ${c} County has ${num(pop)} people to pay for them` : ''}.`);
-  add(TAKEOVER, `The state takes over the county roads in July, about 47,000 miles of them, to lift the cost off the counties in the Depression.${by.has(TAKEOVER) ? ' This road is one of them.' : old > .05 ? ' This road is most likely one of them.' : ''}`);
-  for (const [y, m] of [...by].filter(([y, m]) => y > TAKEOVER && (m >= .25 || m > road.miles * .3)).sort((a, b) => b[1] - a[1]).slice(0, 4)) add(y, `${m > road.miles * .9 ? 'This road is' : `${mi(m)} of this road ${m === 1 ? 'is' : 'are'}`} built, or handed over to the state.`);
-  for (const g of late) add(g.y, `${g.miles > road.miles * .9 ? '' : `${mi(g.miles)} of it: `}${g.t}`, { when: g.when, key: g.key });
-  for (const [y, t] of seen(road, cl)) add(y, t);
+  add(TAKEOVER, `The state takes over the county roads in July, about 47,000 miles of them, to lift the cost off the counties in the Depression.${by.has(TAKEOVER) || (old > .05 && sure) ? ' This road is one of them.' : old > .05 ? ' This road is most likely one of them.' : ''}`);
+  for (const [y, m] of [...by].filter(([y, m]) => y > TAKEOVER && (m >= .25 || m > road.miles * .3)).sort((a, b) => b[1] - a[1]).slice(0, 4)) { const w = reason(y); add(y, `${m > road.miles * .9 ? 'This road is' : `${mi(m)} of this road ${m === 1 ? 'is' : 'are'}`} built, or handed over to the state.${w ? ` ${w.t}` : ''}`, { src: w?.src }); }
+  for (const g of late) { const w = reason(g.y); add(g.y, `${g.miles > road.miles * .9 ? '' : `${mi(g.miles)} of it: `}${g.t}${w ? ` ${w.t}` : ''}`, { when: g.when, key: g.key, src: w?.src }); }
+  for (const [y, t, src] of seen(road, cl)) add(y, t, { src });
   add(1949, 'Voters approve $200 million to fix up and pave the old county roads. By 1953 the state has 15,000 more miles of pavement.');
   if (road.miles >= .5) add(1989, 'The Highway Trust Fund is set up. Part of the money is for paving about 10,000 miles of dirt road.');
   try {
@@ -103,15 +105,25 @@ export async function full(road, st) { // everything, for the long version
   return { ...s, ev: ev.sort((a, b) => a.y - b.y) };
 }
 
+// the old trail or wagon road that a road still runs on, where the Army surveyed them
+async function under(road) {
+  const k = i => road.kind === 'sr' ? road.k : D.main.k[i] - 1, ids = road.ids.filter(i => CHEROKEE.has(k(i))), tr = ids.length ? await trails().catch(() => null) : null, by = new Map();
+  for (const i of tr ? ids : []) { const t = tr.on[road.kind === 'sr' ? 1 : 0].get(i); if (t) by.set(t, (by.get(t) || new Set()).add(k(i))); }
+  return [...by].map(([t, at]) => ({ y: t.y, when: t.when, t: t.on, at: [...at], extra: true, src: { t: t.s[0], href: t.s[1] } }));
+}
+
+const BOOKS = { t: 'NCDOT’s old county maps', href: MAPS };
 // a secondary road with no date on file: the parts a clue dates, and what old maps and NCDOT's list of paving jobs add
 function guessed(road, cl) {
   const by = new Map(); for (const i of road.ids) { const c = road.net.how[i] === 2 && clue(cl, road, i), m = c && c.why !== 'p' && moment(c, road, road.net.year[i]); if (!m) continue; const g = by.get(m.key + m.t) || { ...m, miles: 0 }; g.miles += length(road.net, i); by.set(m.key + m.t, g); }
   return [...by.values()].sort((a, b) => b.miles - a.miles).slice(0, 3);
 }
 function seen(road, cl) {
-  const maps = new Map(), paved = new Map();
-  for (const i of road.ids) { const c = clue(cl, road, i); if (!c) continue; const m = length(road.net, i); if (c.seen) maps.set(c.seen, (maps.get(c.seen) || 0) + m); if (c.paved) paved.set(c.paved, (paved.get(c.paved) || 0) + m); }
+  const maps = new Map(), paved = new Map(), county = new Map(), not = new Map();
+  for (const i of road.ids) { const c = clue(cl, road, i); if (!c) continue; const m = length(road.net, i); if (c.seen) maps.set(c.seen, (maps.get(c.seen) || 0) + m); if (c.has) county.set(c.has, (county.get(c.has) || 0) + m); if (c.lacks) not.set(c.lacks, (not.get(c.lacks) || 0) + m); if (c.paved) paved.set(c.paved, (paved.get(c.paved) || 0) + m); }
   const out = [], y = Math.min(...maps.keys()); if (maps.size) out.push([y, maps.get(y) > road.miles * .8 ? 'It is on the USGS map from this year, so it was here by then.' : 'Part of it is on the USGS map from this year.']);
+  if (not.size) { const y = Math.max(...not.keys()); if (not.get(y) > road.miles * .8) out.push([y, 'The state’s county map leaves it out, so it is not one of the state’s roads yet.', BOOKS]); }
+  if (county.size) { const y = Math.min(...county.keys()), all = county.get(y) > road.miles * .8; out.push([y, y === 1930 ? `${all ? 'It' : 'Part of it'} is on the state’s survey of every county road, made the year before the takeover.` : `${all ? 'It' : 'Part of it'} is on the state’s county map from this year.`, BOOKS]); }
   for (const [y, m] of [...paved].sort((a, b) => b[1] - a[1]).slice(0, 2)) if (m > .1) out.push([y, m > road.miles * .8 ? 'It is paved for the first time.' : `${mi(m)} of it ${m === 1 ? 'is' : 'are'} paved for the first time.`]); return out;
 }
 // Interstate, US and NC routes: the state's 1920s projects, its own road news and its later ordinances go in with the published history
@@ -119,6 +131,12 @@ function withRecords(road, s, cl) {
   if (!cl) return s; const d = D.main, ev = [...projectEvents(cl, road, i => d.m[i] / 100), ...reports(cl, road)], by = new Map();
   for (const i of road.ids) { const c = road.net.how[i] === 2 && clue(cl, road, i); if (c?.why !== 'o') continue; const k = d.k[i] - 1, key = `${c.note} ${k}`, g = by.get(key) || { ...moment(c, road, road.net.year[i]), at: [k], extra: true, miles: 0 }; g.miles += d.m[i] / 100; by.set(key, g); }
   for (const g of by.values()) if (![...s.ev, ...ev].some(e => e.at.includes(g.at[0]) && Math.abs(e.y - g.y) < 2)) ev.push({ ...g, t: `The state puts ${road.name} on ${mi(g.miles)} of new road in ${COUNTIES[g.at[0]]} County${g.t.slice(g.t.indexOf(', by'))}` });
+  const moved = new Map(); for (const i of road.ids) { // built along a new line between two of the state's county maps
+    const c = road.net.how[i] === 2 && clue(cl, road, i); if (c?.why !== 'c' || !c.has || !c.lacks) continue; const k = d.k[i] - 1, key = `${c.lacks} ${c.has} ${k}`, g = moved.get(key) || { c, y: road.net.year[i], k, m: 0 }; g.m += d.m[i] / 100; moved.set(key, g); }
+  for (const { c, y, k, m } of moved.values()) if (m >= 1 && ![...s.ev, ...ev].some(e => e.at.includes(k) && !e.kin && e.y > c.lacks - 1 && e.y <= c.has + 1)) ev.push({ y, when: `${c.lacks} to ${c.has}`, at: [k], extra: true, t: `${mi(m)} of today’s ${road.name} in ${COUNTIES[k]} County ${m === 1 ? 'is' : 'are'} built. The state’s county map of ${c.lacks} has no road along that line, and the one of ${c.has} does.`, src: BOOKS });
+  const light = new Map(); for (const i of road.ids) if (road.net.how[i] === 2 && clue(cl, road, i)?.why === 'k') light.set(d.k[i] - 1, (light.get(d.k[i] - 1) || 0) + d.m[i] / 100); // still county roads in 1930
+  const was = [...light.values()].reduce((a, b) => a + b, 0), where = [...light].filter(([, m]) => m >= .3).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  if (was >= 1 && where.length) ev.push({ y: TAKEOVER, when: String(TAKEOVER), at: where, extra: true, t: `The state takes over the county roads in July, and ${mi(was)} of today’s ${road.name} are among them, in ${where.length > 6 ? `${where.length} counties` : `${list(where.map(k => COUNTIES[k]))} ${where.length > 1 ? 'counties' : 'County'}`}.`, src: BOOKS });
   return ev.length ? { ...s, ev: [...s.ev, ...ev].sort((a, b) => a.y - b.y), extra: true } : s;
 }
 
@@ -134,7 +152,12 @@ export function eventFor(road, s, i, c = null, built = []) { // c: the clue for 
     if (how === 1) return e && e.y === y && !alone ? e : own(`This section opens: ${d.doc[d.d[i]]}.`);
     return e || (how === 2 ? own('The nearest dated piece of this freeway is built, or joins the state system.') : own('This section is built, or joins the state system.'));
   }
-  return here.find(e => e.kin) || s.ev.find(e => !e.extra && (!e.at.length || e.at.includes(k))) || s.ev[0] || null; // no date usually means the oldest line of the road
+  const first = s.ev.filter(e => !e.extra && !e.kin && e.y <= TAKEOVER); // no date usually means the oldest line of the road
+  if (!here.some(e => e.kin)) {
+    const e = first.find(e => e.at.includes(k)) || first.find(e => !e.at.length); if (e) return e;
+    if (c?.has === 1930) { const n = s.ev.find(e => !e.extra); return { ...own(`Already a state highway, on the survey the state made of every county’s roads.${road.kind === 'us' && n?.y > TAKEOVER ? ` The number ${road.name} came later.` : ''}`), y: 1930, when: 'By 1930' }; }
+  }
+  return here.find(e => e.kin) || s.ev.find(e => !e.extra && (!e.at.length || e.at.includes(k))) || s.ev[0] || null;
 }
 
 // where on the map an event happened: the pieces built then, or the road's pieces in those counties, or the counties themselves
