@@ -5,9 +5,11 @@
 Everything is public and needs no key. NCDOT republishes its road file about four times a year at the
 same address, so delete pipeline/raw/NCRouteCharacteristics.gdb.zip to pick up a newer one.
 """
+import html
 import json
 import math
 import pathlib
+import re
 import subprocess
 import sys
 import time
@@ -104,9 +106,42 @@ def water():
     print("have water and ferry lines", flush=True)
 
 
+def signs():
+    """The state's highway historical markers: its map service, its website's list of their pages, and the pages of the signs the map service has no words for."""
+    out, site = RAW / "signs", "https://www.dncr.nc.gov"
+    get("https://gis2.ncdcr.gov/dncrgis/rest/services/NCHHM_Public/NC_Highway_Historical_Markers/MapServer/0/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=2264&resultRecordCount=2000&f=json", out / "gis.json")
+    if (out / "extra.json").exists():
+        return
+
+    def ask(url):
+        time.sleep(.8)
+        return subprocess.run(["curl", "-sSf", "--max-time", "90", "--retry", "3", url], capture_output=True, check=True).stdout.decode()
+
+    pages, number = {}, re.compile(r"\(([A-Z]{1,3})\s*-\s*(\d{1,3})\)\s*$")
+    found = lambda t: pages.update({u: html.unescape(n).strip() for u, n in re.findall(r'<a href="(/blog/[^"]+)" itemprop="url" title="([^"]*)">', t)})
+    first = ask(f"{site}/historicalmarkers")
+    for i in range(int(max(re.findall(r"\?page=(\d+)", first), key=int)) + 1):
+        found(ask(f"{site}/historicalmarkers?page={i}"))
+    tag = lambda t: (m := number.search(t)) and f"{m[1]}-{m[2]}"
+    rows = {f["attributes"]["HPOPUB.DBO.NCMarkers.ID"]: f["attributes"] for f in json.loads((out / "gis.json").read_text())["features"]}
+    for k in [k for k in rows if k not in {tag(t) for t in pages.values()}]:  # the list leaves some out from one page to the next, so those are asked for by number
+        found(ask(f"{site}/historicalmarkers?field_subtitle_value={k}"))
+    (out / "pages.json").write_text(json.dumps(pages, indent=0, ensure_ascii=False))
+    bare, extra = {k for k, a in rows.items() if not (a["HPOPUB.DBO.NCHHM_Markers.MarkerText"] or "").strip()}, {}
+    for u, t in pages.items():
+        if tag(t) in bare or tag(t) not in rows:
+            s = ask(site + u)
+            s = re.sub(r"(?s)<(script|style|svg).*?</\1>", "", s[s.find("<main"):s.find("</main>")])
+            s = html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"(?i)<(br|/p|/div|/h\d|/li|/strong)[^>]*>", "\n", s)))
+            extra[u] = re.sub(r"\n\s*\n+", "\n", re.sub(r"[ \t\xa0]+", " ", s))[:2600]
+    (out / "extra.json").write_text(json.dumps(extra, indent=0, ensure_ascii=False))
+    print("got  signs", len(rows), len(pages), len(extra), flush=True)
+
+
 def main():
     stip()
     water()
+    signs()
     for name, url in FILES.items():
         new = get(url, RAW / name)
         print("got " if new else "have", name, flush=True)

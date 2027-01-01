@@ -117,9 +117,11 @@ export function pick(what, at) {
     ], { badge: shield(q.n, 1.9) });
   } else if (what.ferry !== undefined) {
     const f = D.ferries.list[what.ferry], c = app.ferry.card(f, what.T ?? S.time, at, { pick, wide, oldMaps, toHere, air }); S.pick = { ferry: f.i, ...(f.m > .4 ? { xy: [f.xy] } : { at: f.at }) }; show(c.title, c.body, { at: at || f.at, badge: c.badge });
+  } else if (what.sign !== undefined) { // one of the state's historical markers
+    const g = D.signs.list[what.sign]; S.pick = { sign: g.i, at: [g.x, g.y] }; app.map.ask(); app.signs.card(g, what.T ?? S.time, { pick, toHere }).then(c => { if (my === turn) { show(c.title, c.body, { at: [g.x, g.y] }); app.link(); } }, () => { if (my === turn) say('What it says did not load. Try it again.'); });
   } else if (what.pin) { // somewhere found by searching
     const [x, y] = what.pin; S.pick = { at: [x, y], pin: true };
-    show(what.t, [what.n && p('sub', what.n), what.extra, ...(what.sea ? [] : [nearby(x, y, what), p('foot', toHere(what.t, [x, y]), oldMaps(x, y, 1950))])], { at: [x, y] });
+    show(what.t, [what.n && p('sub', what.n), what.extra, ...(what.sea ? [] : [nearby(x, y, what), what.signs && app.signs?.around(x, y, what.T ?? S.time, pick), p('foot', toHere(what.t, [x, y]), oldMaps(x, y, 1950))])], { at: [x, y] });
   }
   app.link();
 }

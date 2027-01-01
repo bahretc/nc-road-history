@@ -72,6 +72,7 @@ def main():
     former(read("old.json"), read("lost.json"), len(r1["g"]))
     drives(read("drive.json"))
     boats(read("ferries.json"), read("rides.json"), read("rivers.json"))
+    signs(read("signs.json"), read("signwords.json"))
     stories({n for n in r1["route"]} | {n for w in r1["with"] for n in w.split(";") if n})
     print("all good")
 
@@ -132,6 +133,22 @@ def drives(d):
     ferries = {d["names"][unints(d["n"])[int(i)]] for i in d["boat"]}
     assert len(ferries) == 22 and {"Cherry Branch to Minnesott Beach ferry", "Oregon Inlet ferry", "Croatan Sound ferry"} <= ferries and all(t[0][0] == first[int(i)] + 1900 for i, t in d["boat"].items())
     print(f"{n:,} links to drive on, {sum(m) / 100:,.0f} miles, and {len(ferries)} ferries")
+
+
+def signs(d, words):
+    """Every historical marker has a name, a year, a place inside the state and something to read, and the ones with a story of their own line up with it."""
+    ids, names, years = d["id"].split(" "), d["n"].split("\n"), [y + 1900 for y in unints(d["from"])]
+    x, y = (undo(unints(d[k])) for k in "xy")
+    n = len(ids)
+    assert n == len(set(ids)) == len(names) == len(years) == len(x) == len(y) == len(d["k"]) > 1600 and all(len(words[k]) == n for k in ("x", "at", "life", "again", "u"))
+    assert all(re.fullmatch(r"[A-Q]{1,3}-\d+", i) for i in ids) and all(names) and min(years) == 1936 and max(years) <= 2026
+    assert all(400000 < a * 20 < 3100000 and 0 < b * 20 < 1050000 for a, b in zip(x, y)) and {ord(c) - 40 for c in d["k"]} == set(range(100))  # at least one in every county
+    bare = [i for i, t in zip(ids, words["x"]) if not t]
+    assert len(bare) < 30 and not any(re.search(r"<|\bnan\b|None|_", t) for t in words["x"] + names), bare
+    i = ids.index("D-112")
+    assert names[i] == "Parker Robbins" and words["x"][i].startswith("Civil War cavalryman.\nAmong highest ranking") and words["life"][i] == "1834–1917" and "start with F" in words["note"][str(i)] and words["u"][i].endswith("parker-robbins-1834-1917-d-112")
+    assert len(words["note"]) == 113 and all(int(k) < n for k in (*words["note"], *words["rough"]))
+    print(f"{n:,} historical markers, {len(bare)} of them big boards or too new to have their words online, and {len(words['note'])} with something that happened to them")
 
 
 def boats(d, rides, rivers):

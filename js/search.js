@@ -1,6 +1,6 @@
 // The search box: roads by number or name, crossings, towns, counties, landmarks, ZIP codes, coordinates and street addresses.
 // Everything but addresses is looked up in the page's own files. Addresses go to the state's public lookup at NC OneMap.
-import { $, el, S, D, app, COUNTIES, END, LAST, say, store, back, names, places, rings, trails, loaded, unitAt, townNear, boxOf, boxOfCounty } from './core.js';
+import { $, el, S, D, app, COUNTIES, END, LAST, say, store, back, names, places, rings, trails, signwords, loaded, unitAt, townNear, boxOf, boxOfCounty } from './core.js';
 import { toPlane } from './geo.js';
 import { shield } from './shield.js';
 import { route, secondary } from './stories.js';
@@ -11,6 +11,7 @@ import * as gone from './gone.js';
 const ICON = {
   plan: '<path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z" fill="var(--cone)" stroke="#14171a" stroke-width="1.5"/>',
   town: '<circle cx="12" cy="12" r="6" fill="var(--town)" stroke="#14171a" stroke-width="1.5"/>', county: '<path d="M4 6l7-1 9 2-1 6-3 6-8-1-4-5z"/>', place: '<path d="M12 21c-1-4-6-6-6-11a6 6 0 0112 0c0 5-5 7-6 11z"/><circle cx="12" cy="10" r="1.6"/>',
+  sign: '<path d="M12 14v7" stroke-width="2.4"/><path d="M4 15V6.5h5.2a2.8 2.8 0 015.6 0H20V15z" fill="var(--plate)" stroke="#14171a" stroke-width="1.5"/><path d="M7 9.6h10M7 12.2h10" stroke="#14171a" stroke-width="1"/>',
   boat: '<path d="M3 13h18l-3.4 6H6.4zM7 8h8v4H7zM10 4.5h3V7h-3z" fill="var(--ferry)" stroke="none"/>', gone: '<path d="M3 17C10 16 11 8 21 7" stroke="var(--gone)" stroke-width="3" stroke-dasharray="4 4"/>', home: '<path d="M4 11l8-7 8 7M6 10v9h12v-9"/>', cross: '<path d="M8 3v18M16 3v18M3 8h18M3 16h18"/>', past: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l4 2"/>', trail: '<path d="M4 19c8-1 3-8 9-9s4-5 7-6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray=".1 4.4"/>', me: '<circle cx="12" cy="12" r="5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'
 };
 const icon = k => { const s = el('span', { className: 'icon', innerHTML: `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ICON.place}</svg>` }); return s; };
@@ -85,6 +86,10 @@ function placesLike(q, out, pl) {
     if (/^(ferr(y|ies)|ferry rides?|ride|boats?)( .*)?$/.test(name) && !out.some(o => o.act.k === 'ride')) out.push({ v: 96, t: 'Ride a ferry', n: 'Follows the boat, with stories along the way', icon: 'boat', act: { k: 'ride' } });
     for (const f of D.ferries.list) { const key = f.key ||= alike(`${f.n}${/ferr/i.test(f.n) ? '' : ' ferry'} ${f.w}`), v = Math.max(score(key, name, wn), /^ferr/.test(name) ? score(key.replace(/^(.*?) ferry/, 'ferry $1'), name, wn) : 0); if (v) out.push({ v: v + (f.z ? 9 : 26), t: f.n, n: `${f.z ? 'Ferry that is gone' : 'Ferry'}, ${f.w}`, icon: 'boat', act: { k: 'ferry', v: f.id } }); }
   }
+  if (D.signs && q.length > 2) { // the state's historical markers by name or number: “parker robbins”, “d-112”
+    const no = name.match(/^([a-q]{1,3}) ?(\d{1,3})$/), all = !pl && /^(historical?|highway|state|silver|old)? ?(historical? )?(markers?|signs?|plaques?)( near me)?$/.test(name); if (all) out.push({ v: 94, t: 'Historical markers', n: 'The state’s silver signs, closest first', icon: 'sign', act: { k: 'signs' } }, { v: 93, t: 'Markers on the road', n: 'Reads each one out loud as you come up to it', icon: 'sign', act: { k: 'road' } });
+    for (const g of D.signs.list) { if (pl && !near(pl, g.x, g.y, g.c)) continue; const v = no && !pl && g.id === `${no[1].toUpperCase()}-${+no[2]}` ? 104 : score(g.key ||= alike(g.n), name, wn); if (v) out.push({ v: v - 4 + (pl ? 20 : 0) + closeBy(g.x, g.y), t: g.n, n: `Historical marker, ${COUNTIES[g.c]} County`, icon: 'sign', act: { k: 'sign', v: g.id.replace('-', '') } }); }
+  }
   if (!index.places || q.length < 2) return; const d = loaded('places.json');
   index.places.forEach((n, i) => {
     const v = score(n, name, wn); if (!v) return; const x = d.xy[i * 2], y = d.xy[i * 2 + 1], k = d.c.charCodeAt(i) - 41, kind = d.k[i], size = d.p.charCodeAt(i) - 48; if (pl && !near(pl, x, y, k)) return;
@@ -140,6 +145,15 @@ async function addresses(q) {
     return out.slice(0, 5);
   } catch { return []; } finally { clearTimeout(wait); }
 }
+async function written(q) { // what it says on the state's markers, for a word that is in no name: “blackbeard”, “moonshine”
+  const w = q.toLowerCase().replace(/[^a-z]+/g, ' ').trim(), flat = t => ' ' + t.toLowerCase().replace(/[^a-z]/g, ' '); if (S.drive || !D.signs || w.length < 4 || /\d/.test(q)) return [];
+  const { x } = await signwords().catch(() => ({ x: [] })), whole = RegExp(' ' + w.replaceAll(' ', ' +')), each = w.split(' '), out = [];
+  for (const g of D.signs.list) {
+    const t = (x[g.i] || '').replace(/\s/g, ' '), f = flat(t), at = f.search(whole), some = at < 0 && each.length > 1 && each.every(k => f.includes(' ' + k)); if (at < 0 && !some) continue;
+    const i = some ? f.indexOf(' ' + each[0]) : at, from = i > 26 ? t.indexOf(' ', i - 22) + 1 : 0, to = from + 52 < t.length ? t.lastIndexOf(' ', from + 52) : t.length; out.push({ v: (some ? 50 : /(called|known as|nicknamed) .?$/.test(t.slice(0, i)) ? 62 : 59) - Math.min(8, i / 25), // what somebody was called comes first
+       t: g.n, n: `On the marker: “${from ? '…' : ''}${t.slice(from, to)}${to < t.length ? '…' : ''}”`, icon: 'sign', act: { k: 'sign', v: g.id.replace('-', '') } });
+  } return out.sort((a, b) => b.v - a.v).slice(0, 4);
+}
 async function locate(a) {
   const r = await fetch(`${ONE}/findAddressCandidates?${new URLSearchParams({ f: 'json', outSR: 2264, maxLocations: 1, SingleLine: a.v, magicKey: a.key || '' })}`, { referrerPolicy: 'no-referrer', credentials: 'omit' }), c = (await r.json()).candidates?.[0]; if (!c) throw Error('no match'); return [c.location.x, c.location.y];
 }
@@ -158,7 +172,11 @@ export function search(raw) {
   if (plan.numbered(s) && !D.plans) plan.plans().then(() => { if (my === turn && document.activeElement === $('#q')) search($('#q').value); }, () => {});
   const local = gather(s); let out = best(local); const top = out[0]?.v || 0, street = /^\d+[a-z]? +[a-z]/i.test(s) && !coordinates(s), want = s.length > 3 && (street || top < 62);
   if (!out.length && !street) out = best(slips(alike(s)), 6); list(out, want && !out.length ? 'Looking…' : '');
-  if (want) timer = setTimeout(async () => { const more = await addresses(s); if (my !== turn) return; let all = best([...local, ...more]); if (!all.length) all = best(slips(alike(s)), 6); list(all, all.length ? '' : index.roads && index.places ? 'Nothing by that name in North Carolina' : 'Looking…'); if (eager === my && all.length) choose(0); }, 260);
+  if (want) timer = setTimeout(async () => {
+    const all = [...local], add = more => { if (my !== turn || !more.length) return; const had = new Set(all.map(r => r.act.k + r.act.v)); all.push(...more.filter(r => r.act.k !== 'sign' || !had.has('sign' + r.act.v))); list(best(all)); };
+    await Promise.all([street ? 0 : written(s).then(add), addresses(s).then(add)]); if (my !== turn) return;
+    let out = best(all); if (!out.length) out = best(slips(alike(s)), 6); list(out, out.length ? '' : index.roads && index.places ? 'Nothing by that name in North Carolina' : 'Looking…'); if (eager === my && out.length) choose(0);
+  }, 260);
 }
 function slips(q) { // when nothing matches: names one or two letters off
   if (q.length < 4) return []; const out = [], most = q.length > 7 ? 2 : 1, far = n => { if (Math.abs(n.length - q.length) > most || (n[0] !== q[0] && n[1] !== q[1])) return 9; let a = Array.from({ length: q.length + 1 }, (_, i) => i), z = []; for (let i = 1; i <= n.length; i++) { const b = [i]; for (let j = 1; j <= q.length; j++) { b[j] = Math.min(a[j] + 1, b[j - 1] + 1, a[j - 1] + (n[i - 1] !== q[j - 1])); if (i > 1 && j > 1 && n[i - 1] === q[j - 2] && n[i - 2] === q[j - 1]) b[j] = Math.min(b[j], z[j - 2] + 1); } z = a; a = b; } return a[q.length]; };
@@ -168,9 +186,9 @@ function slips(q) { // when nothing matches: names one or two letters off
 const TRY = [['I-40', { k: 'route', v: 'I-40' }], ['NC 12', { k: 'route', v: 'NC 12' }], ['Blowing Rock', { k: 'town', v: 'Blowing Rock' }]];
 function start() { // before anything is typed
   const past = (store.get('recent') || []).filter(r => !S.drive || SPOTS.has(r.act.k)).map(r => ({ ...r, icon: 'past', past: true }));
-  const ride = { t: 'Ride a ferry', n: 'Follows the boat, with stories along the way', icon: 'boat', act: { k: 'ride' } };
+  const ride = [{ t: 'Ride a ferry', n: 'Follows the boat, with stories along the way', icon: 'boat', act: { k: 'ride' } }, { t: 'Markers on the road', n: 'Reads the historical signs to you as you drive', icon: 'sign', act: { k: 'road' } }], own = new Set(['ride', 'road']);
   if (S.drive) return [...(navigator.geolocation ? [{ t: 'Where you are', n: '', icon: 'me', act: { k: 'me' } }] : []), ...past, ...['Raleigh', 'Charlotte', 'Asheville', 'Wilmington'].map(n => D.towns.find(t => t.n === n)).filter(t => t && !past.some(r => r.t === t.n)).map(t => ({ t: t.n, n: `Town, ${t.c} County`, icon: 'town', act: { k: 'town', v: t.n } }))];
-  return [...(navigator.geolocation ? [{ t: 'Roads around me', n: '', icon: 'me', act: { k: 'me' } }] : []), ride, ...past.filter(r => r.act.k !== 'ride'), ...TRY.filter(([t]) => !past.some(r => r.t === t)).slice(0, past.length ? 0 : 3).map(([t, act]) => ({ t, n: act.k === 'route' ? '' : 'Town, Watauga County', road: act.k === 'route' ? t : '', icon: 'town', act }))];
+  return [...(navigator.geolocation ? [{ t: 'Roads around me', n: '', icon: 'me', act: { k: 'me' } }] : []), ...ride, ...past.filter(r => !own.has(r.act.k)), ...TRY.filter(([t]) => !past.some(r => r.t === t)).slice(0, past.length ? 0 : 3).map(([t, act]) => ({ t, n: act.k === 'route' ? '' : 'Town, Watauga County', road: act.k === 'route' ? t : '', icon: 'town', act }))];
 }
 function list(rows, note = '') {
   found = rows; mark = -1; const ul = $('#hits'), q = $('#q'); q.removeAttribute('aria-activedescendant'); const open = document.activeElement === q && (rows.length || note); ul.hidden = !open; q.setAttribute('aria-expanded', !!open); if (!open) return;
@@ -211,7 +229,9 @@ export async function go(a) {
   else if (a.k === 'pin') { await show(a.v, a.ft || 60); pick({ pin: a.v, t: a.t, n: a.n }); }
   else if (a.k === 'address') { try { const xy = await locate(a); await show(xy, 22); pick({ pin: xy, t: a.t, n: a.n }); } catch { say('The address lookup did not answer. Try it again.'); } }
   else if (a.k === 'ferry') { await app.boats().catch(() => {}); const f = D.ferries?.by.get(a.v); if (!f) return say('The ferries did not load. Try it again.'); if (!S.on.ferries) app.layer('ferries'); if (S.time <= f.a) app.set(END - 1); pick({ ferry: f.i, T: S.time }); await still(); map.fit(wide(app.ferry.box(f), f.m > 1 ? 6000 : 9000), 900); }
-  else if (a.k === 'ride') app.ride();
+  else if (a.k === 'sign') { await app.silver().catch(() => {}); const g = D.signs?.by.get(a.v); if (!g) return say('The markers did not load. Try it again.'); if (!S.on.signs) app.layer('signs'); if (S.time <= g.from) app.set(END - 1); pick({ sign: g.i, T: S.time }, [g.x, g.y]); await still(); map.fly({ x: g.x, y: g.y, k: zoom(30) }, 900); }
+  else if (a.k === 'signs') { await app.silver().catch(() => {}); if (!S.on.signs) app.layer('signs'); const c = map.cam, g = D.signs?.list.filter(g => g.from < S.time).reduce((a, b) => Math.hypot(b.x - c.x, b.y - c.y) < Math.hypot(a.x - c.x, a.y - c.y) ? b : a); if (g) { pick({ sign: g.i, T: S.time }, [g.x, g.y]); await still(); map.fly({ x: g.x, y: g.y, k: zoom(Math.min(150, map.feet())) }, 900); } }
+  else if (a.k === 'ride') app.ride(); else if (a.k === 'road') app.road();
   else if (a.k === 'me') me();
 }
 const around = lines => { const r = [1e9, 1e9, -1e9, -1e9]; for (const a of lines) for (let i = 0; i < a.length; i += 2) { r[0] = Math.min(r[0], a[i]); r[1] = Math.min(r[1], a[i + 1]); r[2] = Math.max(r[2], a[i]); r[3] = Math.max(r[3], a[i + 1]); } return r; };
@@ -227,7 +247,7 @@ function aboard([x, y], land) { // standing at a ferry, or out on the water: off
 export function me() {
   if (S.ride) return S.ride.me();
   if (!navigator.geolocation) return say('This browser won’t give your location.'); say('Finding you…', 11000);
-  navigator.geolocation.getCurrentPosition(async p => { await rings().catch(() => {}); const xy = toPlane(p.coords.longitude, p.coords.latitude), u = unitAt(...xy); if (app.boats) await app.boats().catch(() => {}); const ferry = aboard(xy, u); if (!u && !ferry) return say('You are outside North Carolina, so there are no roads to show there.'); say(''); S.me = xy; await show(xy, 30); pick({ pin: xy, t: 'You are here', n: u ? `${u.n} County` : 'Out on the water', sea: !u, extra: ferry }); }, () => say('Your location isn’t available. Check that this page is allowed to use it.'), { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  navigator.geolocation.getCurrentPosition(async p => { await rings().catch(() => {}); const xy = toPlane(p.coords.longitude, p.coords.latitude), u = unitAt(...xy); if (app.boats) await app.boats().catch(() => {}); const ferry = aboard(xy, u); if (!u && !ferry) return say('You are outside North Carolina, so there are no roads to show there.'); say(''); S.me = xy; await show(xy, 30); pick({ pin: xy, t: 'You are here', n: u ? `${u.n} County` : 'Out on the water', sea: !u, extra: ferry, signs: !!u }); }, () => say('Your location isn’t available. Check that this page is allowed to use it.'), { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 }
 
 export function wire() {

@@ -32,7 +32,7 @@ export function createMap(stage, S, D, on) {
   // --- colors come from style.css, so the panel and the map always agree ---
   function colors() {
     const s = getComputedStyle(document.documentElement);
-    for (const n of ['paper', 'ink', 'soft', 'sea', 'seaink', 'land', 'away', 'county', 'state', 'i', 'us', 'nc', 'sr', 'dirt', 'new', 'rail', 'trail', 'home', 'bridge', 'town', 'plan', 'mark', 'work', 'due', 'gone', 'route', 'blue', 'ferry', 'd0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']) C[n] = s.getPropertyValue('--' + n).trim();
+    for (const n of ['paper', 'ink', 'soft', 'sea', 'seaink', 'land', 'away', 'county', 'state', 'i', 'us', 'nc', 'sr', 'dirt', 'new', 'rail', 'trail', 'home', 'bridge', 'town', 'plan', 'mark', 'work', 'due', 'gone', 'route', 'blue', 'ferry', 'plate', 'd0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']) C[n] = s.getPropertyValue('--' + n).trim();
     C.dark = s.colorScheme === 'dark'; chips.clear(); layers[1].key = ''; on.colors?.([1, 3, 5].map(i => parseInt(C.land.slice(i, i + 2), 16)), C.dark); ask();
   }
 
@@ -222,15 +222,33 @@ export function createMap(stage, S, D, on) {
   function boat(x, y, r) { // a small boat on a round mark
     const k = r / 10; T.save(); T.translate(x, y); T.scale(k, k); T.fillStyle = '#fff'; if (C.dark) T.fillStyle = C.land; T.beginPath(); T.moveTo(-6.6, 1); T.lineTo(6.6, 1); T.lineTo(4.4, 4.8); T.lineTo(-4.4, 4.8); T.closePath(); T.rect(-3.4, -2.6, 5.6, 2.6); T.rect(-1.4, -5, 2, 2); T.fill(); T.restore();
   }
+  const made = new Map();
+  function stamp(x, y, s) { // the signs all look the same, so one is drawn once and then copied
+    const key = `${s} ${dpr} ${C.dark}`, w = 16 * s, h = 20 * s; let c = made.get(key); if (!c) { c = document.createElement('canvas'); c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr); const t = c.getContext('2d'); t.scale(dpr, dpr); post(w / 2, 19 * s, s, null, t); made.set(key, c); }
+    T.drawImage(c, Math.round((x - w / 2) * dpr) / dpr, Math.round((y - 19 * s) * dpr) / dpr, c.width / dpr, c.height / dpr);
+  }
+  function post(x, y, s, halo, T = words.getContext('2d')) { // a small silver sign, its post on the spot
+    const edge = '#14171a'; T.save(); T.translate(x, y); T.scale(s, s); T.lineJoin = 'round'; T.beginPath(); T.moveTo(-6.5, -6); T.lineTo(-6.5, -15.5); T.lineTo(-2.7, -15.5); T.arc(0, -15.5, 2.7, Math.PI, 0); T.lineTo(6.5, -15.5); T.lineTo(6.5, -6); T.closePath();
+    if (halo) { T.strokeStyle = halo; T.lineWidth = 5; T.stroke(); T.fillStyle = halo; T.fillRect(-2.6, -6, 5.2, 7.4); } T.fillStyle = C.dark && !halo ? C.plate : edge; T.fillRect(-1, -6, 2, 6.4); T.fillStyle = C.plate; T.fill(); T.strokeStyle = edge; T.lineWidth = 1.3; T.stroke();
+    T.globalAlpha = .75; T.lineWidth = .95; T.beginPath(); T.moveTo(-4, -12.4); T.lineTo(4, -12.4); T.moveTo(-4, -9.5); T.lineTo(4, -9.5); T.stroke(); T.restore();
+  }
   const size = (n, ft) => ft < 260 ? 3 : Math.max(1.5, Math.sqrt(n) / 88 * clamp(1.75 - ft / 7000, .8, 1.6));
   function drawNames() {
     const d = dpr, ft = feet();
     room(words, d); T.setTransform(1, 0, 0, 1, 0, 0); T.clearRect(0, 0, words.width, words.height); flat(T, d); T.lineJoin = 'round'; T.textBaseline = 'middle';
+    if (D.signs) for (const g of D.signs.list) g.px = null;
     for (const [x0, x1, t, now] of split()) {
       const old = S.before && !now; T.save(); T.beginPath(); T.rect(x0, -M, x1 - x0, h + 2 * M); T.clip();
       const taken = [], free = (a, b, c, e, pad = 0) => { for (const q of taken) if (a - pad < q[2] && c + pad > q[0] && b - pad < q[3] && e + pad > q[1]) return false; return true; };
       const text = (s, x, y, font, fill, halo = C.land, width = 3) => { T.font = font; T.strokeStyle = halo; T.lineWidth = width; T.strokeText(s, x, y); T.fillStyle = fill; T.fillText(s, x, y); };
-      T.textAlign = 'center';
+      T.textAlign = 'center'; if (S.pick?.sign !== undefined) { const [px, py] = toScreen(...S.pick.at); taken.push([px - 15, py - 37, px + 15, py + 3]); }
+      const posts = []; if (D.signs && !old) { // the silver signs: near to, all that stand by then, and from farther off only the ones along a road or a drive
+        const lit = S.drive ? S.drive.signs : S.ride ? S.ride.signs : S.focus?.signs, only = S.drive || (S.ride && !S.ride.all) || S.focus?.alone;
+        if (S.on.signs || lit) for (const g of D.signs.list) {
+          if (g.i === S.pick?.sign) { g.px = 1.9; continue; } if (g.from >= t || !(lit?.has(g.i) || (!only && S.on.signs && ft < 420))) continue; const [px, py] = toScreen(g.x, g.y); if (px < x0 - 10 || px > x1 + 10 || py < -M - 10 || py > h + M + 20) continue;
+          const p = { g, px, py, s: ft < 130 ? 1 : ft < 700 ? .85 : 0, must: S.ride && lit?.has(g.i), name: ft < 42 && !only }; posts.push(p); p.b = [px - 7 * p.s, py - 19 * p.s, px + 7 * p.s, py + 1]; if (p.name && free(...p.b)) { taken.push(p.b); p.held = true; } // close in, a sign gets its spot before the towns' names do
+        }
+      }
       if (S.pick?.xy) { T.beginPath(); for (const xy of S.pick.xy) for (let i = 0; i < xy.length; i += 2) { const [px, py] = toScreen(xy[i], xy[i + 1]); i ? T.lineTo(px, py) : T.moveTo(px, py); } T.lineCap = 'round'; T.globalAlpha = .55; T.strokeStyle = C.mark; T.lineWidth = Math.max(9, mix(1.9, 9, at() ** 1.25) + 8); T.stroke(); T.globalAlpha = 1; }
       // towns first, biggest first; then route markers and county names where there is room
       if (S.on.towns && (!old || ft > 900)) {
@@ -247,7 +265,7 @@ export function createMap(stage, S, D, on) {
         for (const s of seen.slice(0, 260)) {
           if (ft > 900 && s.rank * 60 < most && !s.end) break; if (s.end) s.r = Math.max(s.r, 13);
           const f = s.rank > 150000 ? '750 15px' : s.rank > 40000 ? '700 14px' : '600 13px'; T.font = f + ' Overpass, Arial, sans-serif'; s.k.wide ||= {}; const tw = s.k.wide[f] ||= T.measureText(s.k.n).width, pad = ft > 900 ? 5 : 2;
-          for (const side of [1, -1]) { const a = side > 0 ? s.px + s.r + 4 : s.px - s.r - 4 - tw, b = [a, s.py - 8, a + tw, s.py + 8]; if (b[2] < x0 || b[0] > x1 || (S.compare && (b[0] < x0 + 3 || b[2] > x1 - 3)) || !free(...b, pad)) continue; T.textAlign = 'left'; text(s.k.n, a, s.py + 1, T.font, C.ink); taken.push(b, [s.px - s.r, s.py - s.r, s.px + s.r, s.py + s.r]); break; }
+          for (const side of ft < 42 ? [1, -1, 13, -13, 30, -30, 46, -46, 62, -62] : [1, -1]) { const a = side === 1 ? s.px + s.r + 4 : side === -1 ? s.px - s.r - 4 - tw : s.px - tw / 2, v = Math.abs(side) > 1 ? s.py + side : s.py, b = [a, v - 8, a + tw, v + 8]; if (b[2] < x0 || b[0] > x1 || (S.compare && (b[0] < x0 + 3 || b[2] > x1 - 3)) || !free(...b, pad)) continue; T.textAlign = 'left'; text(s.k.n, a, v + 1, T.font, C.ink); taken.push(b, [s.px - s.r, s.py - s.r, s.px + s.r, s.py + s.r]); break; }
         }
       }
       if (S.on.ferries && D.ferries && !old) for (const f of D.ferries.list) f.px = null;
@@ -279,10 +297,15 @@ export function createMap(stage, S, D, on) {
         const c = chip(n), b = [px - c.w / 2, py - c.h / 2, px + c.w / 2, py + c.h / 2]; if (!free(...b, 3)) continue;
         T.drawImage(c.c, b[0], b[1], c.w, c.h); taken.push(b); list.push([px, py]); near.set(n, list);
       }
+      for (const { g, px, py, s, b, held, must, name } of posts) {
+        if (held || (s && (free(...b) || must))) { stamp(px, py, s); if (!held) taken.push(b); g.px = s; if (name) { T.font = '600 13px Overpass, Arial, sans-serif'; const tw = g.wide ||= T.measureText(g.n).width, c = [px + 10, py - 20, px + 10 + tw, py - 4]; if (c[2] < x1 - 2 && free(...c, 2)) { T.textAlign = 'left'; text(g.n, px + 10, py - 11, T.font, C.ink); taken.push(c); } } }
+        else if (ft < 30 || free(px - 3.5, py - 3.5, px + 3.5, py + 3.5)) { taken.push([px - 3, py - 3, px + 3, py + 3]); T.fillStyle = C.plate; T.strokeStyle = '#14171a'; T.lineWidth = 1.3; T.beginPath(); T.rect(px - 2.6, py - 2.6, 5.2, 5.2); T.fill(); T.stroke(); g.px = .4; }
+      }
       if (S.on.counties && ft < 1500 && !old) { T.textAlign = 'center'; for (const u of alive(t)) { const [px, py] = toScreen(...u.at); if (px < x0 || px > x1 || py < -M || py > h + M) continue; T.font = '600 13px Overpass, Arial, sans-serif'; const q = T.measureText(u.n).width / 2, b = [px - q, py - 8, px + q, py + 8]; if (!free(...b, 2)) continue; T.globalAlpha = .85; text(u.n, px, py, T.font, C.soft); T.globalAlpha = 1; taken.push(b); } }
       S.ride?.paint(T, { toScreen, C, ft, x0, x1, h });
       if (S.me) { const [px, py] = toScreen(...S.me); T.beginPath(); T.arc(px, py, 7, 0, 7); T.fillStyle = C.blue; T.fill(); T.lineWidth = 2.5; T.strokeStyle = '#fff'; T.stroke(); }
-      if (S.pick?.at) { const [px, py] = toScreen(...S.pick.at); T.beginPath(); if (S.pick.pin) { T.moveTo(px, py); T.bezierCurveTo(px - 3, py - 9, px - 11, py - 13, px - 11, py - 22); T.arc(px, py - 22, 11, Math.PI, 0); T.bezierCurveTo(px + 11, py - 13, px + 3, py - 9, px, py); T.closePath(); } else T.arc(px, py, 7, 0, 7); T.fillStyle = C.mark; T.fill(); T.lineWidth = 2.2; T.strokeStyle = '#14171a'; T.stroke(); if (S.pick.pin) { T.beginPath(); T.arc(px, py - 22, 3.8, 0, 7); T.fillStyle = '#14171a'; T.fill(); } }
+      if (S.pick?.sign !== undefined) { const [px, py] = toScreen(...S.pick.at); post(px, py, 1.9, C.mark); }
+      else if (S.pick?.at) { const [px, py] = toScreen(...S.pick.at); T.beginPath(); if (S.pick.pin) { T.moveTo(px, py); T.bezierCurveTo(px - 3, py - 9, px - 11, py - 13, px - 11, py - 22); T.arc(px, py - 22, 11, Math.PI, 0); T.bezierCurveTo(px + 11, py - 13, px + 3, py - 9, px, py); T.closePath(); } else T.arc(px, py, 7, 0, 7); T.fillStyle = C.mark; T.fill(); T.lineWidth = 2.2; T.strokeStyle = '#14171a'; T.stroke(); if (S.pick.pin) { T.beginPath(); T.arc(px, py - 22, 3.8, 0, 7); T.fillStyle = '#14171a'; T.fill(); } }
       T.restore();
     }
     if (S.compare) { T.fillStyle = C.ink; T.fillRect(S.split * w - 1.5, 0, 3, h); }

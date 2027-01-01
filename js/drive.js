@@ -73,11 +73,20 @@ async function rest(key, s) { // then today's drive, to set beside it, and the y
 
 // --- on the map ---
 function draw() {
-  const r = T.trip, P = app.map.painter; if (!r) { P.dropNet('way'); T.net = null; panel(); markers(); return app.map.ask(); }
+  const r = T.trip, P = app.map.painter; if (!r) { P.dropNet('way'); T.net = null; posts(); panel(); markers(); return app.map.ask(); }
   const lines = r.lines.slice(), cls = r.guess.slice(); [0, r.at.length - 1].forEach((j, k) => { const a = T.places[k ? T.places.length - 1 : 0].at, b = r.at[j]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 400) { lines.push(Float32Array.from([...a, ...b])); cls.push(1); } }); // and a thin line from the spot itself to the nearest road
-  T.net = new Net({ lines, year: lines.map(() => 1), cls, how: lines.map(() => 0) }); P.addNet('way', T.net); if (!T.drag) markers(); panel();
+  T.net = new Net({ lines, year: lines.map(() => 1), cls, how: lines.map(() => 0) }); P.addNet('way', T.net); if (!T.drag) { markers(); posts(); } panel();
   if (T.fit && !T.drag) { T.fit = false; let b = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < T.net.n; i++) { const k = T.net.box.subarray(i * 4, i * 4 + 4); b = [Math.min(b[0], k[0]), Math.min(b[1], k[1]), Math.max(b[2], k[2]), Math.max(b[3], k[3])]; } requestAnimationFrame(() => app.map.fit([b[0] - 9000, b[1] - 9000, b[2] + 9000, b[3] + 9000], 900)); }
   app.map.ask();
+}
+// the state's historical markers that the drive goes by, in order, and how far into it each one is
+async function posts() {
+  const my = T, r = T.trip, net = T.net, box = $('#d-signs'); if (!r || !net) { T.signs = null; box.hidden = true; return; } let m; try { m = await app.silver(); } catch { return; } if (T !== my || T.trip !== r || T.net !== net) return;
+  const start = [0], len = (a, j) => Math.hypot(a[j] - a[j - 2], a[j + 1] - a[j - 1]); for (const a of r.lines) { let s = 0; for (let j = 2; j < a.length; j += 2) s += len(a, j); start.push(start.at(-1) + s); }
+  const all = m.passed(net, Math.min(S.time, END), 300, i => i < r.lines.length).map(h => { // feet along the drive, then hours, road by road
+    const a = r.lines[h.i]; let s = start[h.i], best = 1e9, at = s; for (let j = 2; j < a.length; j += 2) { const d = len(a, j), u = Math.max(0, Math.min(1, ((h.x - a[j - 2]) * (a[j] - a[j - 2]) + (h.y - a[j - 1]) * (a[j + 1] - a[j - 1])) / (d * d || 1))), q = Math.hypot(a[j - 2] + u * (a[j] - a[j - 2]) - h.x, a[j - 1] + u * (a[j + 1] - a[j - 1]) - h.y); if (q < best - 1) { best = q; at = s + u * d; } s += d; }
+    let left = at / (start.at(-1) || 1) * r.m, t = 0; for (const k of r.steps) { if (left <= k.m) { t += k.h * left / (k.m || 1); break; } left -= k.m; t += k.h; } return { ...h, at, t }; }).sort((a, b) => a.at - b.at);
+  T.signs = new Set(all.map(h => h.g.i)); app.map.ask(); box.hidden = !all.length; if (all.length) box.replaceChildren(el('h3', { textContent: `${all.length === 1 ? 'One historical marker' : `${num(all.length)} historical markers`} on the way` }), m.reader(), m.list(all, { note: h => `${h.t < .01 ? 'At the start' : dur(h.t)}, ${m.whereabouts(h.g).replace(/^(In|Near)/, k => k.toLowerCase())}` }));
 }
 function middle(l) { // halfway along one leg, for the handle
   const r = T.trip; let want = l.m * 5280 / 2; for (let i = l.from; i < l.to; i++) { const a = r.lines[i]; for (let j = 2; j < a.length; j += 2) { const d = Math.hypot(a[j] - a[j - 2], a[j + 1] - a[j - 1]); if (want <= d) { const u = want / (d || 1); return [a[j - 2] + (a[j] - a[j - 2]) * u, a[j - 1] + (a[j + 1] - a[j - 1]) * u]; } want -= d; } }
@@ -127,7 +136,7 @@ $('#d-back').addEventListener('click', shut);
 
 // --- what the rest of the page asks of it, as S.drive ---
 const api = {
-  get wants() { return T?.wants ?? null; }, get ends() { return T ? [T.places[0], T.places.at(-1)].filter(Boolean).map(p => p.at) : []; }, get times() { return T?.times; }, get panel() { return !!T; },
+  get wants() { return T?.wants ?? null; }, get ends() { return T ? [T.places[0], T.places.at(-1)].filter(Boolean).map(p => p.at) : []; }, get times() { return T?.times; }, get signs() { return T?.signs || null; }, get panel() { return !!T; },
   async take(act, t) { const n = T.wants; try { const at = await spotOf(act); if (T) { T.wants = n ?? T.wants; settle({ t, at }); } } catch { say('That place did not come up. Try it again.'); } }, // a pick from the search box
   tap(x, y, px) {
     const ft = app.map.feet(); let t = null, near = px * ft; for (const k of D.towns) { const d = Math.hypot(k.at[0] - x, k.at[1] - y); if (k.from <= S.time && d < near) { near = d; t = k; } } const p = t ? { t: t.n, at: t.at } : { t: nameOf(x, y), at: [x, y] };

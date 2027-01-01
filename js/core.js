@@ -1,5 +1,5 @@
 // What the rest of the page shares: the year and layers in use, the loaded data, and small helpers.
-import { unpack, unstep } from './geo.js';
+import { unpack, unstep, ints } from './geo.js';
 import { Net } from './net.js';
 
 export const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
@@ -11,7 +11,7 @@ export const FIRST = 1665, TAKEOVER = 1931, END = 2027, LAST = 2036; // END is t
 export const COUNTIES = 'Alamance,Alexander,Alleghany,Anson,Ashe,Avery,Beaufort,Bertie,Bladen,Brunswick,Buncombe,Burke,Cabarrus,Caldwell,Camden,Carteret,Caswell,Catawba,Chatham,Cherokee,Chowan,Clay,Cleveland,Columbus,Craven,Cumberland,Currituck,Dare,Davidson,Davie,Duplin,Durham,Edgecombe,Forsyth,Franklin,Gaston,Gates,Graham,Granville,Greene,Guilford,Halifax,Harnett,Haywood,Henderson,Hertford,Hoke,Hyde,Iredell,Jackson,Johnston,Jones,Lee,Lenoir,Lincoln,Macon,Madison,Martin,McDowell,Mecklenburg,Mitchell,Montgomery,Moore,Nash,New Hanover,Northampton,Onslow,Orange,Pamlico,Pasquotank,Pender,Perquimans,Person,Pitt,Polk,Randolph,Richmond,Robeson,Rockingham,Rowan,Rutherford,Sampson,Scotland,Stanly,Stokes,Surry,Swain,Transylvania,Tyrrell,Union,Vance,Wake,Warren,Washington,Watauga,Wayne,Wilkes,Wilson,Yadkin,Yancey'.split(',');
 
 // `time` runs on past the slider's whole years: 1958 on the slider is the end of 1958, or 1959.0 here
-export const S = { time: END, end: END, playing: false, speed: 1, compare: false, split: .5, pick: null, focus: null, on: { i: true, us: true, nc: true, sr: true, undated: true, plan: false, rail: true, bridges: false, towns: true, homes: false, people: false, counties: true, relief: true, trails: false, plans: true, loose: true, gone: true, former: false, ferries: true } };
+export const S = { time: END, end: END, playing: false, speed: 1, compare: false, split: .5, pick: null, focus: null, on: { i: true, us: true, nc: true, sr: true, undated: true, plan: false, rail: true, bridges: false, towns: true, homes: false, people: false, counties: true, relief: true, trails: false, plans: true, loose: true, gone: true, former: false, ferries: true, signs: true } };
 export const D = {};  // the data, as it arrives
 export const app = {}; // what main.js hands to the other parts: map, set, play, panel, link, tell
 export const year = () => Math.min(LAST - 1, Math.max(FIRST, Math.ceil(S.time - 1.0001)));
@@ -72,6 +72,11 @@ export const ferries = () => later('ferries.json', d => { // every ferry, runnin
   });
   d.by = new Map(d.list.map(f => [f.id, f])); D.ferries = d; app.map.ask(); return d;
 });
+export const signs = () => later('signs.json', d => { // the state's highway historical markers, from the year each one went up
+  const id = d.id.split(' '), n = d.n.split('\n'), x = unstep(ints(d.x)), y = unstep(ints(d.y)), from = ints(d.from), list = id.map((k, i) => ({ i, id: k, n: n[i], x: x[i] * 20, y: y[i] * 20, from: from[i] + 1900, c: d.k.charCodeAt(i) - 40, px: null }));
+  D.signs = { list, by: new Map(list.map(g => [g.id.replace('-', ''), g])) }; app.map.ask(); return D.signs;
+});
+export const signwords = () => later('signwords.json'); // what they say
 export function along(f, s) { const { xy: a, run } = f; let j = 1; while (j < run.length - 1 && run[j] < s) j++; const u = Math.max(0, Math.min(1, (s - run[j - 1]) / (run[j] - run[j - 1] || 1))), i = j * 2; return [a[i - 2] + (a[i] - a[i - 2]) * u, a[i - 1] + (a[i + 1] - a[i - 1]) * u]; } // the spot s feet along a line
 export const CHEROKEE = new Set([19, 21, 37, 55]); // Cherokee, Clay, Graham and Macon, where roads still run on the ones the Army surveyed in 1837
 export const places = () => later('places.json', d => { d.n = d.n.split('\n'); d.xy = points(d.g, 100); return d; });

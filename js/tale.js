@@ -33,6 +33,10 @@ export async function tale(road, { from = null, play = false, push = true, upTo 
   T = { road, ev: s.ev, rows, at: -1, playing: false, was, card, quiet: 0 };
   main.classList.add('story', 'sheet'); $('#story').hidden = false; box.scrollTop = 0; box.setAttribute('aria-label', `The story of ${road.name}`);
   if (push && !history.state?.story) try { history.pushState({ story: 1 }, ''); } catch {}
+  app.silver().then(m => { // and the state's historical markers along it, from one end to the other
+    if (T?.road !== road) return; const all = m.alongRoad(road); if (!all.length) return; if (S.focus) S.focus.signs = new Set(all.map(h => h.g.i)); app.map.ask();
+    $('#s-end').prepend(el('div', { className: 'tale-signs' }, el('h3', { textContent: `${all.length === 1 ? 'One historical marker' : `${all.length} historical markers`} along it` }), m.list(all)));
+  }, () => {});
   for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame); // let the map take its new size
   if (T?.road !== road) return;
   mark(0); year(s.ev[0].y, 0); app.map.fit(boxOf(road.net, road.ids), 900); app.ticks(s.ev.map(e => e.y)); app.link();

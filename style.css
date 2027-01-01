@@ -6,7 +6,7 @@
   --paper: #fff; --ink: #14171a; --soft: #565c62; --line: #14171a; --wash: #eceef0; --blue: #1a73e8; --sign: #00664a;
   --sea: #b4d2de; --seaink: #2b6076; --land: #f7f6f0; --away: #dee0db; --county: #a3a8a1; --state: #59605b;
   --i: #0b4ea2; --us: #c1121f; --nc: #3c4247; --sr: #8b8579; --dirt: #bd8a45; --new: #f36c00;
-  --rail: #5b3a29; --trail: #94510f; --home: #8b3fa0; --bridge: #14171a; --town: #ffd23f; --plan: #00664a; --mark: #ffe100; --work: #f36c00; --due: #d59a5f; --cone: #ff8200; --gone: #7a2e63; --route: #00664a; --ferry: #155e85;
+  --rail: #5b3a29; --trail: #94510f; --home: #8b3fa0; --bridge: #14171a; --town: #ffd23f; --plan: #00664a; --mark: #ffe100; --work: #f36c00; --due: #d59a5f; --cone: #ff8200; --gone: #7a2e63; --route: #00664a; --ferry: #155e85; --plate: #cfd4d7;
   --d0: #efe3f2; --d1: #dfc7e6; --d2: #cba6d6; --d3: #b382c4; --d4: #985fae; --d5: #7b4194; --d6: #5f2878; --d7: #431559;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
@@ -14,7 +14,7 @@
   --paper: #17191b; --ink: #f1f2f0; --soft: #aab0b5; --line: #dfe2e1; --wash: #2a2e32; --blue: #4c95ff; --sign: #007a59;
   --sea: #0c1c25; --seaink: #74a3b8; --land: #272d31; --away: #171b1e; --county: #525b61; --state: #89938f;
   --i: #6aa5ff; --us: #ff6b63; --nc: #b3bbbb; --sr: #7d898f; --dirt: #b98d50; --new: #ff8a1f;
-  --rail: #cb9c7d; --trail: #e0a566; --home: #d092e1; --bridge: #f1f2f0; --town: #e6bf3a; --plan: #4dc9a0; --mark: #ffe14a; --work: #ff8a1f; --due: #96612f; --cone: #ff8200; --gone: #e59ad0; --route: #4dc9a0; --ferry: #8fd0f0;
+  --rail: #cb9c7d; --trail: #e0a566; --home: #d092e1; --bridge: #f1f2f0; --town: #e6bf3a; --plan: #4dc9a0; --mark: #ffe14a; --work: #ff8a1f; --due: #96612f; --cone: #ff8200; --gone: #e59ad0; --route: #4dc9a0; --ferry: #8fd0f0; --plate: #c3c9cd;
   --d0: #33283a; --d1: #433150; --d2: #573d68; --d3: #6f4d85; --d4: #8a62a4; --d5: #a77dc1; --d6: #c59fdc; --d7: #e6caf5;
 } }
 :root[data-theme=dark] {
@@ -22,7 +22,7 @@
   --paper: #17191b; --ink: #f1f2f0; --soft: #aab0b5; --line: #dfe2e1; --wash: #2a2e32; --blue: #4c95ff; --sign: #007a59;
   --sea: #0c1c25; --seaink: #74a3b8; --land: #272d31; --away: #171b1e; --county: #525b61; --state: #89938f;
   --i: #6aa5ff; --us: #ff6b63; --nc: #b3bbbb; --sr: #7d898f; --dirt: #b98d50; --new: #ff8a1f;
-  --rail: #cb9c7d; --trail: #e0a566; --home: #d092e1; --bridge: #f1f2f0; --town: #e6bf3a; --plan: #4dc9a0; --mark: #ffe14a; --work: #ff8a1f; --due: #96612f; --cone: #ff8200; --gone: #e59ad0; --route: #4dc9a0; --ferry: #8fd0f0;
+  --rail: #cb9c7d; --trail: #e0a566; --home: #d092e1; --bridge: #f1f2f0; --town: #e6bf3a; --plan: #4dc9a0; --mark: #ffe14a; --work: #ff8a1f; --due: #96612f; --cone: #ff8200; --gone: #e59ad0; --route: #4dc9a0; --ferry: #8fd0f0; --plate: #c3c9cd;
   --d0: #33283a; --d1: #433150; --d2: #573d68; --d3: #6f4d85; --d4: #8a62a4; --d5: #a77dc1; --d6: #c59fdc; --d7: #e6caf5;
 }
 
@@ -140,9 +140,19 @@ h1 { font-size: 1.1875rem; line-height: 1.2; font-weight: 800; padding-top: 2px;
 
 #card .air { margin-top: 10px; } #card .air button { width: 100%; font-weight: 650; } .air figure { position: relative; margin: 0; background: var(--wash); aspect-ratio: 4 / 3; } .air :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .air svg { stroke: none; }
 
+/* the state's silver signs: the plate as it is cast, and the lists of them */
+.plates { --w: calc(min(100vw, 352px) - 82px); display: grid; justify-items: center; gap: 10px; margin: 11px 0 10px; } .plate { position: relative; margin-top: 11px; padding: 6px 17px 14px; min-width: 236px; max-width: 100%; display: grid; justify-items: center; background: var(--plate); color: #14171a; border: 3px solid #14171a; border-radius: 3px; box-shadow: inset 0 0 0 1.5px #eef1f2, 0 0 0 1px var(--plate); font-family: Georgia, "Times New Roman", serif; text-align: center; }
+.plate .cap { display: flex; align-items: flex-end; justify-content: center; gap: 11px; width: 100%; height: 14px; } .plate .cap i { flex: none; width: 30px; height: 30px; margin-bottom: -3px; border: 3px solid #14171a; border-radius: 50%; background: var(--plate); box-shadow: inset 0 0 0 1.5px #eef1f2, inset 0 0 0 4px var(--plate), inset 0 0 0 5px #14171a; } .plate .cap b { flex: 1 1 0; font-size: .875rem; line-height: 1; } .plate .cap b:first-child { text-align: right; } .plate .cap b:last-child { text-align: left; }
+.plate strong { margin-top: 8px; font-size: max(13px, min(21px, calc(var(--w) / (var(--n) * .76)))); line-height: 1.08; letter-spacing: .02em; text-wrap: balance; overflow-wrap: break-word; } .plate .long { width: 0; min-width: 100%; } .plate .life { margin-top: 2px; font-weight: 700; font-size: .9375rem; line-height: 1.1; } .plate .say { margin-top: 7px; padding-top: 8px; position: relative; display: grid; width: max-content; max-width: 100%; text-align: left; font-weight: 700; font-size: min(17.5px, calc(var(--w) / (var(--n) * .565))); line-height: 1.24; } .plate .say::before { content: ""; position: absolute; top: 0; left: 28%; right: 28%; border-top: 1.5px solid #14171a; } .plate .say span { display: block; } .plate .say .full { text-align-last: justify; } .plate small { position: absolute; right: 7px; bottom: 2px; font-size: .5625rem; font-weight: 700; }
+.next-signs { margin-top: 9px; } .next-signs h3, #d-signs h3, .tale-signs h3 { font-size: .9375rem; font-weight: 700; } .next-signs ul { list-style: none; padding: 0; } .next-signs li { padding: 3px 0; color: var(--soft); } .next-signs .as-link { color: var(--ink); }
+.signs { list-style: none; padding: 0; } .signs li { border-top: 1px solid var(--wash); } .signs li:first-child { border-top: 0; } .signs li > button:not(.as-link) { width: 100%; border: 0; background: none; padding: 7px 0 4px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; text-align: left; font-weight: 600; } .signs li > button small { font-size: .875rem; font-weight: 400; color: var(--soft); } .signs .more { padding: 11px 0 6px; } .told { padding: 0 0 12px; line-height: 1.38; } .told .note { margin-top: 7px; font-size: .875rem; color: var(--soft); } .told .foot { margin-top: 7px; font-size: .9375rem; }
+
+#d-signs .reader { padding: 2px 16px 8px; display: inline-block; } .next-signs .reader { display: inline-block; padding: 7px 0 3px; }
+#d-signs .signs, #o-past .signs { padding: 0 16px 6px; } #ride .up { padding: 2px 16px 0; font-size: 1.0625rem; line-height: 1.3; } #o-sign { padding: 4px 16px 0; min-height: 13rem; } #o-sign h3, #o-past h3 { font-size: .9375rem; font-weight: 700; } #o-past h3 { padding: 15px 16px 3px; } #o-sign .wait { padding: 26px 0; color: var(--soft); } #o-sign .plates { margin-top: 2px; } #ride .row #o-voice { flex: 0 0 64px; padding: 0; } #d-signs .plates, .tale-signs .plates, .told .plates { margin-top: 2px; } .tale-signs { padding-bottom: 8px; }
+
 /* ferries: the pop-up, and the ride */
 .boat { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--ferry); color: var(--paper); } .boat.gone { background: none; color: var(--ferry); box-shadow: inset 0 0 0 2.5px var(--ferry); } .boat svg { width: 25px; height: 25px; }
-#card .then.sea b { background: var(--ferry); color: var(--paper); box-shadow: none; max-width: 7.2em; } #card .tales { color: var(--ink); } #card .tales ul { padding: 0 0 0 17px; list-style: disc; } #card .tales li { margin-top: 5px; line-height: 1.38; } #card .tales li::marker { color: var(--ferry); } #card .tales .as-link { display: inline-block; padding: 7px 0 3px 17px; } #t-ride { display: inline-block; padding: 2px 0 10px 82px; }
+#card .then.sea b { background: var(--ferry); color: var(--paper); box-shadow: none; max-width: 7.2em; } #card .tales { color: var(--ink); } #card .tales ul { padding: 0 0 0 17px; list-style: disc; } #card .tales li { margin-top: 5px; line-height: 1.38; } #card .tales li::marker { color: var(--ferry); } #card .tales .as-link { display: inline-block; padding: 7px 0 3px 17px; } :is(#t-ride, #t-road) { display: inline-block; padding: 2px 0 10px 82px; }
 .ride :is(#layers, #dates, #story, #before, #drive), .ride #side > .x { display: none !important; } #side > #ride { padding: 0 0 12px; } main.ride #find { display: none; }
 #ride > header { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 4px; background: var(--paper); } #ride > header button { border: 0; width: 44px; padding: 0; display: grid; place-items: center; background: none; } #ride h2 { flex: 1 1 auto; padding: 4px 0 0; font-size: 1.25rem; line-height: 1.1; outline: none; }
 #ride .lead { padding: 2px 16px 0; line-height: 1.4; } #ride .note { padding: 9px 16px 0; font-size: .875rem; line-height: 1.35; color: var(--soft); } #ride .note:empty { display: none; } #ride > h3 { padding: 15px 16px 5px; font-size: .9375rem; font-weight: 700; }

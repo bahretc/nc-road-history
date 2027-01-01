@@ -184,7 +184,22 @@ A ferry with no end date stops before the first county map that has no road acro
 
 **The ride.** `pipeline/rides.toml` has 82 stories for 17 ferries, most of them from Wikipedia, the state's history pages and highway markers, its old road magazine and the National Park Service. Each has its source under it. On board, the page takes the device's location, finds the closest ferry line and works out how far along it the boat is. Side and distance are measured from there. The time left goes by the boat's speed over the last few minutes, or by the schedule until that is known. The location is not sent or saved.
 
-**Rivers** (`pipeline/rivers.py`) are the USGS's 1:100,000 lines, about as wide as the Census Bureau's water areas make them. Lakes stay out of it, because they came with the dams.
+## Historical markers
+
+`pipeline/signs.py` puts 1,669 of them on the map. The state's marker program keeps the list: number, name, words, place, the year the sign was first cast and the years it was replaced, and a point for each ([map service](https://gis2.ncdcr.gov/dncrgis/rest/services/NCHHM_Public/NC_Highway_Historical_Markers/MapServer)).
+
+- **Years.** A sign appears in the year it was first cast. The first five were cast late in 1935, but none went up before January 10, 1936, so those start in 1936. Ten of the newest have no year in the list, so theirs is the year the state put their page up.
+- **Words.** Line for line as they are on the sign, where the state has the line breaks. They are the words of the newest sign at that spot, even when the slider is on an older year.
+- **The newest ones.** The map service stops in 2025 and has no words for the last few years. Those come from the program's [website](https://www.dncr.nc.gov/historicalmarkers), and 11 that only the website has are placed at the crossing or address it gives. Three of those are guesses, and their pop-ups say so. Two more are left out because the page names no spot.
+- **Names.** The website misspells some of them, so the names are the ones on the signs.
+- **What happened to them.** `pipeline/signs.toml` has 113, written by hand from the notes the state keeps with each sign: crashes, hurricanes, bullet holes, bad spelling and the like.
+- **How close they are.** Half of them stand within 40 feet of a state road on this map and 1,392 within 100. The rest are mostly on city streets, which the map leaves out.
+
+**Markers on the road** goes by the device's location, speed and direction. It starts to read about 14 seconds before the sign, which is about as long as most of them take. On three made-up drives, 180 miles in all, it read every sign within 200 feet of the road, and one that stood on another road. Where many stand close together it can fall behind: at 35 mph it got through all eight in downtown Hillsborough, and at 60 the last one only went in the list under the others. It has not been tried in a car yet.
+
+## Rivers
+
+These (`pipeline/rivers.py`) are the USGS's 1:100,000 lines, about as wide as the Census Bureau's water areas make them. Lakes stay out of it, because they came with the dams.
 
 ## How long a drive took
 

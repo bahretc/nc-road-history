@@ -136,6 +136,16 @@ def main():
             page.context.grant_permissions(["geolocation"]); page.context.set_geolocation({"longitude": -76.20, "latitude": 35.10, "accuracy": 20}); page.evaluate("__map.app.ride()"); page.get_by_role("button", name="I’m on a ferry now").click()
             page.wait_for_function("__map.S.ride?.state?.live && __map.S.ride.state.f === 'cedarisland' && __map.S.ride.state.dir === 1", timeout=20000); was = page.evaluate("__map.S.ride.state.i"); page.context.set_geolocation({"longitude": -76.10, "latitude": 35.145, "accuracy": 20})
             page.wait_for_function(f"__map.S.ride.state.i > {was}", timeout=20000); assert re.search(r"side|Ahead|Behind|Straight", text("#r-story .where")) and "8.8 miles" in text("#r-left"), text("#ride"); page.get_by_role("button", name="Close the ride").click(); page.wait_for_selector("main:not(.ride)"); assert not away, away; page.evaluate("__map.set(2026)")
+            # the state's historical markers: by name, by a press on the sign, and gone in a year before it was made
+            page.evaluate("__map.map.home(0)"); find("parker robbins", "Parker Robbins"); title("Parker Robbins"); page.wait_for_timeout(1300); mark = page.evaluate("location.hash")
+            assert "Troops. Legislator, 1868-" in text("#card .plate") and "Duplin County start with F" in text("#card") and mark.endswith("-kD112"), (text("#card"), mark); page.click("#card > .x")
+            plate = page.evaluate("""() => { const g = __map.D.signs.by.get('D112'), m = __map.map; m.fly({ x: g.x, y: g.y + 300, k: 1 / 20 }, 0); const s = document.querySelector('#stage').getBoundingClientRect(), q = m.toScreen(g.x, g.y); return [s.left + q[0], s.top + q[1] - 11]; }"""); page.wait_for_timeout(300); press(plate); title("Parker Robbins"); page.click("#card > .x")
+            page.evaluate("__map.set(2000)"); page.wait_for_timeout(300); assert page.evaluate("__map.D.signs.by.get('D112').px") is None; page.evaluate("__map.set(2026)")
+            find("blackbeard", "Edward Teach"); title("Edward Teach"); assert "Notorious pirate" in text("#card .plate"), text("#card"); page.click("#card > .x")  # by a word that is only on the sign
+            # and read out on the road: nothing far from one, then the sign as it comes up
+            away.clear(); page.evaluate("() => { const s = window.held = window.speechSynthesis; if (s) s.speak = u => { (window.spoken ||= []).push(u.text); }; }"); up = lambda ft: page.context.set_geolocation(dict(zip(("longitude", "latitude"), page.evaluate("async ft => { const { toLonLat } = await import('./js/geo.js'), g = __map.D.signs.by.get('D112'); return toLonLat(g.x + 20, g.y + ft); }", ft)), accuracy=10)); up(3000); page.evaluate("__map.app.road()"); page.get_by_role("button", name="Start").click()
+            page.wait_for_function("__map.S.ride?.state?.live && __map.S.ride.state.next === 'D-112'", timeout=20000); page.wait_for_timeout(4600); up(2400); page.wait_for_timeout(4600); assert not page.evaluate("__map.S.ride.state.now"); up(1700)
+            page.wait_for_function("__map.S.ride.state.now === 'D-112'", timeout=20000); assert "PARKER ROBBINS" in text("#o-sign") and "Civil War cavalryman" in (page.evaluate("(window.spoken || ['Civil War cavalryman']).join(' ')")), text("#ride"); page.get_by_role("button", name="Close this").click(); page.wait_for_selector("main:not(.ride)"); assert not away, away; page.evaluate("__map.set(2026)")
             # the drive: two places, the year, the line sent another way, a stop taken out, the link, and out again
             page.click("#t-drive"); page.wait_for_selector("#d-places .none")
             for q, n in (("raleigh", "Raleigh"), ("asheville", "Asheville")):
@@ -146,6 +156,7 @@ def main():
             page.wait_for_function("document.querySelectorAll('#d-sum tbody tr').length === 2 && document.querySelectorAll('#d-steps li').length > 2", timeout=30000); drive(1950); before = took(); page.wait_for_timeout(1300)
             x, y = page.evaluate(HANDLE); page.mouse.move(x, y); page.mouse.down(); [(page.mouse.move(x - 2 * i, y - 7 * i), page.wait_for_timeout(40)) for i in range(1, 9)]; page.mouse.up()
             page.wait_for_function("document.querySelectorAll('#d-places li.stop').length === 1", timeout=10000); page.wait_for_timeout(900); assert took() > before, (took(), before); link = page.evaluate("location.hash"); assert link.count("_") == 2 and "-d" in link, link
+            page.wait_for_function("/^\\d+ historical markers on the way/.test(document.querySelector('#d-signs').textContent)", timeout=20000); page.locator("#d-signs li button").first.click(); page.wait_for_selector("#d-signs .plate", timeout=10000)
             page.click("#d-places .stop .side"); page.wait_for_function("!document.querySelector('#d-places li.stop')", timeout=10000); page.click("#d-swap"); page.wait_for_function("document.querySelector('#d-places li').textContent.includes('Asheville')", timeout=10000)
             page.click("#d-back"); page.wait_for_selector("main:not(.drive)"); page.evaluate("__map.set(2026)"); page.wait_for_timeout(200); assert "-d" not in page.evaluate("location.hash"), page.evaluate("location.hash")
             # press a road of each kind, read its story, and come back
@@ -195,6 +206,7 @@ def main():
             page.goto("about:blank"); page.goto(url + link); page.wait_for_function("document.querySelectorAll('#d-places li.stop').length === 1 && document.querySelector('#d-sum tbody th')?.textContent === '1950'", timeout=90000)
             page.goto("about:blank"); page.goto(url + gone); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'NC 288 along the Little Tennessee'", timeout=90000)
             page.goto("about:blank"); page.goto(url + boat); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'Hatteras to Ocracoke'", timeout=90000)
+            page.goto("about:blank"); page.goto(url + mark); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'Parker Robbins'", timeout=90000)
             page.goto("about:blank"); page.goto(url + "#y2026-wsouthport"); page.wait_for_function("document.querySelector('main.ride #r-name')?.textContent === 'To Fort Fisher'", timeout=90000)
             page.goto("about:blank"); page.goto(url + "#y2027-pR_2576"); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'Mid-Currituck Bridge'", timeout=90000)
             assert not bad, bad

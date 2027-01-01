@@ -5,7 +5,7 @@ A map of North Carolina's state road system that runs through time. Each road sh
 **Open the map:** https://bahretc.github.io/nc-road-history/
 
 - **Year:** drag the slider, use the arrow keys, or press play. The chart over the slider is paved and unpaved state miles.
-- **Search:** road numbers and names (`I-40`, `hwy 12`, `SR 1217 Dare`, `Mill Creek Rd`), a road near a place (`US 17 New Bern`), crossings (`US 17 at NC 55`), towns, counties, landmarks, ZIP codes, street addresses, latitude and longitude, and state plane feet. The target button finds the roads around you.
+- **Search:** road numbers and names (`I-40`, `hwy 12`, `SR 1217 Dare`, `Mill Creek Rd`), a road near a place (`US 17 New Bern`), crossings (`US 17 at NC 55`), towns, counties, landmarks, historical markers by name, number or a word on the sign (`D-112`, `Blackbeard`), ZIP codes, street addresses, latitude and longitude, and state plane feet. The target button finds the roads around you.
 - **Tap a road** for a pop-up with its history there, what else happened that year, its date and project number, the other routes on it, and a link to [old maps](https://github.com/bahretc/old-maps) of that spot near that year. Towns, bridges, railroads and counties work too.
 - **Full story:** a timeline beside the map. Scroll it, or press play, and the road gets built as you read.
 - **Before:** today's Interstates, and the freeways and bypasses on US and NC routes, as see-through bands over the last detailed USGS map from before they were built. Follow a road end to end, hide it, wipe between then and now, or pick from a list of places. The pop-up of a road that has such a map goes straight there.
@@ -15,11 +15,13 @@ A map of North Carolina's state road system that runs through time. Each road sh
 - **Ferries:** every one that runs and 141 that are gone, with their years, what took their place, stories and sources.
 - **Ride a ferry:** on board, the page follows the boat by the phone's location and tells what it is passing. It also works from home, and out on the water without a signal once it has been opened. The location never leaves the phone. Straight there: https://bahretc.github.io/nc-road-history/#y2026-w
 - **Why then:** the pop-up of a secondary road says why it came into the state system when it did, with the statute or the newspaper it comes from.
-- **Layers:** route classes, planned roads, roads that are gone, old highways, ferries, bridges by year built, old trails and wagon roads, railroads, towns by population, homes by decade built, people per square mile, county lines, relief.
+- **Historical markers:** 1,669 of the state's silver signs, each from the year it was made, with its words the way they are cast, what has happened to it since and the state's write-up. A drive and a road's story list the ones they pass.
+- **Markers on the road:** reads each one out loud as you come up to it, by the phone's location, so nobody has to slow down to read it. Straight there: https://bahretc.github.io/nc-road-history/#y2026-k
+- **Layers:** route classes, planned roads, roads that are gone, old highways, ferries, historical markers, bridges by year built, old trails and wagon roads, railroads, towns by population, homes by decade built, people per square mile, county lines, relief.
 - **Dates:** 21 dates with sources. Each one sets the year and moves the map.
 - **Table:** every Interstate, US and NC section with county, year, miles and project. Pick a row to go there.
 - **Compare:** any year beside 2026.
-- **Link:** the address bar keeps the year, place, layers, road, story, drive and ferry, so any view can be sent to someone.
+- **Link:** the address bar keeps the year, place, layers, road, story, drive, ferry and marker, so any view can be sent to someone.
 
 ## Run it
 
@@ -104,6 +106,8 @@ The first run downloads about 500 MB of public files into `pipeline/raw`, which 
 | `js/gone.js` | Old highways, the numbers roads used to have, and roads that are gone |
 | `js/drive.js`, `js/way.js`, `js/wayworker.js` | The drive: the panel and the pins, how fast each road was and the way through them, and the background half |
 | `js/ferry.js`, `js/ride.js` | The ferries' pop-ups, and the ride |
+| `js/sign.js`, `js/road.js` | The historical markers, and reading them out on the road |
+| `js/here.js` | Following the device's location, for the ride and the markers |
 | `js/shield.js` | Route signs |
 | `js/core.js` | What the other scripts share: the year, the layers, the data, downloads and retries |
 | `js/build.js`, `js/worker.js`, `js/net.js` | Unpacking the data in the background |
@@ -111,7 +115,7 @@ The first run downloads about 500 MB of public files into `pipeline/raw`, which 
 | `js/gl.js` | Draws the roads, homes and bridges with WebGL 2, or on a plain canvas where that is turned off |
 | `js/geo.js` | State plane to latitude and longitude, and unpacking of lines |
 | `stories/` | The route histories and what else was going on, in plain text |
-| `data/` | What the page loads. All but `dates.json`, which is written by hand, and `lost.json`, which took some 700 old maps and the state's aerial photos, comes from the pipeline. What is known about the ferries is written in `pipeline/ferries.toml`, and the stories for the ride in `pipeline/rides.toml`, so edit those and run `pipeline/ferries.py`. `pipeline/pack.py` makes the small files for the first picture out of the others |
+| `data/` | What the page loads. All but `dates.json`, which is written by hand, and `lost.json`, which took some 700 old maps and the state's aerial photos, comes from the pipeline. What is known about the ferries is written in `pipeline/ferries.toml`, and the stories for the ride in `pipeline/rides.toml`, so edit those and run `pipeline/ferries.py`. What happened to the historical markers themselves is in `pipeline/signs.toml` (`pipeline/signs.py`). `pipeline/pack.py` makes the small files for the first picture out of the others |
 | `sw.js`, `files.json`, `app.webmanifest` | The copy kept on the device, and what a home screen icon needs |
 | `pipeline/` | Downloads, processing and checks |
 | `EVIDENCE.md` | How the roads with no date were looked into, where the old highways, lost roads and ferries come from, and how the drive times are worked out |
@@ -124,6 +128,7 @@ The map is drawn in NAD83 / North Carolina state plane, US survey feet (EPSG 226
 - **First use of route numbers and some opening dates:** Wikipedia, CC BY-SA 4.0. The pages are listed in `pipeline/fetch.py` and `pipeline/overrides.csv`.
 - **Old highways, route numbers that are gone and when roads were moved:** [NC Roads Annex](http://www.vahighways.com/ncannex/). `pipeline/was.csv`, `past.csv` and `gone.json` name the page for each. The newest of the highways that are gone were traced from the Census Bureau's road files of 2010.
 - **Ferries and the stories on the ride:** `pipeline/ferries.toml` and `pipeline/rides.toml` name the source of every entry. Most are the state's own magazine and reports, its highway markers, its county maps, the state map of 1833 at the Library of Congress, the National Park Service and Wikipedia.
+- **Historical markers:** NC Highway Historical Marker Program, Department of Natural and Cultural Resources: its public map service, its website and, for the newest ones, the crossing its page names.
 - **Rivers:** USGS National Hydrography Dataset, and the Census Bureau's water areas for how wide they are.
 - **Aerial photos:** [NC OneMap](https://www.nconemap.gov/), NC Center for Geographic Information and Analysis and the NC 911 Board, 2023 to 2026. Farm tracks to learn from: OpenStreetMap contributors, ODbL.
 - **Drive speeds:** the sources are in [EVIDENCE.md](EVIDENCE.md#how-long-a-drive-took).

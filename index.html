@@ -107,6 +107,7 @@
    <p id="d-note" hidden></p>
    <p id="d-hint" hidden>Drag a dot on the line to send the drive another way.</p>
    <div id="d-way" hidden><h3>The way there</h3><ol id="d-steps"></ol>
+    <div id="d-signs" hidden></div>
     <p class="src">These are estimates. NCDOT’s dates say which roads were open, its yearly miles say how much of each kind was paved, and the speeds come from counts made at the time. Stops, traffic and waits for a ferry are not in them. <a href="https://github.com/bahretc/nc-road-history/blob/main/EVIDENCE.md#how-long-a-drive-took">How it was done</a>.</p></div>
   </section>
   <section id="ride" aria-labelledby="r-name" hidden></section>
@@ -164,6 +165,10 @@
   <h3>Ferries</h3>
   <p>The map has the 20 ferries that run today and 141 that are gone. The state’s old ones come from its own magazine and reports. Most of the river ferries were private and nobody wrote down their years, so they come from the state map of 1833, the county maps, the federal list of place names and the roads still named for them. Where the spot or the year is a guess, the pop-up says so. <a href="https://github.com/bahretc/nc-road-history/blob/main/EVIDENCE.md#ferries">How it was done</a>.</p>
   <p>Ride a ferry follows the boat you’re on by your device’s location and tells you what you’re passing. The location is used right here on the page and isn’t sent or saved anywhere. Open the page before you sail, and it works out there without a signal. From home you can take the same ride one story at a time. It’s in the search box, under Layers, and in the pop-up of every ferry that runs.</p>
+  <h3>Historical markers</h3>
+  <p>The silver signs are the state’s historical markers, 1,669 of them. Each one shows up in the year it was first made, and the pop-up has the words the way they are cast on the sign, with the state’s write-up behind a link. What has happened to some of them since, like crashes, hurricanes and bullet holes, comes from the state’s own notes.</p>
+  <p>The spots are the state’s too. A few signs are down or in storage at any time, so one on the map may not be there when you drive by.</p>
+  <p>Markers on the road reads each one out loud as you come up to it, by your device’s location. The location is used right here on the page and isn’t sent or saved anywhere, and it works without a signal once you’ve opened it. Drive lists the markers on the way, and so does the full story of a road.</p>
   <h3>The drive</h3>
   <p>Drive finds the quickest way between two places in any year from 1921 on, over the roads that were there by then: every numbered route, the busier secondary roads, the old highways and the ferries. How fast each road was goes by speed counts of the time, the speed limit, the curves, the towns it ran through and how much of that kind of road was paved that year.</p>
   <p>The times are estimates, and they are roughest before about 1940, because nobody wrote down which road was paved when. Traffic, stops and the wait for a ferry are not in them. Two ways that come out close could go either way. Route numbers after 1940 are mostly today’s. <a href="https://github.com/bahretc/nc-road-history/blob/main/EVIDENCE.md#how-long-a-drive-took">How it was done</a>.</p>
@@ -175,7 +180,7 @@
   <p>A project stands at the fiscal year its construction contract is due, so 2030 means July 2029 to June 2030. That is when building is set to start, not when it opens. Bright orange is the year on the sign, and the duller orange is work that was due before it or is under way. The cost is NCDOT’s estimate of what is left to pay for, land included.</p>
   <p>Dashes and rings are projects with no construction money. Most have money for early design only, and have to compete again for the rest. The list changes often, and years slip, above all in its second half.</p>
   <h3>Searching</h3>
-  <p>Roads, crossings, towns, landmarks, ZIP codes and coordinates are looked up right here on the page. A street address, or a name that isn’t in those lists, goes to the state’s lookup at <a href="https://www.nconemap.gov/">NC OneMap</a> as you type it. Your last few searches are kept in this browser and nowhere else. Your location, if you ask for the roads around you or ride a ferry, is only used on this page.</p>
+  <p>Roads, crossings, towns, landmarks, historical markers, ZIP codes and coordinates are looked up right here on the page. A word that is only on a marker finds it too, like Blackbeard. A street address, or a name that isn’t in those lists, goes to the state’s lookup at <a href="https://www.nconemap.gov/">NC OneMap</a> as you type it. Your last few searches are kept in this browser and nowhere else. Your location, if you ask for the roads around you, ride a ferry or have the markers read to you, is only used on this page.</p>
   <p>A copy of the site stays on your device, so it opens faster the next time and works without a signal, apart from the addresses, the old maps and the aerial photos.</p>
   <h3>How close it is</h3>
   <p id="a-close"></p>
@@ -192,6 +197,7 @@
    <li><b>Road news and reports:</b> the State Highway Commission’s <i>North Carolina Highways &amp; Public Works</i> (1945 to 1948), <i>North Carolina Roadways</i> (1950 to 1973) and biennial reports, put online by the State Library of North Carolina at the <a href="https://archive.org/details/statelibrarynorthcarolina">Internet Archive</a>. Each one is linked where it is used.</li>
    <li><b>Old maps:</b> US Geological Survey, <a href="https://www.usgs.gov/programs/national-geospatial-program/historical-topographic-maps-preserving-past">Historical Topographic Map Collection</a>, with the Army’s maps of the 1950s in it. The page loads the ones under Before from the Survey’s own file store.</li>
    <li><b>Ferries:</b> the magazine and reports above, <a href="https://www.ncdot.gov/divisions/ferry/Pages/default.aspx">NCDOT’s Ferry Division</a>, the state’s highway markers, the <a href="https://www.loc.gov/item/2006459002/">state map of 1833</a> at the Library of Congress, and others. Each ferry and each story on a ride links to its own.</li>
+   <li><b>Historical markers:</b> the <a href="https://www.dncr.nc.gov/historicalmarkers">NC Highway Historical Marker Program</a> of the Department of Natural and Cultural Resources. Each one links to its page there.</li>
    <li><b>Aerial photos:</b> <a href="https://www.nconemap.gov/">NC OneMap</a>, by the NC Center for Geographic Information and Analysis and the NC 911 Board. They come straight from the state’s server when you ask for one. The program that looked at them learned from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>’s farm tracks.</li>
    <li><b>Rivers:</b> US Geological Survey, National Hydrography Dataset.</li>
    <li><b>County maps:</b> NCDOT, <a href="https://xfer.services.ncdot.gov/imgdot/DOTCountyMaps/historic/">old county maps</a>, 1930 to 2000. The pop-up links to the county’s page.</li>
