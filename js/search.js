@@ -52,7 +52,7 @@ function placeFor(q) { // a town, county or community by its whole name
   return best < 0 ? null : { n: d.n[best], at: [d.xy[best * 2], d.xy[best * 2 + 1]], r: 32000 };
 }
 const near = (pl, x, y, k) => pl.at ? Math.hypot(pl.at[0] - x, pl.at[1] - y) < pl.r : pl.k === k;
-function tailPlace(q) { const w = q.split(' '); for (let i = Math.max(1, w.length - 4); i < w.length; i++) { const p = placeFor(w.slice(i).join(' ')); if (p) return { head: w.slice(0, i).join(' ').replace(/ (in|near|at)$/, ''), p }; } return null; }
+function tailPlace(q) { const w = q.split(' '); for (let i = Math.max(1, w.length - 4); i < w.length; i++) { const p = placeFor(w.slice(i).join(' ')); if (!p) continue; const k = p.at ? index.counties.indexOf(alike(p.n)) : -1; return { head: w.slice(0, i).join(' ').replace(/ (in|near|at)$/, ''), p, also: k < 0 ? null : { n: `${COUNTIES[k]} County`, k } }; } return null; } // also: the town of Jackson is not in Jackson County
 
 // --- the answers: { v: how good, t, n, icon, act } ---
 const middle = (net, ids) => { const r = boxOf(net, ids); return [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]; };
@@ -93,7 +93,7 @@ function coordinates(q) {
 
 // --- where two roads meet ---
 function piecesOf(q) { // [{ net, ids, label }] for one side of a crossing
-  const out = [], pl = tailPlace(q), part = []; roadsLike(q, null, part); if (!part.length && pl) roadsLike(pl.head, pl.p, part); const seen = new Set();
+  const out = [], pl = tailPlace(q), part = []; roadsLike(q, null, part); if (pl) for (const p of [pl.p, pl.also]) if (p && !part.length) roadsLike(pl.head, p, part); const seen = new Set();
   for (const r of part.sort((a, b) => b.v - a.v).slice(0, 250)) { const key = JSON.stringify(r.act.v); if (seen.has(key)) continue; seen.add(key); if (r.act.k === 'route') out.push({ net: D.main.net, ids: route(r.act.v).ids, label: r.t, road: r.t }); else out.push({ net: D.back.net, ids: r.act.ids || index.roads.get(r.act.v[0] * 1000 + r.act.v[1]), label: r.t, road: r.road }); }
   return out;
 }
@@ -140,7 +140,7 @@ async function locate(a) {
 let found = [], mark = -1, turn = 0, timer = 0, soon = 0, eager = 0; // eager: Enter was pressed before the answers came
 function gather(raw) {
   const q = alike(raw), out = [], at = coordinates(raw); if (at) return [at]; crossings(raw, out);
-  roadsLike(q, null, out); placesLike(q, out); const tail = tailPlace(q); if (tail?.head) { roadsLike(tail.head, tail.p, out); placesLike(tail.head, out, tail.p); }
+  roadsLike(q, null, out); placesLike(q, out); const tail = tailPlace(q); if (tail?.head) { roadsLike(tail.head, tail.p, out); placesLike(tail.head, out, tail.p); if (tail.also) { const more = []; roadsLike(tail.head, tail.also, more); out.push(...more.filter(r => r.act.k === 'sr')); placesLike(tail.head, out, tail.also); } }
   return out;
 }
 const best = (list, n = 12) => { const seen = new Set(); return list.sort((a, b) => b.v - a.v).filter(r => { const k = `${r.t}|${r.n}`; return !seen.has(k) && seen.add(k); }).slice(0, n); };

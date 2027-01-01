@@ -90,10 +90,11 @@ def clues(r1, r2, c):
     assert all(1919 < p[2] <= p[10] and p[3] in ("done", "by", "way") and p[0] in COUNTIES and p[6] > 0 for p in c["projects"])
     assert all(q < len(c["projects"]) for d in c["built"] for v in d.values() for q in v)
     told = {n for r in r1["route"] for n in [r]} | {n for w in r1["with"] for n in w.split(";") if n}
-    assert all(set(r) <= told and k and max(k) < 100 and 1945 < y < 1975 and str(y) in (when or str(y)) and t.endswith(".") and item for r, k, y, when, t, issue, item in c["news"]), "news.csv: a route, county or year is wrong"
-    assert all(q < len(c["news"]) and c["why"][int(i)] == "g" for i, q in c["told"].items()) and c["why"].count("g") == len(c["told"])
+    paper = [n[6].startswith("lccn/") for n in c["news"]]
+    assert all((old or set(r) <= told) and k and max(k) < 100 and (1932 if old else 1945) <= y < 1975 and str(y) in (when or str(y)) and t.endswith(".") and item for old, (r, k, y, when, t, issue, item) in zip(paper, c["news"])), "news.csv or papers.csv: a route, county or year is wrong"
+    assert all(q < len(c["news"]) and (paper[q] or c["why"][int(i)] == "g") for i, q in c["told"].items()) and {int(i) for i in c["told"]} >= {i for i, w in enumerate(c["why"]) if w == "g"}
     assert have > .97 * miles, (have, miles)
-    print(f"{n:,} undated sections have a clue, {have:,.0f} of {miles:,.0f} miles of the numbered routes among them, {len(c['projects'])} state projects from the 1920s, and {len(c['news'])} reports from the state's magazine and newsletter")
+    print(f"{n:,} undated sections have a clue, {have:,.0f} of {miles:,.0f} miles of the numbered routes among them, {len(c['projects'])} state projects from the 1920s, and {len(c['news'])} reports from the state's magazine and newsletter and old newspapers")
 
 
 def stories(routes):

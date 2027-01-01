@@ -92,6 +92,9 @@ def main():
             # a road with no date, dated between two of the state's county maps, with a link to the county's page
             page.fill("#q", "sr 1921 lincoln"); page.wait_for_function("document.querySelector('#hits li b')?.textContent === 'SR 1921'", timeout=20000); page.keyboard.press("Enter")
             page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'SR 1921'", timeout=20000); assert "1944 to 1949" in text("#card .then") and page.query_selector('#card .proof a[href*="1949_county_maps.pdf#page="]'), text("#card"); page.click("#card > .x")
+            # one that an old newspaper tells of, with a link to the page it is on
+            page.fill("#q", "sr 1281 lincoln"); page.wait_for_function("document.querySelector('#hits li b')?.textContent === 'SR 1281'", timeout=20000); page.keyboard.press("Enter")
+            page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'SR 1281'", timeout=20000); assert "petition" in text("#card .then") and page.query_selector('#card .proof a[href="https://newspapers.digitalnc.org/lccn/sn93065779/1955-01-06/ed-1/seq-10/"]'), text("#card"); page.click("#card > .x")
             # press a road of each kind, read its story, and come back
             for route in ("I-40", "US 74", "NC 11", "US 70 Business"):
                 press(page.evaluate(SPOT, route)); page.wait_for_function(f"document.querySelector('#card:not([hidden]) h2')?.textContent === {route!r}", timeout=10000)

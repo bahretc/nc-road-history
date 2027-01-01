@@ -89,13 +89,14 @@ function srLead(road) {
 export async function full(road, st) { // everything, for the long version
   const s = summary(road, st), cl = await clues().catch(() => null), older = await under(road); if (road.kind !== 'sr') { const w = withRecords(road, s, cl); return older.length ? { ...w, ev: [...w.ev, ...older].sort((a, b) => a.y - b.y) } : w; }
   const told = new Set(), reason = y => { const w = y > TAKEOVER && why(y, road); if (!w || told.has(w.t)) return null; told.add(w.t); return w; }; // each reason once
-  const at = [road.k], c = COUNTIES[road.k], ev = [...projectEvents(cl, road, i => length(road.net, i)), ...older], add = (y, t, more) => ev.push({ y, when: String(y), t, at, ...more }), by = joined(road), pop = (await rings().catch(() => null))?.pop[1920]?.[c], late = guessed(road, cl), old = by.get(0) || 0, sure = road.ids.reduce((m, i) => m + (clue(cl, road, i)?.has === 1930 ? length(road.net, i) : 0), 0) > old * .8; // on the survey of 1930
+  const at = [road.k], c = COUNTIES[road.k], ev = [...projectEvents(cl, road, i => length(road.net, i)), ...older], add = (y, t, more) => ev.push({ y, when: String(y), t, at, ...more }), by = joined(road), pop = (await rings().catch(() => null))?.pop[1920]?.[c], late = guessed(road, cl), old = by.get(0) || 0, sure = road.ids.reduce((m, i) => m + (clue(cl, road, i)?.has === 1930 ? length(road.net, i) : 0), 0) > old * .8, ys = Math.min(...road.ids.map(i => road.net.year[i])); // on the survey of 1930; the first year any of it is drawn
   add(1921, `The state highway system begins, but only for main roads. The rest are left to the counties${pop ? `, and ${c} County has ${num(pop)} people to pay for them` : ''}.`);
   add(TAKEOVER, `The state takes over the county roads in July, about 47,000 miles of them, to lift the cost off the counties in the Depression.${by.has(TAKEOVER) || (old > .05 && sure) ? ' This road is one of them.' : old > .05 ? ' This road is most likely one of them.' : ''}`);
   for (const [y, m] of [...by].filter(([y, m]) => y > TAKEOVER && (m >= .25 || m > road.miles * .3)).sort((a, b) => b[1] - a[1]).slice(0, 4)) { const w = reason(y); add(y, `${m > road.miles * .9 ? 'This road is' : `${mi(m)} of this road ${m === 1 ? 'is' : 'are'}`} built, or handed over to the state.${w ? ` ${w.t}` : ''}`, { src: w?.src }); }
-  for (const g of late) { const w = reason(g.y); add(g.y, `${g.miles > road.miles * .9 ? '' : `${mi(g.miles)} of it: `}${g.t}${w ? ` ${w.t}` : ''}`, { when: g.when, key: g.key, src: w?.src }); }
+  for (const g of late) { const w = !g.src && reason(g.y); add(g.y, `${g.miles > road.miles * .9 ? '' : `${mi(g.miles)} of it: `}${g.t}${w ? ` ${w.t}` : ''}`, { when: g.when, key: g.key, src: g.src || w?.src }); }
   for (const [y, t, src] of seen(road, cl)) add(y, t, { src });
   add(1949, 'Voters approve $200 million to fix up and pave the old county roads. By 1953 the state has 15,000 more miles of pavement.');
+  if (ys < 1959) add(1959, 'The state gives every secondary road a four-digit number and starts putting up the signs. Until then one road could go by three or four names.', { src: { t: 'The Pilot, October 22, 1959', href: 'https://newspapers.digitalnc.org/lccn/sn92073968/1959-10-22/ed-1/seq-15/' } });
   if (road.miles >= .5) add(1989, 'The Highway Trust Fund is set up. Part of the money is for paving about 10,000 miles of dirt road.');
   try {
     const b = await bridges(), box = boxOf(road.net, road.ids), found = [];
@@ -119,12 +120,12 @@ function guessed(road, cl) {
   return [...by.values()].sort((a, b) => b.miles - a.miles).slice(0, 3);
 }
 function seen(road, cl) {
-  const maps = new Map(), paved = new Map(), county = new Map(), not = new Map();
-  for (const i of road.ids) { const c = clue(cl, road, i); if (!c) continue; const m = length(road.net, i); if (c.seen) maps.set(c.seen, (maps.get(c.seen) || 0) + m); if (c.has) county.set(c.has, (county.get(c.has) || 0) + m); if (c.lacks) not.set(c.lacks, (not.get(c.lacks) || 0) + m); if (c.paved) paved.set(c.paved, (paved.get(c.paved) || 0) + m); }
+  const maps = new Map(), paved = new Map(), county = new Map(), not = new Map(), papers = new Map();
+  for (const i of road.ids) { const c = clue(cl, road, i); if (!c) continue; const m = length(road.net, i); if (c.seen) maps.set(c.seen, (maps.get(c.seen) || 0) + m); if (c.has) county.set(c.has, (county.get(c.has) || 0) + m); if (c.lacks) not.set(c.lacks, (not.get(c.lacks) || 0) + m); if (c.paved) paved.set(c.paved, (paved.get(c.paved) || 0) + m); if (c.told && c.why !== 'g') papers.set(c.told.key, c.told); }
   const out = [], y = Math.min(...maps.keys()); if (maps.size) out.push([y, maps.get(y) > road.miles * .8 ? 'It is on the USGS map from this year, so it was here by then.' : 'Part of it is on the USGS map from this year.']);
   if (not.size) { const y = Math.max(...not.keys()); if (not.get(y) > road.miles * .8) out.push([y, 'The state’s county map leaves it out, so it is not one of the state’s roads yet.', BOOKS]); }
   if (county.size) { const y = Math.min(...county.keys()), all = county.get(y) > road.miles * .8; out.push([y, y === 1930 ? `${all ? 'It' : 'Part of it'} is on the state’s survey of every county road, made the year before the takeover.` : `${all ? 'It' : 'Part of it'} is on the state’s county map from this year.`, BOOKS]); }
-  for (const [y, m] of [...paved].sort((a, b) => b[1] - a[1]).slice(0, 2)) if (m > .1) out.push([y, m > road.miles * .8 ? 'It is paved for the first time.' : `${mi(m)} of it ${m === 1 ? 'is' : 'are'} paved for the first time.`]); return out;
+  for (const [y, m] of [...paved].sort((a, b) => b[1] - a[1]).slice(0, 2)) if (m > .1) out.push([y, m > road.miles * .8 ? 'It is paved for the first time.' : `${mi(m)} of it ${m === 1 ? 'is' : 'are'} paved for the first time.`]); for (const r of papers.values()) out.push([r.y, r.t, r.src]); return out;
 }
 // Interstate, US and NC routes: the state's 1920s projects, its own road news and its later ordinances go in with the published history
 function withRecords(road, s, cl) {

@@ -13,8 +13,9 @@ About 28% of the miles have no date. They are kept, marked, and drawn from a sta
   4. NC routes: the year the route number was first used, but no later than 1931
   5. secondary roads: 1931, when the state took over the county roads
 Where the state's county maps, USGS maps, bridges, state records or houses show that such a road came later, clues.csv has a better
-year, and that one replaces 2 to 5. projects.csv has the state's road projects of the 1920s, and news.csv what the State Highway Commission's own
-magazine and newsletter reported from 1946 to 1968. EVIDENCE.md says how these files were made.
+year, and that one replaces 2 to 5. projects.csv has the state's road projects of the 1920s, news.csv what the State Highway Commission's own
+magazine and newsletter reported from 1946 to 1968, and papers.csv what old newspapers say about particular roads. EVIDENCE.md says how
+these files were made.
 """
 import collections
 import csv
@@ -139,7 +140,7 @@ def covers(table, rid, mid):
 
 def clues(g, y, how):
     """clues.csv, and its line for each piece of road with no date. Where a clue gives a better year, that year goes in."""
-    c = pd.read_csv(HERE / "clues.csv", dtype={"route_id": str, "note": str, "subdivision": str, "why": str})  # news: a line of news.csv
+    c = pd.read_csv(HERE / "clues.csv", dtype={"route_id": str, "note": str, "subdivision": str, "why": str})  # news and paper: a line of news.csv and of papers.csv
     c[["note", "subdivision", "why"]] = c[["note", "subdivision", "why"]].fillna("")
     c = c.fillna(0)
     line = np.where(how > BOOK, covers(c, g.RouteID.to_numpy(), ((g.BeginMp1 + g.EndMp1) / 2).to_numpy()), -1)
@@ -304,6 +305,8 @@ def shown(c, *groups):
     col = lambda n: c[n].to_numpy()
     years = {"seen": "seen", "part": "part", "missing": "missing", "bridge": "bridge", "paved": "paved", "houses": "houses", "number": "number", "has": "county_map", "lacks": "county_missing"}
     out = {"on": [], **{n: [] for n in years}, "why": "", "words": {}, "told": {}}
+    news, papers = pd.read_csv(HERE / "news.csv", keep_default_na=False), pd.read_csv(HERE / "papers.csv", keep_default_na=False)
+    paper = {line: len(news) + n for n, line in enumerate(np.flatnonzero(papers.use != "check") + 1)}  # the ones on roads that have a date are only there as a test
     letter = {"": ".", "county maps": "c", "county road": "k", "state highway": "v", "network": "w", "bridges": "b", "ordinance": "o", "history": "h", "number": "n", "houses": "l", "maps": "m", "map": "s", "after": "a", "minutes": "r", "news": "g"}
     for k, group in enumerate(groups):
         # p: the year is that of a project, and there may be no other clue
@@ -316,14 +319,16 @@ def shown(c, *groups):
             out["why"] += "p" if by_project[i] else letter[col("why")[q]]
             if q >= 0 and col("news")[q]:
                 out["told"][len(out["why"]) - 1] = int(col("news")[q]) - 1
+            elif q >= 0 and col("paper")[q]:
+                out["told"][len(out["why"]) - 1] = paper[int(col("paper")[q])]
             if q >= 0 and (col("note")[q] or col("subdivision")[q]):
                 out["words"][len(out["why"]) - 1] = [col("note")[q], col("subdivision")[q]]
     for n in years:
         out[n] = steps(out[n])
     # NCDOT's books of county maps: the file, its size in MB, and the page each county is on
     out["maps"] = {y: [m["file"], m["mb"], m["pages"]] for y, m in json.loads((HERE / "county_maps.json").read_text())["sets"].items()}
-    n = pd.read_csv(HERE / "news.csv", keep_default_na=False)
-    out["news"] = [[r.routes.split(";"), [COUNTIES.index(x) for x in r.counties.split(";")], r.year, r.when, r.text, r.issue, r.item] for r in n.itertuples(index=False)]
+    out["news"] = [[r.routes.split(";"), [COUNTIES.index(x) for x in r.counties.split(";")], r.year, r.when, r.text, r.issue, r.item] for r in news.itertuples(index=False)]
+    out["news"] += [[[r.route], [COUNTIES.index(x) for x in r.county.split(";")], r.year, r.when, r.text, r.issue, r.page] for r in papers[papers.use != "check"].itertuples(index=False)]
     # the 1920s projects: which pieces each one covers, if it covers a mile of the piece or 40% of it
     p, r = pd.read_csv(HERE / "projects.csv", keep_default_na=False), pd.read_csv(HERE / "project_roads.csv", dtype={"route_id": str})
     out["projects"] = [list(x) for x in p[["county", "project", "year", "status", "from", "to", "miles", "surface", "cost", "route", "report"]].itertuples(index=False)]

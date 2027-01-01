@@ -38,7 +38,7 @@ After changing anything but the stories, run `python pipeline/stamp.py`. It writ
 
 The year is NCDOT's `AddDate`: "The construction date for the section of the road (or, if built already, the date when the road was added to the state maintenance system)." Colors and route numbers are today's.
 
-About 28% of the miles have no date (`12/31/1901` in the file means unknown). Those are marked as such when you tap them, and can be turned off. The pop-up lists what there is on their age: the state's county maps, USGS maps, bridges, the state's own road news, ordinances, petitions, houses, the SR numbers next to it. Where that shows a road came later, it is drawn from the year the evidence points to. [EVIDENCE.md](EVIDENCE.md) has the method, the numbers and what could not be found. The rest are drawn from a stand-in year:
+About 28% of the miles have no date (`12/31/1901` in the file means unknown). Those are marked as such when you tap them, and can be turned off. The pop-up lists what there is on their age: the state's county maps, USGS maps, bridges, the state's own road news, old newspapers, ordinances, petitions, houses, the SR numbers next to it. Where that shows a road came later, it is drawn from the year the evidence points to. [EVIDENCE.md](EVIDENCE.md) has the method, the numbers and what could not be found. The rest are drawn from a stand-in year:
 
 | Kind of road | Drawn from |
 | --- | --- |
@@ -117,7 +117,7 @@ The map is drawn in NAD83 / North Carolina state plane, US survey feet (EPSG 226
 - **Road news and reports:** State Highway Commission of North Carolina, *North Carolina Highways & Public Works* (1945 to 1948), *North Carolina Roadways* (1950 to 1973) and the biennial reports of 1922, 1924 and 1926, put online by the State Library of North Carolina at the [Internet Archive](https://archive.org/details/statelibrarynorthcarolina). `pipeline/news.csv` names the issue for each item.
 - **County maps:** NCDOT, [old county maps](https://xfer.services.ncdot.gov/imgdot/DOTCountyMaps/historic/), 1930 to 2000. `pipeline/county_maps.json` has the page each county is on.
 - **Old trails and wagon roads:** the state's highway markers ([NCDNCR](https://www.dncr.nc.gov/)), W. E. Myer, [Indian Trails of the Southeast](https://archive.org/details/annualreportofbu42smithso) (1928), [NCpedia](https://www.ncpedia.org/), and the [National Park Service](https://www.nps.gov/trte/learn/historyculture/upload/NC_Counties_sm.pdf) for the ones the Army surveyed in 1837. `pipeline/trails.json` names the source of each.
-- **Why roads joined:** North Carolina General Statutes, chapter 136, and newspapers at [DigitalNC](https://newspapers.digitalnc.org/). `js/why.js` has them.
+- **Why roads joined:** North Carolina General Statutes, chapter 136, and newspapers at [DigitalNC](https://newspapers.digitalnc.org/). `js/why.js` has them, and `pipeline/papers.csv` has what old papers say about particular roads.
 - **Old maps:** US Geological Survey, [Historical Topographic Map Collection](https://www.usgs.gov/programs/national-geospatial-program/historical-topographic-maps-preserving-past), with the Army Map Service's maps of the 1950s in it. The page loads the ones under Before from the Survey's file store as you look.
 - **State ordinances and road board petitions:** NCDOT's route change files, 1961 on, the petition numbers in its road file, and the Board of Transportation's minutes, 1996 on.
 - **Building years:** county tax records in 30 counties, by way of [NC OneMap](https://www.nconemap.gov/).
