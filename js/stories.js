@@ -1,6 +1,6 @@
 // The story of a road: what the files in stories/ say about it, or, for a road with no story there, what the data says.
 import { D, END, TAKEOVER, COUNTIES, num, mi, plural, bridges, trails, CHEROKEE, rings, townNear, boxOf, boxOfCounty, grow, NOWHERE } from './core.js';
-import { clues, clue, moment, projectEvents, reports, MAPS } from './clues.js';
+import { clues, clue, moment, projectEvents, reports, older, MAPS } from './clues.js';
 import { why } from './why.js';
 
 const text = async f => { const r = await fetch(`stories/${f}.txt`); if (!r.ok) throw Error(`${f} ${r.status}`); return r.text(); };
@@ -133,7 +133,7 @@ function withRecords(road, s, cl) {
   for (const g of by.values()) if (![...s.ev, ...ev].some(e => e.at.includes(g.at[0]) && Math.abs(e.y - g.y) < 2)) ev.push({ ...g, t: `The state puts ${road.name} on ${mi(g.miles)} of new road in ${COUNTIES[g.at[0]]} County${g.t.slice(g.t.indexOf(', by'))}` });
   const moved = new Map(); for (const i of road.ids) { // built along a new line between two of the state's county maps
     const c = road.net.how[i] === 2 && clue(cl, road, i); if (c?.why !== 'c' || !c.has || !c.lacks) continue; const k = d.k[i] - 1, key = `${c.lacks} ${c.has} ${k}`, g = moved.get(key) || { c, y: road.net.year[i], k, m: 0 }; g.m += d.m[i] / 100; moved.set(key, g); }
-  for (const { c, y, k, m } of moved.values()) if (m >= 1 && ![...s.ev, ...ev].some(e => e.at.includes(k) && !e.kin && e.y > c.lacks - 1 && e.y <= c.has + 1)) ev.push({ y, when: `${c.lacks} to ${c.has}`, at: [k], extra: true, t: `${mi(m)} of today’s ${road.name} in ${COUNTIES[k]} County ${m === 1 ? 'is' : 'are'} built. The state’s county map of ${c.lacks} has no road along that line, and the one of ${c.has} does.`, src: BOOKS });
+  for (const { c, y, k, m } of moved.values()) if (m >= 1 && ![...s.ev, ...ev].some(e => e.at.includes(k) && !e.kin && e.y > c.lacks - 1 && e.y <= c.has + 1)) ev.push({ y, when: `${c.lacks} to ${c.has}`, at: [k], extra: true, t: `${mi(m)} of today’s ${road.name} in ${COUNTIES[k]} County ${older(c) ? `${m === 1 ? 'joins' : 'join'} the state’s roads` : `${m === 1 ? 'is' : 'are'} built`}. The state’s county map of ${c.lacks} has no road along that line, and the one of ${c.has} does.`, src: BOOKS });
   const light = new Map(); for (const i of road.ids) if (road.net.how[i] === 2 && clue(cl, road, i)?.why === 'k') light.set(d.k[i] - 1, (light.get(d.k[i] - 1) || 0) + d.m[i] / 100); // still county roads in 1930
   const was = [...light.values()].reduce((a, b) => a + b, 0), where = [...light].filter(([, m]) => m >= .3).sort((a, b) => b[1] - a[1]).map(([k]) => k);
   if (was >= 1 && where.length) ev.push({ y: TAKEOVER, when: String(TAKEOVER), at: where, extra: true, t: `The state takes over the county roads in July, and ${mi(was)} of today’s ${road.name} are among them, in ${where.length > 6 ? `${where.length} counties` : `${list(where.map(k => COUNTIES[k]))} ${where.length > 1 ? 'counties' : 'County'}`}.`, src: BOOKS });

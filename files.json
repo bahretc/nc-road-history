@@ -1,5 +1,5 @@
 {
-"v": "b20bab7d62ff",
+"v": "2ea21a55b3fe",
 "first": [
 "app.webmanifest",
 "data/clues.json",
@@ -48,7 +48,7 @@
 "js/before.js": "83e5b1087d31f903",
 "js/build.js": "eda84db019f043b0",
 "js/card.js": "a261305f1615a2ba",
-"js/clues.js": "0ff56b7d70df834c",
+"js/clues.js": "520b424d58003839",
 "js/core.js": "893a88dd3f45fca1",
 "js/geo.js": "93bf05b3afb227ec",
 "js/gl.js": "4f539f3b2573f689",
@@ -58,7 +58,7 @@
 "js/scans.js": "a8e2eff3ec8ebed2",
 "js/search.js": "8545bc111cecb645",
 "js/shield.js": "0a7b8ab9fdf8ae88",
-"js/stories.js": "dd1b0a6ecdc8128b",
+"js/stories.js": "579bcb3ea55ac802",
 "js/tale.js": "f82379afcde16391",
 "js/why.js": "02c53fe339e3d2b0",
 "js/worker.js": "9cb00f61823c19d9",

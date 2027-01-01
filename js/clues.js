@@ -22,6 +22,7 @@ export function reports(d, road) { // the news of one route, for its full story;
 }
 const day = (s, year = true) => new Date(`${s}T12:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', ...(year ? { year: 'numeric' } : {}) });
 
+export const older = c => c.seen > 0 && c.seen <= c.lacks; // a USGS map has it before the county map that leaves it out
 // the year block of the pop-up, when a clue gave the year
 export function moment(c, road, y, built = []) {
   if (c.why === 'p') { const p = built.find(p => p.y === y); return { y, when: p?.st === 'by' ? `By ${y}` : `${y}`, t: p ? `${sentence(p)}.` : 'The state is at work here, going by its own reports.', key: `clue ${y}` }; }
@@ -29,7 +30,7 @@ export function moment(c, road, y, built = []) {
   const m = {
     b: [`About ${y}`, 'Built, going by its bridges.'], o: [`${y}`, () => `The state puts ${road.name} on this new road, by an ordinance of ${day(c.note)}.`], h: [/\ds?$/.test(c.note) ? '1950s' : `${y}`, `${c.note}.`],
     n: [`About ${y}`, 'Added to the state’s roads, going by the SR numbers next to it.'], l: [`About ${y}`, 'Built, going by the houses on it.'], m: [`${c.missing} to ${c.seen}`, 'Built somewhere in these years, going by old maps.'],
-    c: [c.lacks && c.has ? `${c.lacks} to ${c.has}` : c.has ? `By ${c.has}` : c.lacks ? `After ${c.lacks}` : `About ${y}`, road.kind === 'sr' ? 'The state takes it on, going by its own county maps.' : 'The road is built along this line, going by the state’s county maps.'], k: ['1931', 'The state takes over the county roads in July, and this was one of them. It is a light line on the county survey of 1930, which draws state highways heavy.'],
+    c: [c.lacks && c.has ? `${c.lacks} to ${c.has}` : c.has ? `By ${c.has}` : c.lacks ? `After ${c.lacks}` : `About ${y}`, road.kind === 'sr' ? 'The state takes it on, going by its own county maps.' : older(c) ? 'The state takes this road on, going by its county maps. There was a road here before that.' : 'The road is built along this line, going by the state’s county maps.'], k: ['1931', 'The state takes over the county roads in July, and this was one of them. It is a light line on the county survey of 1930, which draws state highways heavy.'],
     v: ['By 1930', `Already a state highway, on the survey the state made of every county’s roads.`],
     w: [`About ${y}`, () => `The state takes it on about when ${c.note} joins, the road it comes off of.`],
     s: [`By ${y}`, 'On a map by now, the first one we have that shows it.'], a: [`After ${c.missing}`, 'Built after the last map we have, which leaves it out.'], r: [`${y}`, `The state road board adds it to the system in ${c.note}${c.sub ? `, with ${c.sub}` : ''}.`]
