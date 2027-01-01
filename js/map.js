@@ -2,6 +2,7 @@
 import { toPlane, line, pathOf } from './geo.js';
 import { Painter, Flat } from './gl.js';
 import { paintShield, shieldSize } from './shield.js';
+import { END } from './core.js';
 
 const STATE = { x: 1734000, y: 536000, w: 2700000, h: 1040000 }, LIMIT = { x0: 100000, x1: 3400000, y0: -250000, y1: 1350000 };
 const NEAREST = 1 / 10; // px per foot at full zoom; NCDOT's lines are thinned to 45 ft here
@@ -30,7 +31,7 @@ export function createMap(stage, S, D, on) {
   // --- colors come from style.css, so the panel and the map always agree ---
   function colors() {
     const s = getComputedStyle(document.documentElement);
-    for (const n of ['paper', 'ink', 'soft', 'sea', 'seaink', 'land', 'away', 'county', 'state', 'i', 'us', 'nc', 'sr', 'dirt', 'new', 'rail', 'trail', 'home', 'bridge', 'town', 'plan', 'mark', 'blue', 'd0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']) C[n] = s.getPropertyValue('--' + n).trim();
+    for (const n of ['paper', 'ink', 'soft', 'sea', 'seaink', 'land', 'away', 'county', 'state', 'i', 'us', 'nc', 'sr', 'dirt', 'new', 'rail', 'trail', 'home', 'bridge', 'town', 'plan', 'mark', 'work', 'due', 'blue', 'd0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']) C[n] = s.getPropertyValue('--' + n).trim();
     C.dark = s.colorScheme === 'dark'; chips.clear(); layers[1].key = ''; on.colors?.([1, 3, 5].map(i => parseInt(C.land.slice(i, i + 2), 16)), C.dark); ask();
   }
 
@@ -131,7 +132,7 @@ export function createMap(stage, S, D, on) {
   // --- drawing ---
   const flat = (c, d) => c.setTransform(d, 0, 0, d, M * d, M * d), world = (c, d) => c.setTransform(cam.k * d, 0, 0, -cam.k * d, (M + w / 2 - cam.x * cam.k) * d, (M + h / 2 + cam.y * cam.k) * d);
   const split = () => S.compare ? [[0, S.split * w, S.time], [S.split * w, w, S.end, true]] : [[-M, w + M, S.time]], room = (c, d) => { const W = Math.round((w + 2 * M) * d), H = Math.round((h + 2 * M) * d); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } };
-  const landKey = () => split().map(([a, b, t]) => [a | 0, b | 0, since(cuts, t), since(railYears, t), paths(t).length, D.base.lakes.filter(k => k.y < t).length, S.on.people ? census(t) : 0, t >= S.end]).join() + [w, h, dpr, JSON.stringify(S.on), !!hills, !!D.counties.pop, S.before?.key];
+  const landKey = () => split().map(([a, b, t]) => [a | 0, b | 0, since(cuts, t), since(railYears, t), paths(t).length, D.base.lakes.filter(k => k.y < t).length, S.on.people ? census(t) : 0, t >= S.end, t > S.end && !!D.plans]).join() + [w, h, dpr, JSON.stringify(S.on), !!hills, !!D.counties.pop, S.before?.key];
 
   function drawLand() {
     const d = Math.min(dpr, S.before ? 2.25 : 1.75), ft = feet(); room(land, d);
@@ -160,6 +161,10 @@ export function createMap(stage, S, D, on) {
         L.setLineDash([]); L.lineCap = 'butt'; L.globalAlpha = 1;
       }
       if (S.on.plan && t >= S.end && D.main) { plan ||= pathOf(D.main.plan.map(p => line(p.g))); L.strokeStyle = C.plan; L.lineWidth = 2.4 * ft; L.setLineDash([7 * ft, 5 * ft]); L.stroke(plan); L.setLineDash([]); }
+      if (S.on.loose && t > S.end && D.plans) { // projects with no construction money yet: dashes, and rings where there is only a point
+        const k = D.plans.loose; k.path ||= pathOf(k.lines); L.strokeStyle = C.work; L.lineWidth = mix(2.6, 7, at()) * ft; L.setLineDash([mix(4, 9, at()) * ft, mix(3, 6, at()) * ft]); L.stroke(k.path); L.setLineDash([]);
+        L.lineWidth = 1.6 * ft; L.beginPath(); const r = mix(2.2, 7, at()) * ft; for (const [x, y] of k.dots) { L.moveTo(x + r, y); L.arc(x, y, r, 0, 7); } L.stroke();
+      }
       L.restore();
     }
   }
@@ -170,17 +175,24 @@ export function createMap(stage, S, D, on) {
     P.size(w + 2 * M, h + 2 * M, dpr); P.clear(); const main = P.nets.has('main') ? 'main' : 'first', back = feet() < 700 && P.nets.has('back') ? 'back' : 'far';
     const z = at() ** 1.25, far = feet() > 420, W = [mix(1.9, 9, z), mix(1.15, 7, z), mix(.66, 5.5, z), mix(.42, 3.6, z), mix(.42, 3.6, z)], a = mix(.62, 1, clamp(z * 2.4, 0, 1));
     const F = S.focus?.road ? S.focus : null, grow = S.playing || S.gliding, land = hex(C.land), pale = (c, much) => hex(c).map((v, i) => i < 3 ? mix(land[i], v, much) : 1);
-    const col = (k, on, alpha, much) => !on ? hex(C[k], 0) : F?.alone ? pale(C[k], much) : hex(C[k], alpha); // in a story the other roads fade toward the land
-    const style = { w: W, c: [col('i', S.on.i, 1, .4), col('us', S.on.us, 1, .4), col('nc', S.on.nc, mix(.8, 1, clamp(z * 2.4, 0, 1)), .4), col('sr', S.on.sr, a, .3), col('dirt', S.on.sr, a, .3)], fresh: hex(C.new, F?.alone ? 0 : 1), edge: hex(C.land, F?.alone ? .3 : .75), dated: !S.on.undated, grow };
+    const plain = faded => { // in a story, and in the years after today, the roads fade toward the land to leave the stage to the road or the projects
+      const col = (k, on, alpha, much) => !on ? hex(C[k], 0) : faded ? pale(C[k], much) : hex(C[k], alpha);
+      return { w: W, c: [col('i', S.on.i, 1, .4), col('us', S.on.us, 1, .4), col('nc', S.on.nc, mix(.8, 1, clamp(z * 2.4, 0, 1)), .4), col('sr', S.on.sr, a, .3), col('dirt', S.on.sr, a, .3)], fresh: hex(C.new, faded ? 0 : 1), edge: hex(C.land, faded ? .3 : .75), dated: !S.on.undated, grow };
+    };
+    const due = { w: [mix(1.15, 5, z), mix(.8, 4, z), 0, 0, 0], c: Array(5).fill(hex(C.due)), fresh: hex(C.due), edge: hex(C.land), dated: false, grow: false }, job = { ...due, w: [mix(2.3, 7, z), mix(1.7, 5, z), 0, 0, 0], fresh: hex(C.work), grow, span: 1.05, only: true }; // what is planned: the year's own projects stand out from the ones before
     const one = F && { w: W.map(v => Math.max(v, F.alone ? 3 : 2.2)), c: ['i', 'us', 'nc', 'sr', 'dirt'].map(k => hex(C[k])), fresh: hex(C.new), edge: hex(C.mark), dated: false, grow };
     const ghost = F?.alone && { ...one, w: Array(5).fill(mix(1.8, 4, z)), c: Array(5).fill(pale(C.soft, .58)), grow: false }; // where it will run
     for (const [x0, x1, t, now] of split()) {
-      P.slice(x0 + M, x1 + M); if (S.before && !now) { S.before.band(P, cam, 1.7); continue; }
+      P.slice(x0 + M, x1 + M); if (S.before && !now) { S.before.band(P, cam, 1.7); continue; } const ahead = t > S.end, style = plain(F?.alone || ahead);
       if (S.on.homes) P.points(cam, t, 'homes', { px: clamp(1.05 + z * 4, 1, 4), col: hex(C.home, far ? .6 : .75), fresh: hex(C.home, .95) });
       if (S.over) P.roads(cam, 9999, 'over', { ...style, edge: hex(C.mark), dated: false, c: style.c.map(() => [1, 1, 1, 1]) }, mix(2.4, 4, z));
       if (S.on.sr) P.roads(cam, t, back, style);
       P.roads(cam, t, main, style, mix(.9, 1.5, z)); P.roads(cam, t, main, style);
       if (F) { if (ghost) P.roads(cam, 9999, 'focus', ghost); else P.roads(cam, 9999, 'part', one, mix(4.5, 6, z)); P.roads(cam, t, 'focus', one, mix(1.8, 3, z)); P.roads(cam, t, 'focus', one); }
+      if (ahead && S.on.plans) {
+        const key = F?.alone ? 'coming' : 'plans', px = mix(2.8, 10, z), rim = mix(1, 2.2, z); P.roads(cam, t, key, due); if (feet() < 1300 || F?.alone) P.points(cam, t, key, { px: px * .8, col: hex(C.due), fresh: hex(C.due) });
+        P.roads(cam, t, key, job, rim); P.roads(cam, t, key, job); for (const [s, c] of [[px + rim * 1.4, C.land], [px, C.work]]) P.points(cam, t, key, { px: s, col: hex(c), fresh: hex(c), span: 1.05, only: true });
+      }
       if (S.on.bridges) P.points(cam, t, 'bridges', { px: mix(1.8, 11, z), col: hex(C.bridge, .9), fresh: hex(C.new), square: true });
     }
   }

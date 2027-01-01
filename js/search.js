@@ -1,12 +1,14 @@
 // The search box: roads by number or name, crossings, towns, counties, landmarks, ZIP codes, coordinates and street addresses.
 // Everything but addresses is looked up in the page's own files. Addresses go to the state's public lookup at NC OneMap.
-import { $, el, S, D, app, COUNTIES, END, say, store, back, names, places, rings, trails, loaded, unitAt, townNear, boxOf, boxOfCounty } from './core.js';
+import { $, el, S, D, app, COUNTIES, END, LAST, say, store, back, names, places, rings, trails, loaded, unitAt, townNear, boxOf, boxOfCounty } from './core.js';
 import { toPlane } from './geo.js';
 import { shield } from './shield.js';
 import { route, secondary } from './stories.js';
-import { pick } from './card.js';
+import { pick, wide } from './card.js';
+import * as plan from './plan.js';
 
 const ICON = {
+  plan: '<path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z" fill="var(--cone)" stroke="#14171a" stroke-width="1.5"/>',
   town: '<circle cx="12" cy="12" r="6" fill="var(--town)" stroke="#14171a" stroke-width="1.5"/>', county: '<path d="M4 6l7-1 9 2-1 6-3 6-8-1-4-5z"/>', place: '<path d="M12 21c-1-4-6-6-6-11a6 6 0 0112 0c0 5-5 7-6 11z"/><circle cx="12" cy="10" r="1.6"/>',
   home: '<path d="M4 11l8-7 8 7M6 10v9h12v-9"/>', cross: '<path d="M8 3v18M16 3v18M3 8h18M3 16h18"/>', past: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l4 2"/>', trail: '<path d="M4 19c8-1 3-8 9-9s4-5 7-6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray=".1 4.4"/>', me: '<circle cx="12" cy="12" r="5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'
 };
@@ -35,7 +37,7 @@ function ready() {
     const streets = await likened(d.s), by = new Map(), of = new Map(); // pieces by road, and roads by street name
     await slices(d.num.length, (a, b) => { for (; a < b; a++) { const key = d.num[a] * 1000 + d.k[a], g = by.get(key), s = d.n[a]; g ? g.push(a) : by.set(key, [a]); if (s) (of.get(s) || of.set(s, new Set()).get(s)).add(key); } }, 12000);
     index.streets = streets; index.roads = by; index.byStreet = of;
-  }), app.main, rings(), trails()])
+  }), app.main, rings(), trails(), ...(plan.numbered($('#q').value) ? [plan.plans()] : [])])
     .then(r => { if (r.some(k => k.status === 'rejected')) { wanted = null; } if (document.activeElement === $('#q')) search($('#q').value); });
 }
 
@@ -139,13 +141,14 @@ async function locate(a) {
 // --- putting the list together ---
 let found = [], mark = -1, turn = 0, timer = 0, soon = 0, eager = 0; // eager: Enter was pressed before the answers came
 function gather(raw) {
-  const q = alike(raw), out = [], at = coordinates(raw); if (at) return [at]; crossings(raw, out);
+  const q = alike(raw), out = plan.search(raw), at = coordinates(raw); if (at) return [at]; crossings(raw, out);
   roadsLike(q, null, out); placesLike(q, out); const tail = tailPlace(q); if (tail?.head) { roadsLike(tail.head, tail.p, out); placesLike(tail.head, out, tail.p); if (tail.also) { const more = []; roadsLike(tail.head, tail.also, more); out.push(...more.filter(r => r.act.k === 'sr')); placesLike(tail.head, out, tail.also); } }
   return out;
 }
 const best = (list, n = 12) => { const seen = new Set(); return list.sort((a, b) => b.v - a.v).filter(r => { const k = `${r.t}|${r.n}`; return !seen.has(k) && seen.add(k); }).slice(0, n); };
 export function search(raw) {
   const my = ++turn, s = raw.trim(); clearTimeout(timer); clearTimeout(soon); soon = 0; $('#clear').hidden = !raw; ready(); if (!s) { asking?.abort(); return list(start()); }
+  if (plan.numbered(s) && !D.plans) plan.plans().then(() => { if (my === turn && document.activeElement === $('#q')) search($('#q').value); }, () => {});
   const local = gather(s); let out = best(local); const top = out[0]?.v || 0, street = /^\d+[a-z]? +[a-z]/i.test(s) && !coordinates(s), want = s.length > 3 && (street || top < 62);
   if (!out.length && !street) out = best(slips(alike(s)), 6); list(out, want && !out.length ? 'Looking…' : '');
   if (want) timer = setTimeout(async () => { const more = await addresses(s); if (my !== turn) return; let all = best([...local, ...more]); if (!all.length) all = best(slips(alike(s)), 6); list(all, all.length ? '' : index.roads && index.places ? 'Nothing by that name in North Carolina' : 'Looking…'); if (eager === my && all.length) choose(0); }, 260);
@@ -186,6 +189,7 @@ export async function go(a) {
   } else if (a.k === 'town') { const t = D.towns.find(t => t.n === a.v); await show(t.at, 110 + Math.sqrt(t.p.at(-1)) * .3); pick({ town: t, T: S.time }, t.at); }
   else if (a.k === 'county') { await rings().catch(() => {}); const k = COUNTIES.indexOf(a.v), r = boxOfCounty(k); map.fit(r, 900); pick({ unit: unitAt((r[0] + r[2]) / 2, (r[1] + r[3]) / 2) || D.counties.units.filter(u => u.n === a.v).at(-1), T: S.time }); }
   else if (a.k === 'trail') { const t = (await trails()).trails.find(t => t.n === a.v); if (!t) return; if (t.y >= S.time) app.set(t.y); pick({ trail: t, T: S.time }); await still(); app.map.fit(around(t.xy), 900); }
+  else if (a.k === 'plan') { const j = (await plan.plans()).by.get(a.v); if (!j) return; app.set(j.s === 0 ? Math.max(END, j.y) : END); pick({ plan: j, T: S.time }); await still(); app.map.fit(wide(j.box), 900); }
   else if (a.k === 'pin') { await show(a.v, a.ft || 60); pick({ pin: a.v, t: a.t, n: a.n }); }
   else if (a.k === 'address') { try { const xy = await locate(a); await show(xy, 22); pick({ pin: xy, t: a.t, n: a.n }); } catch { say('The address lookup did not answer. Try it again.'); } }
   else if (a.k === 'me') me();

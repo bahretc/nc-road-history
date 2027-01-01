@@ -7,7 +7,7 @@ const at = (levels, ft) => levels.findLast(d => ft >= d.from) || levels[0]; // w
 const ROAD_VS = `#version 300 es
 precision highp float;
 layout(location=0) in vec4 a_seg; layout(location=1) in float a_year; layout(location=2) in vec2 a_t; layout(location=3) in vec2 a_kind;
-uniform vec2 u_cam, u_size; uniform float u_k, u_time, u_wide, u_dated, u_grow, u_dpr; uniform float u_w[5]; uniform vec4 u_c[5]; uniform vec4 u_new, u_edge;
+uniform vec2 u_cam, u_size; uniform float u_k, u_time, u_wide, u_dated, u_grow, u_dpr, u_span, u_only; uniform float u_w[5]; uniform vec4 u_c[5]; uniform vec4 u_new, u_edge;
 out vec2 v_p; flat out float v_len; flat out float v_w; flat out float v_go; flat out vec2 v_tt; flat out vec4 v_col;
 void main() {
   float age = u_time - a_year; int c = int(a_kind.x);
@@ -15,7 +15,8 @@ void main() {
   if (age <= 0. || col.a == 0. || (u_dated > .5 && a_kind.y > 1.5)) { gl_Position = vec4(2., 2., 2., 1.); return; }
   vec2 a = (a_seg.xy - u_cam) * u_k, b = (a_seg.zw - u_cam) * u_k, d = b - a;
   float len = length(d); vec2 dir = len > 1e-4 ? d / len : vec2(1., 0.), nor = vec2(-dir.y, dir.x);
-  float fresh = u_new.a < .5 ? 0. : 1. - smoothstep(5., 5.5, age);
+  float fresh = u_new.a < .5 ? 0. : 1. - smoothstep(u_span, u_span + .5, age);
+  if (u_only > .5 && fresh < .5) { gl_Position = vec4(2., 2., 2., 1.); return; }
   float w = u_w[c] * .5 * (1. + .35 * fresh) + u_wide, ext = w + .5 / u_dpr;
   float side = (gl_VertexID & 1) == 0 ? -1. : 1.; bool end = gl_VertexID > 1;
   vec2 p = (end ? b + dir * ext : a - dir * ext) + nor * side * ext;
@@ -37,12 +38,12 @@ void main() {
 const DOT_VS = `#version 300 es
 precision highp float;
 layout(location=0) in vec2 a_at; layout(location=1) in float a_year;
-uniform vec2 u_cam, u_size; uniform float u_k, u_time, u_px, u_dpr; uniform vec4 u_col, u_new;
+uniform vec2 u_cam, u_size; uniform float u_k, u_time, u_px, u_dpr, u_span, u_only; uniform vec4 u_col, u_new;
 flat out vec4 v_col; flat out float v_px;
 void main() {
   float age = u_time - a_year;
   if (age <= 0.) { gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 1.; return; }
-  float fresh = 1. - smoothstep(5., 5.5, age); vec2 p = (a_at - u_cam) * u_k;
+  float fresh = 1. - smoothstep(u_span, u_span + .5, age); if (u_only > .5 && fresh < .5) { gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 1.; return; } vec2 p = (a_at - u_cam) * u_k;
   gl_Position = vec4(p / (u_size * .5), 0., 1.); v_px = u_px * u_dpr * (1. + .5 * fresh); gl_PointSize = v_px + 1.; v_col = mix(u_col, u_new, fresh);
 }`;
 const DOT_FS = `#version 300 es
@@ -111,23 +112,25 @@ export class Painter {
     this.dots.set(key, { xy, year, vao, n });
   }
 
+  dropDots(key) { const D = this.dots.get(key); this.dots.delete(key); if (D && this.gl) this.gl.deleteVertexArray(D.vao); }
+
   size(w, h, dpr) { fit(this, w, h, dpr); }
   clear() { const gl = this.gl; if (!gl) return; gl.viewport(0, 0, this.canvas.width, this.canvas.height); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
   // draw only between two x positions, for the side by side view
   slice(x0, x1) { const gl = this.gl; if (!gl) return; if (x0 <= 0 && x1 >= this.w) return gl.disable(gl.SCISSOR_TEST); gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.round(x0 * this.dpr), 0, Math.max(0, Math.round((x1 - x0) * this.dpr)), this.canvas.height); }
 
-  #common(u, cam, time) {
+  #common(u, cam, time, { span = 5, only = false }) {
     const gl = this.gl;
-    gl.uniform2f(u.u_cam, cam.x, cam.y); gl.uniform2f(u.u_size, this.w, this.h); gl.uniform1f(u.u_k, cam.k); gl.uniform1f(u.u_time, time); gl.uniform1f(u.u_dpr, this.dpr);
+    gl.uniform2f(u.u_cam, cam.x, cam.y); gl.uniform2f(u.u_size, this.w, this.h); gl.uniform1f(u.u_k, cam.k); gl.uniform1f(u.u_time, time); gl.uniform1f(u.u_dpr, this.dpr); gl.uniform1f(u.u_span, span); gl.uniform1f(u.u_only, only ? 1 : 0);
   }
 
-  // style: { w: [5 widths], c: [5 colors], fresh, edge, dated, grow }, one entry each for I, US, NC, paved SR and unpaved SR.
+  // style: { w: [5 widths], c: [5 colors], fresh, edge, dated, grow, span, only }, one entry each for I, US, NC, paved SR and unpaved SR; span: how many years a road counts as new; only: leave out the rest.
   // wide > 0 draws a halo that much wider than the road, in the edge color; a see-through `fresh` leaves new roads in their usual color
   // how: 'erase' rubs out instead of drawing, 'even' lays a see-through color without darker spots where pieces overlap
   roads(cam, time, key, style, wide = 0, how = '') {
     const gl = this.gl, N = this.nets.get(key); if (!gl || !N) return; gl.blendFunc(how === 'erase' ? gl.ZERO : gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.blendEquation(how === 'even' ? gl.MAX : gl.FUNC_ADD);
     const { p, u } = this.road, d = at(N.levels, 1 / cam.k);
-    gl.useProgram(p); this.#common(u, cam, time);
+    gl.useProgram(p); this.#common(u, cam, time, style);
     gl.uniform1fv(u.u_w, style.w); gl.uniform4fv(u.u_c, style.c.flat()); gl.uniform4fv(u.u_new, style.fresh); gl.uniform4fv(u.u_edge, style.edge);
     gl.uniform1f(u.u_wide, wide); gl.uniform1f(u.u_dated, style.dated ? 1 : 0); gl.uniform1f(u.u_grow, style.grow ? 1 : 0);
     gl.bindVertexArray(d.vao); gl.bindBuffer(gl.ARRAY_BUFFER, d.buf);
@@ -142,23 +145,24 @@ export class Painter {
     }
   }
 
-  points(cam, time, key, { px, col, fresh, square }) {
+  points(cam, time, key, { px, col, fresh, square, span = 5, only = false }) {
     const gl = this.gl, D = this.dots.get(key); if (!gl || !D) return; gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.blendEquation(gl.FUNC_ADD);
     const { p, u } = this.dot;
-    gl.useProgram(p); this.#common(u, cam, time);
+    gl.useProgram(p); this.#common(u, cam, time, { span, only });
     gl.uniform1f(u.u_px, px); gl.uniform4fv(u.u_col, col); gl.uniform4fv(u.u_new, fresh); gl.uniform1f(u.u_square, square ? 1 : 0);
     gl.bindVertexArray(D.vao); gl.drawArrays(gl.POINTS, 0, D.n);
   }
 }
 
 // The same roads and points on a plain canvas, for a browser with no WebGL 2. Slower, and roads appear whole instead of growing.
-const css = ([r, g, b, a]) => `rgba(${r * 255},${g * 255},${b * 255},${a})`, NEW = 5.25;
+const css = ([r, g, b, a]) => `rgba(${r * 255},${g * 255},${b * 255},${a})`, NEW = .25;
 export class Flat {
   constructor(canvas) { this.canvas = canvas; this.pen = canvas.getContext('2d'); this.nets = new Map(); this.dots = new Map(); this.from = 0; this.to = 1e9; }
   ready() { return true; }
   addNet(key, net) { this.nets.set(key, net); }
   dropNet(key) { this.nets.delete(key); }
   addDots(key, xy, year) { this.dots.set(key, { xy, year, n: year.length }); }
+  dropDots(key) { this.dots.delete(key); }
   size(w, h, dpr) { fit(this, w, h, dpr); }
   clear() { this.pen.setTransform(1, 0, 0, 1, 0, 0); this.pen.clearRect(0, 0, this.canvas.width, this.canvas.height); }
   slice(x0, x1) { this.from = x0; this.to = x1; }
@@ -173,7 +177,8 @@ export class Flat {
       for (let j = c * CHUNK, end = Math.min(n, j + CHUNK); j < end; j++) {
         const age = time - h[j * 12 + 8], kind = b[j * 24 + 20], o = j * 6;
         if (age <= 0 || !style.c[kind][3] || (style.dated && b[j * 24 + 21] > 1)) continue;
-        const path = paths[kind * 2 + (age < NEW && style.fresh[3] >= .5)] ||= new Path2D();
+        if (style.only && age >= (style.span || 5) + NEW) continue;
+        const path = paths[kind * 2 + (age < (style.span || 5) + NEW && style.fresh[3] >= .5)] ||= new Path2D();
         path.moveTo(f[o] * k + ox, oy - f[o + 1] * k); path.lineTo(f[o + 2] * k + ox, oy - f[o + 3] * k);
       }
     });
@@ -186,14 +191,14 @@ export class Flat {
     x.restore();
   }
 
-  points(cam, time, key, { px, col, fresh, square }) {
+  points(cam, time, key, { px, col, fresh, square, span = 5, only = false }) {
     const D = this.dots.get(key); if (!D) return;
     const x = this.#start(), { k } = cam, ox = this.w / 2 - cam.x * k, oy = this.h / 2 + cam.y * k;
     x.strokeStyle = '#fff'; x.lineWidth = 1.6;
-    for (const now of [0, 1]) {
+    for (const now of only ? [1] : [0, 1]) {
       const s = px * (1 + .5 * now), r = s / 2; x.fillStyle = css(now ? fresh : col);
       for (let i = 0; i < D.n; i++) {
-        const age = time - D.year[i]; if (age <= 0 || +(age < NEW) !== now) continue;
+        const age = time - D.year[i]; if (age <= 0 || +(age < span + NEW) !== now) continue;
         const X = D.xy[i * 2] * k + ox, Y = oy - D.xy[i * 2 + 1] * k; if (X < -s || X > this.w + s || Y < -s || Y > this.h + s) continue;
         x.fillRect(X - r, Y - r, s, s); if (square && s > 6) x.strokeRect(X - r + .8, Y - r + .8, s - 1.6, s - 1.6);
       }

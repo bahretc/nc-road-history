@@ -72,7 +72,13 @@ def main():
                 assert sign() == str(year) and want in text("#stats"), (year, want, text("#stats"))
             page.focus("#bar"); page.keyboard.press("ArrowLeft"); assert sign() == "2023"
             page.keyboard.press("Home"); assert sign() == "1665"
-            page.keyboard.press("End"); assert sign() == "2026"
+            page.keyboard.press("End"); assert sign() == "2035"
+            # what is planned: the list comes when the slider passes today, a project can be pressed, found by number and opened from a link
+            page.wait_for_function("__map.D.plans", timeout=20000); page.evaluate("__map.set(2029)"); assert sign() == "2029" and "billion" in text("#stats") and "July 2028 to June 2029" in text("#caption"), text("#caption")
+            press(page.evaluate("""() => { const j = __map.D.plans.by.get('I-5718'), p = j.xy[0], i = (p.length >> 2) * 2, m = __map.map; m.fly({ x: p[i], y: p[i + 1], k: 1 / 60 }, 0); const s = document.querySelector('#stage').getBoundingClientRect(), q = m.toScreen(p[i], p[i + 1]); return [s.left + q[0], s.top + q[1]]; }"""))
+            page.wait_for_function("document.querySelector('#card:not([hidden]) .sub')?.textContent.includes('5718')", timeout=10000); assert "fiscal 2029" in text("#card .then") and page.evaluate("location.hash").endswith("-pI_5718"), (text("#card"), page.evaluate("location.hash")); page.click("#card > .x")
+            page.fill("#q", "u-5518"); page.wait_for_function("document.querySelector('#hits li b')?.textContent === 'U-5518'", timeout=20000); page.keyboard.press("Enter")
+            page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent.startsWith('US 70')", timeout=20000); assert sign() == "2030", sign(); page.click("#card > .x"); page.evaluate("__map.set(2026)"); assert sign() == "2026"
             # search
             for q, want in (("nc 12", "NC 12"), ("hwy 12", "NC 12"), ("i 40", "I-40"), ("boone", "Boone"), ("dare", "Dare County"), ("blowng rock", "Blowing Rock"), ("28571", "28571"),
                             ("us 17 at nc 55", "US 17 at NC 55"), ("us 17 new bern", "US 17"), ("35.02, -76.95", "35.02, -76.95"), ("sr 1217 dare", "SR 1217")):
@@ -102,7 +108,7 @@ def main():
                 page.click("#card .main"); page.wait_for_selector("main.story #s-list li"); page.wait_for_timeout(300)
                 n = page.locator("#s-list > li").count(); last = page.locator("#s-list > li").nth(n - 1)
                 last.locator("button").click(); page.wait_for_timeout(300)
-                year = last.locator("b").text_content(); assert sign() == (year if not year.endswith("s") else str(int(year[:4]) + 5)), (route, sign(), year)
+                year = last.locator("b").text_content(); assert sign() == ("2035" if year == "No year yet" else "2026" if re.match("Now|Due", year) else year if not year.endswith("s") else str(int(year[:4]) + 5)), (route, sign(), year)
                 assert "-r" in page.evaluate("location.hash") and page.evaluate("location.hash").endswith("-t"), "the story is not in the link"
                 page.click("#s-back"); page.wait_for_selector("main:not(.story)"); page.wait_for_timeout(300); assert sign() == "2026", sign()
                 page.wait_for_function(f"document.querySelector('#card:not([hidden]) h2')?.textContent === {route!r}", timeout=5000); page.click("#card > .x")
@@ -132,13 +138,14 @@ def main():
             page.click("#t-about"); assert "%" in text("#a-close"); page.click("#about .x")
             if phone:
                 page.click("#t-layers")
-            for box in ("homes", "bridges", "people", "plan", "trails"):
+            for box in ("homes", "bridges", "people", "plan", "trails", "plans", "loose"):
                 page.click(f"#l-{box}"); page.wait_for_function("!document.querySelector('#busy').textContent", timeout=30000)
             assert "-l" in page.evaluate("location.hash"), "layers are not in the link"
             # a link that opens a story, and one that opens a secondary road
             page.goto("about:blank"); page.goto(url + "#y1999-rNC12-t"); page.wait_for_function("document.querySelector('main.story #s-name')?.textContent === 'NC 12'", timeout=90000)
             page.goto("about:blank"); page.goto(url + "#y2026-rSR1217c28"); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'SR 1217'", timeout=90000)
             page.goto("about:blank"); page.goto(url + "#y2026-rI40-b"); page.wait_for_function("document.querySelector('main.before #b-name')?.textContent.includes('I-40')", timeout=90000)
+            page.goto("about:blank"); page.goto(url + "#y2027-pR_2576"); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'Mid-Currituck Bridge'", timeout=90000)
             assert not bad, bad
             page.context.close(); print("ok", name)
         for b in browsers:

@@ -7,14 +7,14 @@ export const el = (tag, props = {}, ...kids) => { const e = Object.assign(docume
 export const DESK = matchMedia('(min-width: 900px) and (min-height: 561px)'), CALM = matchMedia('(prefers-reduced-motion: reduce)');
 export const num = n => Math.round(n).toLocaleString('en-US'), mi = n => `${n < 1 ? n.toFixed(2) : n.toFixed(1)} ${n === 1 ? 'mile' : 'miles'}`;
 export const plural = (n, one, many = one + 's') => `${num(n)} ${n === 1 ? one : many}`;
-export const FIRST = 1665, TAKEOVER = 1931, END = 2027;
+export const FIRST = 1665, TAKEOVER = 1931, END = 2027, LAST = 2036; // END is the end of 2026, today on this map; the slider runs on to 2035 with what NCDOT plans to build
 export const COUNTIES = 'Alamance,Alexander,Alleghany,Anson,Ashe,Avery,Beaufort,Bertie,Bladen,Brunswick,Buncombe,Burke,Cabarrus,Caldwell,Camden,Carteret,Caswell,Catawba,Chatham,Cherokee,Chowan,Clay,Cleveland,Columbus,Craven,Cumberland,Currituck,Dare,Davidson,Davie,Duplin,Durham,Edgecombe,Forsyth,Franklin,Gaston,Gates,Graham,Granville,Greene,Guilford,Halifax,Harnett,Haywood,Henderson,Hertford,Hoke,Hyde,Iredell,Jackson,Johnston,Jones,Lee,Lenoir,Lincoln,Macon,Madison,Martin,McDowell,Mecklenburg,Mitchell,Montgomery,Moore,Nash,New Hanover,Northampton,Onslow,Orange,Pamlico,Pasquotank,Pender,Perquimans,Person,Pitt,Polk,Randolph,Richmond,Robeson,Rockingham,Rowan,Rutherford,Sampson,Scotland,Stanly,Stokes,Surry,Swain,Transylvania,Tyrrell,Union,Vance,Wake,Warren,Washington,Watauga,Wayne,Wilkes,Wilson,Yadkin,Yancey'.split(',');
 
 // `time` runs on past the slider's whole years: 1958 on the slider is the end of 1958, or 1959.0 here
-export const S = { time: END, end: END, playing: false, speed: 1, compare: false, split: .5, pick: null, focus: null, on: { i: true, us: true, nc: true, sr: true, undated: true, plan: false, rail: true, bridges: false, towns: true, homes: false, people: false, counties: true, relief: true, trails: false } };
+export const S = { time: END, end: END, playing: false, speed: 1, compare: false, split: .5, pick: null, focus: null, on: { i: true, us: true, nc: true, sr: true, undated: true, plan: false, rail: true, bridges: false, towns: true, homes: false, people: false, counties: true, relief: true, trails: false, plans: true, loose: true } };
 export const D = {};  // the data, as it arrives
 export const app = {}; // what main.js hands to the other parts: map, set, play, panel, link, tell
-export const year = () => Math.min(S.end - 1, Math.max(FIRST, Math.ceil(S.time - 1.0001)));
+export const year = () => Math.min(LAST - 1, Math.max(FIRST, Math.ceil(S.time - 1.0001)));
 export const hear = t => { $('#hear').textContent = t; };
 export const busy = t => { $('#busy').textContent = t || ''; };
 let said = 0; export const say = (t, ms = 3500) => { busy(t); hear(t); const my = ++said; setTimeout(() => { if (my === said) busy(''); }, ms); };

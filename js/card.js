@@ -6,6 +6,7 @@ import { shield } from './shield.js';
 import { stories, route, secondary, summary, eventFor, meanwhile, mainOf, lengthOf, span } from './stories.js';
 import { clues, clue, facts, because, projects } from './clues.js';
 import { why } from './why.js';
+import * as plan from './plan.js';
 
 const CLASS = { i: 0, us: 1, nc: 2, sr: 3 };
 let turn = 0, spot = null, side = '', size = [340, 200];
@@ -72,11 +73,31 @@ export function pick(what, at) {
   } else if (what.unit) {
     const u = what.unit, T = what.T ?? S.time, y = app.map.census(T), n = app.map.people(u, T); S.pick = {};
     show(/Precinct/.test(u.n) ? u.n : `${u.n} County`, [p('sub', `${num(u.a)} square miles`), p('', `${n ? `${num(n)} people in ${y}, ${num(n / u.a)} to the square mile. ` : ''}These lines date from ${Math.floor(u.s)}${u.e < 9000 ? ` and changed in ${Math.floor(u.e + .01)}` : ''}.`)], { at });
+  } else if (what.plan) { // something NCDOT plans to build
+    const j = what.plan, one = j.pts[0] || null; S.pick = { xy: j.xy, at: j.xy.length ? null : one, plan: j }; if (S.time <= END) app.set(j.s === 0 ? Math.max(END, j.y) : END);
+    const sign = j.on.find(n => n[0] !== 'S' && j.road.includes(n)) || (j.on[0]?.[0] === 'S' ? j.on[0].replace(/ \d+$/, '') : ''), go = n => n[0] === 'S' ? async () => { const [, no, k] = n.split(' '), d = await names().catch(() => null), r = d && secondary(d, +no, +k + 1); if (r) pick({ road: r, T: S.end }); } : () => pick({ road: route(n), T: S.end });
+    const chips = el('div', { className: 'chips' }); if (j.on.length) chips.append(el('span', { textContent: 'On' }), ...j.on.map(n => chip(n.replace(/^(SR \d+) \d+$/, '$1'), go(n)))); const more = (what.also || []).filter(k => k !== j);
+    show(plan.title(j), [
+      p('sub', `${plan.kind(j)} project ${plan.number(j)}${plan.counties(j) ? `, ${plan.counties(j)}` : ''}`), p('what', tidy(plan.sentence(j))), j.where && p('why', tidy(j.where + (/[.]$/.test(j.where) ? '' : '.'))),
+      el('div', { className: 'then ahead' }, el('b', { textContent: plan.when(j) }), p('', plan.status(j), ' ', plan.land(j))), j.cost ? p('why', `About ${plan.money(j.cost)} left to pay for, by NCDOT’s estimate.`) : null,
+      more.length ? p('why', 'Also here: ', ...more.flatMap((k, i) => [i ? ', ' : '', button(plan.number(k), () => pick({ ...what, plan: k, also: [j, ...more] }, at), { className: 'as-link' })])) : null,
+      chips.childNodes.length ? chips : null, p('foot', button('Zoom to it', () => app.map.fit(wide(j.box), 700), { className: 'as-link' }), source(plan.LIST))
+    ], { at, badge: sign ? shield(sign, 1.9) : null });
   } else if (what.pin) { // somewhere found by searching
     const [x, y] = what.pin; S.pick = { at: [x, y], pin: true };
     show(what.t, [what.n && p('sub', what.n), nearby(x, y, what), p('foot', oldMaps(x, y, 1950))], { at: [x, y] });
   }
   app.link();
+}
+
+export const wide = (b, by = 1500) => [b[0] - by, b[1] - by, b[2] + by, b[3] + by];
+// what NCDOT plans on a road, or near one section of it; it goes in once the list has come
+function coming(r, i, my) {
+  const box = el('div', { className: 'next' }), fill = () => {
+    const near = i >= 0 ? plan.coming(r, r.net.box.subarray(i * 4, i * 4 + 4)) : plan.coming(r); if (!near.length) return box.remove(); const first = i >= 0 ? near.slice(0, 3) : near.filter(j => near.filter(k => k.cost > j.cost).length < 3).slice(0, 3); // the biggest, for a whole road
+    box.replaceChildren(el('h3', { textContent: i >= 0 ? 'Planned here' : 'Planned on it' }), el('ol', {}, ...first.map(j => el('li', {}, el('b', { textContent: plan.when(j) }), el('span', {}, button(tidy(plan.sentence(j)), () => pick({ plan: j, T: S.time, also: near.slice(0, 6) }, null), { className: 'as-link' }), j.cost ? ` About ${plan.money(j.cost)}.` : '')))), ...(near.length > 3 ? [p('note', `${near.length - 3} more in the full story.`)] : []));
+  };
+  if (D.plans) fill(); else setTimeout(() => { if (my === turn) plan.plans().then(() => { if (my === turn) fill(); }, () => box.remove()); }, 300); return box;
 }
 
 // the closest state roads to a spot, each one a button
@@ -129,6 +150,7 @@ async function road(what, at, my) {
     path ? p('why', el('b', { textContent: `Back in ${path.y}:` }), ' ', tidy(path.on), ' ', source({ t: path.s[0], href: path.s[1] })) : null,
     also.length ? el('div', { className: 'also' }, el('h3', { textContent: also[0].y === e.y ? `Also in ${e.y}` : `Also in ${also[0].y}` }), alsoList(also)) : null,
     el('div', { className: 'row' }, button('Full story', () => app.tale(r, { from: e }), { className: 'main' }), play, ...(was ? [button('What was here before', () => app.before(r, { spot: i >= 0 ? at || c : null }))] : [])),
+    coming(r, i, my),
     proof.length ? el('div', { className: 'proof' }, el('h3', { textContent: c1 ? 'No date on file. What shows its age' : 'In the state’s own reports' }), el('ol', {}, ...proof.map(([, y, t, src]) => el('li', {}, el('b', { textContent: y }), el('span', {}, tidy(t), ...(src ? [' ', source(src)] : [])))))) : null,
     note && p('note', tidy(note)), chips.childNodes.length ? chips : null, p('foot', ...links)
   ], { at, badge: shield(r.name, 1.9), told: `${r.name}. ${sub.textContent}. ${s.lead ? opening(s.lead) : ''} ${e.when || e.y}. ${e.t} ${also.map(m => m.t).join(' ')}` });

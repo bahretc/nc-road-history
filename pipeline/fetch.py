@@ -74,7 +74,27 @@ def tile(lon, lat, z):
     return int((lon + 180) / 360 * n), int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)
 
 
+def stip():
+    """NCDOT's project list, a page of 500 at a time: the service's own description, then points (0) and lines (1)."""
+    at, out = "https://gis11.services.ncdot.gov/arcgis/rest/services/NCDOT_STIP/MapServer", RAW / "stip"
+    get(f"{at}?f=json", out / "service.json")
+    for layer in (0, 1):
+        if (out / f"f{layer}.json").exists():
+            continue
+        rows = []
+        while True:
+            ask = f"{at}/{layer}/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=2264&orderByFields=OBJECTID&resultOffset={len(rows)}&resultRecordCount=500&f=json"
+            page = json.loads(subprocess.run(["curl", "-sSf", "--max-time", "120", ask], capture_output=True, check=True).stdout).get("features", [])
+            rows += page
+            if len(page) < 500:
+                break
+            time.sleep(.5)
+        (out / f"f{layer}.json").write_text(json.dumps(rows))
+        print("got  stip", layer, len(rows), flush=True)
+
+
 def main():
+    stip()
     for name, url in FILES.items():
         new = get(url, RAW / name)
         print("got " if new else "have", name, flush=True)

@@ -30,6 +30,7 @@
 <link rel="modulepreload" href="js/tale.js">
 <link rel="modulepreload" href="js/search.js">
 <link rel="modulepreload" href="js/before.js">
+<link rel="modulepreload" href="js/plan.js">
 <link rel="modulepreload" href="js/scans.js">
 </head>
 <body>
@@ -71,7 +72,7 @@
  <section id="time" aria-label="Year">
   <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M7 4.5v15l13-7.5z"/></svg></button>
   <div id="track">
-   <div id="bar" role="slider" tabindex="0" aria-label="Year" aria-valuemin="1665" aria-valuemax="2026" aria-valuenow="2026"><svg aria-hidden="true"></svg><div id="events" aria-hidden="true"></div><div id="grip"><i></i></div></div>
+   <div id="bar" role="slider" tabindex="0" aria-label="Year" aria-valuemin="1665" aria-valuemax="2035" aria-valuenow="2026"><svg aria-hidden="true"></svg><div id="events" aria-hidden="true"></div><div id="grip"><i></i></div></div>
    <div id="ticks" aria-hidden="true"></div>
   </div>
   <button id="speed" type="button" aria-label="1× speed">1×</button>
@@ -146,6 +147,10 @@
   <h3>Before the Interstate</h3>
   <p>Before puts today’s highways over old government maps, so you can see what they went through. For each stretch it takes the last detailed map from before the road was there, which a program picked by reading the maps and by the dates on file. The picks for the Interstates were then looked over by eye. 1,044 of the 1,465 Interstate miles have such a map, from 1903 to 2002. For the rest no detailed map turned up without the road on it, so the Army’s small maps of the 1950s stand in. It works for freeways and bypasses on US and NC routes too, about 940 miles of them.</p>
   <p>The scans come straight from the U.S. Geological Survey’s public file store as you look, so its server sees which maps you open. One place takes one or two megabytes. The band is about 300 feet wide, and an old map can be off by about that much.</p>
+  <h3>After 2026</h3>
+  <p>From 2027 to 2035 the map shows what NCDOT plans to build, from its project list of <span class="nb">December 9, 2026</span>. The list is the <a href="https://www.ncdot.gov/initiatives-policies/Transportation/stip/Pages/about.aspx">State Transportation Improvement Program</a>, and it covers highways, sidewalks and greenways, rail, transit, airports and ferries. Work the list calls finished or dropped is left out.</p>
+  <p>A project stands at the fiscal year its construction contract is due, so 2030 means July 2029 to June 2030. That is when building is set to start, not when it opens. Bright orange is the year on the sign, and the duller orange is work that was due before it or is under way. The cost is NCDOT’s estimate of what is left to pay for, land included.</p>
+  <p>Dashes and rings are projects with no construction money. Most have money for early design only, and have to compete again for the rest. The list changes often, and years slip, above all in its second half.</p>
   <h3>Searching</h3>
   <p>Roads, crossings, towns, landmarks, ZIP codes and coordinates are looked up right here on the page. A street address, or a name that isn’t in those lists, goes to the state’s lookup at <a href="https://www.nconemap.gov/">NC OneMap</a> as you type it. Your last few searches are kept in this browser and nowhere else. Your location, if you ask for the roads around you, is only used to move the map.</p>
   <p>A copy of the site stays on your device, so it opens faster the next time and works without a signal, apart from the addresses and the old maps.</p>
@@ -157,6 +162,7 @@
   <h3>Where things come from</h3>
   <ul>
    <li><b>Roads, towns and year-end miles:</b> <a href="https://connect.ncdot.gov/resources/gis/pages/gis-data-layers.aspx">NCDOT GIS Unit</a>, Road Characteristics file of October 2026, and the <a href="https://connect.ncdot.gov/resources/State-Mapping/Documents/highwayroadmileage_2024.pdf">2024 Highway and Road Mileage report</a>.</li>
+   <li><b>Planned projects:</b> NCDOT, <a href="https://gis11.services.ncdot.gov/arcgis/rest/services/NCDOT_STIP/MapServer">2026 to 2035 STIP</a>, published December 9, 2026.</li>
    <li><b>First use of route numbers and some opening dates:</b> Wikipedia (<a href="https://en.wikipedia.org/wiki/List_of_state_highways_in_North_Carolina">NC</a>, <a href="https://en.wikipedia.org/wiki/List_of_U.S._Highways_in_North_Carolina">US</a>, <a href="https://en.wikipedia.org/wiki/Interstate_485">I-485</a>, <a href="https://en.wikipedia.org/wiki/Interstate_73_in_North_Carolina">I-73</a>, <a href="https://en.wikipedia.org/wiki/Interstate_74_in_North_Carolina">I-74</a>, <a href="https://en.wikipedia.org/wiki/Interstate_26_in_North_Carolina">I-26</a>, <a href="https://en.wikipedia.org/wiki/Interstate_440_(North_Carolina)">I-440</a>, <a href="https://en.wikipedia.org/wiki/U.S._Route_220_in_North_Carolina">US 220</a>), CC BY-SA 4.0.</li>
    <li><b>Route histories and other events:</b> Wikipedia, CC BY-SA 4.0. The article behind each one is linked where it is told.</li>
    <li><b>Road news and reports:</b> the State Highway Commission’s <i>North Carolina Highways &amp; Public Works</i> (1945 to 1948), <i>North Carolina Roadways</i> (1950 to 1973) and biennial reports, put online by the State Library of North Carolina at the <a href="https://archive.org/details/statelibrarynorthcarolina">Internet Archive</a>. Each one is linked where it is used.</li>

@@ -4,6 +4,7 @@ import { shield } from './shield.js';
 import { stories, full, route, meanwhile, placeOf, mainOf, eventFor, yearsFrom } from './stories.js';
 import { light, pick, tidy, alsoList, chip, source } from './card.js';
 import { clue, projects, REPORTS } from './clues.js';
+import * as plan from './plan.js';
 
 const box = $('#side'), main = $('main'), PLAY = 'M7 4.5v15l13-7.5z', PAUSE = 'M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z';
 let T = null, frame = 0, closed = 0; // T: { road, ev, rows, at, playing, was, card }
@@ -11,13 +12,13 @@ export const open = () => T?.road || null;
 export const justClosed = () => performance.now() - closed < 700;
 
 export async function tale(road, { from = null, play = false, push = true, upTo = 0 } = {}) { // upTo: open it at the event of that year, for a link
-  let st, s; try { st = await stories(); s = await full(road, st); } catch { return say('The story did not load. Try it again.'); }
+  let st, s; try { st = await stories(); s = await full(road, st); await Promise.race([plan.plans().catch(() => {}), new Promise(r => setTimeout(r, 2500))]); s = { ...s, ev: [...s.ev, ...plan.events(road)] }; } catch { return say('The story did not load. Try it again.'); }
   if (!s.ev.length) return say('There is no story for this road yet.');
   const was = T?.was || { time: S.time, cam: { ...app.map.cam }, moved: app.map.moved }, card = T?.card || S.pick; if (T) stop();
   app.clear(); $('#card').hidden = true; S.pick = null;
-  light(road, true, yearsFrom(road, s));
+  light(road, true, yearsFrom(road, s)); plan.only(s.ev.filter(e => e.job).map(e => e.job));
   const used = new Set(), rows = s.ev.map((e, i) => {
-    const b = el('button', { type: 'button' }, el('b', { textContent: e.when }), el('span', { textContent: tidy(e.t) })), li = el('li', {}, b), also = meanwhile(st, e.y, 1, used, i % 2 === 1);
+    const b = el('button', { type: 'button' }, el('b', { textContent: e.when }), el('span', { textContent: tidy(e.t) })), li = el('li', { className: e.job ? 'ahead' : '' }, b), also = e.job ? [] : meanwhile(st, e.y, 1, used, i % 2 === 1);
     if (from && e.y === from.y && (e.t === from.t || (from.key && e.key === from.key))) b.append(el('small', { textContent: 'The part you tapped' }));
     b.addEventListener('click', () => { stop(); go(i); }); if (e.src) li.append(el('p', { className: 'from' }, 'From ', source(e.src))); if (also.length) { const u = alsoList(also); u.className = 'also'; if (also[0].y !== e.y) u.firstChild.prepend(`${also[0].y}: `); li.append(u); } return li;
   });

@@ -4,7 +4,7 @@ import collections
 import json
 import re
 
-from common import COUNTIES, DATA, secondary, undo
+from common import COUNTIES, DATA, RAW, secondary, uncolumns, undo, unints
 
 read = lambda n: json.loads((DATA / n).read_text(encoding="utf-8"))
 
@@ -67,8 +67,35 @@ def main():
     clues(r1, r2, read("clues.json"))
     trails = read("trails.json")
     assert trails["of"] == [len(r1["g"]), len(r2["year"])], "trails.json was made for other road pieces: run trails.py"
+    planned(read("stip.json"), {n for n in r1["route"]} | {n for w in r1["with"] for n in w.split(";") if n}, set(zip(r2["r"], r2["k"])))
     stories({n for n in r1["route"]} | {n for w in r1["with"] for n in w.split(";") if n})
     print("all good")
+
+
+def planned(d, routes, srs):
+    """The project list: every column as long as the list, nothing lost between NCDOT's layers and the file, and a few projects read by eye."""
+    n, y, cost = len(d["tip"]), unints(d["y"]), unints(d["cost"])
+    assert all(len(d[k]) == n for k in ("road", "where", "what", "on", "s", "mode", "rw", "k")) and len(y) == len(cost) == len(unints(d["land"])) == len(unints(d["cat"])) == n == len(set(d["tip"]))
+    assert all(0 <= v <= 35 for v in y) and not any(y[i] == 0 and d["s"][i] == "0" for i in range(n)), "a dated project with no year"
+    assert set(undo(unints(d["pn"]))) | set(undo(unints(d["ln"]))) == set(range(n)), "a project with no place"
+    assert all(1e5 < x < 3.4e6 and -2e5 < v < 1.3e6 for line in uncolumns(d["g"]) for x, v in line)
+    for names in d["on"]:
+        for name in filter(None, names.split(";")):
+            p = name.split(" ")
+            assert name in routes if p[0] != "SR" else (int(p[1]), int(p[2]) + 1) in srs, name
+    at = {t: i for i, t in enumerate(d["tip"])}
+    for tip, year, millions, road in (("U-5518", 2030, 472, "US 70"), ("I-5718", 2029, 4313, "I-77"), ("R-2576", 2027, 1155, ""), ("HB-0039", 2026, 1047, "US 421")):
+        i = at[tip]
+        assert y[i] + 2000 == year and round(cost[i] / 1e3) == millions and road in d["on"][i], (tip, y[i], cost[i], d["on"][i])
+    raw = RAW / "stip"
+    if raw.exists():  # the same money and the same count by year as in NCDOT's own layers
+        rows = {f["attributes"]["TIP"]: f["attributes"] for k in (0, 1) for f in json.loads((raw / f"f{k}.json").read_text())}
+        for year in range(2027, 2036):
+            want = [a for t, a in rows.items() if (a["ConstructionYear"] or "").strip() == str(year) and t in at]
+            got = [i for i in range(n) if y[i] + 2000 == year]
+            assert len(want) == len(got) and abs(sum(a["ProjectCost"] or 0 for a in want) / 1e3 - sum(cost[i] for i in got)) < len(got) + 1, year
+        assert len([1 for a in rows.values() if (a["ConstructionYear"] or "").strip() in ("NOT FUNDED", "FUNDED FOR PRELIMINARY ENGINEERING ONLY", "POST YEAR")]) - sum(s in "12" for s in d["s"]) <= 3
+    print(f"project list of {d['when']}: {n:,} projects, {sum(s in '12' for s in d['s'])} with no construction money")
 
 
 def clues(r1, r2, c):
