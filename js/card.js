@@ -1,5 +1,5 @@
 // The pop-up for whatever was tapped or found: a road, a town, a bridge, a railroad, a county, or a searched place.
-import { $, el, S, D, app, DESK, COUNTIES, TAKEOVER, END, num, mi, plural, hear, names, trails, CHEROKEE, bridges, rings, unitAt, townNear, boxOf } from './core.js';
+import { $, el, S, D, app, DESK, COUNTIES, TAKEOVER, END, num, mi, plural, hear, say, names, trails, CHEROKEE, bridges, rings, unitAt, townNear, boxOf } from './core.js';
 import { Net } from './net.js';
 import { toLonLat } from './geo.js';
 import { shield } from './shield.js';
@@ -95,13 +95,14 @@ export function pick(what, at) {
       p('sub', `${g ? `${gone.kind(g)}, ` : `Now ${gone.today(i)}, `}${gone.place(i)}, ${mi(gone.miles(i))}`), g ? el('div', { className: 'then' }, el('b', { textContent: o.since[i] ? `${o.since[i]} to ${y}` : y }), p('', tidy(g.t))) : null,
       rows.length ? el('div', { className: 'proof' }, el('h3', { textContent: 'What it was' }), list) : null,
       g?.seen || from.length ? p('note', ...(g?.seen ? [`Drawn from ${g.seen}. `] : []), ...from.flatMap((s, k) => [k ? ', ' : from.length && !k ? 'From ' : '', source(s)]), ...(from.length ? ['.'] : [])) : null,
+      g && g.kind !== 'lake' ? air(o.net.points(i)) : null,
       el('div', { className: 'row' }, ...(live || !y ? [] : [button(`See it in ${y - 1}`, () => { app.set(y - 1); pick({ old: i, T: y, also: what.also }, at); }, { className: 'main' })]), ...(live && y ? [button(`See it in ${Math.min(END - 1, y)}`, () => { app.set(Math.min(END - 1, y)); pick({ old: i, T: Math.min(END - 1, y) + 1, also: what.also }, at); }, { className: 'main' })] : [])),
       chips.childNodes.length ? chips : null, p('foot', button('Zoom to it', () => app.map.fit(wide(gone.boxOf(all), 800), 700), { className: 'as-link' }), ...(at ? [oldMaps(...at, Math.min(1993, y ? y - 1 : 1936))] : []))
     ], { at, badge: gone.sign(i, T)[0] === 'S' || !gone.sign(i, T) ? null : shield(gone.sign(i, T), 1.9) });
   } else if (what.lost !== undefined) { // a local road that only the old maps have
     const i = what.lost, o = D.lost, w = gone.lostWords(i), T = what.T ?? S.time, live = o.live(i, T), y = live ? Math.min(END - 1, o.until[i] + 1) : o.until[i]; S.pick = { xy: [o.net.points(i)], lost: i };
     show(w.title, [
-      p('sub', w.sub), w.when ? el('div', { className: 'then' }, el('b', { textContent: w.when }), p('', tidy(w.what))) : p('lead', tidy(w.what)), p('why', w.seen), p('note', w.note),
+      p('sub', w.sub), w.when ? el('div', { className: 'then' }, el('b', { textContent: w.when }), p('', tidy(w.what))) : p('lead', tidy(w.what)), p('why', w.seen), p('why', w.now), o.lane[i] < 3 ? air(o.net.points(i), o.shot[i]) : null, p('note', w.note),
       el('div', { className: 'row' }, button(`See it in ${y}`, () => { app.set(y); pick({ lost: i, T: y + 1 }, at); }, { className: 'main' }), el('a', { className: 'button', href: oldMaps(...at, o.last[i]).href, target: '_blank', rel: 'noopener', textContent: 'The old map' })),
       p('foot', button('Zoom to it', () => app.map.fit(wide([...o.net.box.subarray(i * 4, i * 4 + 4)], 500), 700), { className: 'as-link' }))
     ], { at });
@@ -114,14 +115,23 @@ export function pick(what, at) {
       lines.length ? p('why', `Lit up: ${num(m)} miles of road that carried it${gone.best(q) === 1930 || gone.best(q) === 1936 ? ` on the state’s county maps of ${gone.best(q)}` : ''}, as far as they could be matched to a road of today.`) : p('why', 'None of it is matched to a road of today.'),
       top.length ? el('div', { className: 'chips' }, el('span', { textContent: 'Now' }), ...top.map(n => chip(n, () => pick({ road: route(n), T: S.end })))) : null, p('foot', ...gone.from(q).map(source))
     ], { badge: shield(q.n, 1.9) });
+  } else if (what.ferry !== undefined) {
+    const f = D.ferries.list[what.ferry], c = app.ferry.card(f, what.T ?? S.time, at, { pick, wide, oldMaps, toHere, air }); S.pick = { ferry: f.i, ...(f.m > .4 ? { xy: [f.xy] } : { at: f.at }) }; show(c.title, c.body, { at: at || f.at, badge: c.badge });
   } else if (what.pin) { // somewhere found by searching
     const [x, y] = what.pin; S.pick = { at: [x, y], pin: true };
-    show(what.t, [what.n && p('sub', what.n), what.extra, nearby(x, y, what), p('foot', toHere(what.t, [x, y]), oldMaps(x, y, 1950))], { at: [x, y] });
+    show(what.t, [what.n && p('sub', what.n), what.extra, ...(what.sea ? [] : [nearby(x, y, what), p('foot', toHere(what.t, [x, y]), oldMaps(x, y, 1950))])], { at: [x, y] });
   }
   app.link();
 }
 
 export const wide = (b, by = 1500) => [b[0] - by, b[1] - by, b[2] + by, b[3] + by];
+// the state's newest aerial photo, with a line marked on it. It comes from the state's own server, and only once it is asked for.
+function air(pts, year, what = 'The old road ran') {
+  const box = el('div', { className: 'air' }), b = button('See the photo', () => {
+    const f = gone.photo(pts), img = el('img', { src: f.src, alt: `The state’s aerial photo${year ? ` from ${year}` : ''}, with a line marked on it`, width: 800, height: 600, referrerPolicy: 'no-referrer' }), note = p('note', 'Getting the photo…'); b.remove(); box.append(el('figure', {}, img), note);
+    img.addEventListener('load', () => { box.firstChild.insertAdjacentHTML('beforeend', f.over); note.textContent = `${what} between the pink lines. Photo: NC OneMap${year ? `, ${year}` : ''}.`; }); img.addEventListener('error', () => { box.replaceChildren(b); say('The photo did not load. Try it again.'); });
+  }); box.append(b); return box;
+}
 // what NCDOT plans on a road, or near one section of it; it goes in once the list has come
 function coming(r, i, my) {
   const box = el('div', { className: 'next' }), fill = () => {
@@ -206,7 +216,7 @@ export function follow() {
 }
 // what the pop-up hides of the map: pixels at the top, right, bottom and left
 export function covered() {
-  const card = $('#card'), s = $('#stage').getBoundingClientRect(), c = card.hidden ? null : card.getBoundingClientRect(), top = S.focus?.alone && !DESK.matches ? 8 : 62;
+  const card = $('#card'), s = $('#stage').getBoundingClientRect(), c = card.hidden ? null : card.getBoundingClientRect(); if (!c && S.ride) return [12, 0, 12, 0]; const top = S.focus?.alone && !DESK.matches ? 8 : 62;
   if (!c && S.drive) return DESK.matches ? [top, 66, 12, 0] : [S.drive.wants === null ? 14 : 62, 0, 62, 0]; // the pins have to stay clear of the buttons
   if (!c) return [top, 0, 12, 0]; if (DESK.matches) return spot ? [top, 0, 12, 0] : [top, c.width + 14, 12, 0];
   return c.left < s.left + 40 && c.top < s.bottom && c.right > s.left + 60 ? [top, 0, Math.max(12, s.bottom - c.top), 0] : [top, 0, 12, 0];

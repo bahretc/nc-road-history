@@ -5,7 +5,7 @@ import json
 import math
 import re
 
-from common import COUNTIES, DATA, RAW, secondary, uncolumns, undo, unints
+from common import COUNTIES, DATA, RAW, secondary, uncolumns, undo, unints, unpack
 
 read = lambda n: json.loads((DATA / n).read_text(encoding="utf-8"))
 
@@ -71,6 +71,7 @@ def main():
     planned(read("stip.json"), {n for n in r1["route"]} | {n for w in r1["with"] for n in w.split(";") if n}, set(zip(r2["r"], r2["k"])))
     former(read("old.json"), read("lost.json"), len(r1["g"]))
     drives(read("drive.json"))
+    boats(read("ferries.json"), read("rides.json"), read("rivers.json"))
     stories({n for n in r1["route"]} | {n for w in r1["with"] for n in w.split(";") if n})
     print("all good")
 
@@ -91,6 +92,10 @@ def former(d, lost, pieces):
     m, k = len(lost["k"]), len(lost["names"])
     assert len(uncolumns(lost["g"])) == len(lost["c"]) == len(lost["s"]) == m and all(len(unints(lost[c])) == m for c in "flvwab") and all(0 <= i < k for c in "wab" for i in unints(lost[c]))
     assert all(34 <= y <= 75 and 0 <= more <= 41 for y, more in zip(unints(lost["f"]), unints(lost["l"])))
+    assert len(lost["n"]) == len(lost["p"]) == m and set(lost["n"]) == set("0123") and set(lost["p"]) <= set("03456") and all(y != "0" or v == "3" for v, y in zip(lost["n"], lost["p"])), "a photo with no year"
+    share = {v: sum(size(line) for line, n in zip(uncolumns(lost["g"]), lost["n"]) if n == v) for v in "0123"}
+    close("miles of local road with nothing left on the photo", share["0"], 1560, 60)
+    close("miles that are still a lane", share["2"], 720, 40)
     print(f"{n:,} stretches of old highway, {len(d['roads'])} highways and {m:,} local roads that are gone")
 
 
@@ -125,8 +130,35 @@ def drives(d):
             part[root(u[i])] += m[i]
         assert part.most_common(1)[0][1] > least * sum(part.values()), (year, part.most_common(3))
     ferries = {d["names"][unints(d["n"])[int(i)]] for i in d["boat"]}
-    assert len(ferries) == 12 and "Cherry Branch to Minnesott Beach ferry" in ferries and all(t[0][0] == first[int(i)] + 1900 for i, t in d["boat"].items())
+    assert len(ferries) == 22 and {"Cherry Branch to Minnesott Beach ferry", "Oregon Inlet ferry", "Croatan Sound ferry"} <= ferries and all(t[0][0] == first[int(i)] + 1900 for i, t in d["boat"].items())
     print(f"{n:,} links to drive on, {sum(m) / 100:,.0f} miles, and {len(ferries)} ferries")
+
+
+def boats(d, rides, rivers):
+    """Every ferry has its place, its years in order, its words and a source, and every story comes up somewhere on a ride."""
+    span, ids = lambda g: unpack(g, 20), [f["id"] for f in d["list"]]
+    assert len(set(ids)) == len(ids) > 150 and all(re.fullmatch(r"[a-z0-9]+", i) for i in ids)
+    for f in d["list"]:
+        line = span(f["g"])
+        assert len(line) > 1 and all(4.5e5 < x < 3.1e6 and 0 < y < 1.05e6 for x, y in line), f["id"]
+        assert 1700 < f["a"] <= 2026 and f.get("z", 2026) >= f["a"] and f["src"] and max(f["src"]) < len(d["src"]) and all(0 <= k < 100 for k in f["k"]), f["id"]
+        assert ("short" in f) != ("lead" in f) and ("z" not in f or "short" in f or "after" in f or "near" in f or f.get("end") == "none"), f["id"]
+        assert abs(sum(math.dist(p, q) for p, q in zip(line, line[1:])) / 5280 - f["m"]) < .02, f["id"]
+        for t, *src in f.get("facts", []):
+            assert t[-1] in ".”" and src and max(src) < len(d["src"]) and "'" not in t, t
+    assert all(u.startswith("http") and t for t, u in d["src"] + rides["src"])
+    ends = {f["id"]: (span(f["g"])[0], span(f["g"])[-1]) for f in d["list"]}
+    for a, b in (("cedarisland", "swanquarter"), ("cedarisland", "express"), ("hatteras", "express")):  # rides that share a landing, so each line runs the way its name says
+        side = 0 if a == "hatteras" else 1
+        assert math.dist(ends[a][side], ends[b][side]) < 2500, (a, b)
+    for s in rides["list"]:
+        assert s["on"] and set(s["on"]) <= set(rides["ends"]) <= set(ids) and all(0 <= v <= 1000 for v in s["on"].values()), s["t"]
+        assert s["x"][-1] in ".”" and len(s["x"]) < 300 and s["src"] and max(s["src"]) < len(rides["src"]) and "'" not in s["x"] + s["t"], s["t"]
+    for k in rides["ends"]:
+        assert sum(k in s["on"] for s in rides["list"]) == next(f["ride"] for f in d["list"] if f["id"] == k) > 2, k
+    assert len(rivers["names"]) > 40 and all(0 <= k < len(rivers["names"]) and 100 <= w <= 1100 and len(span(g)) > 1 for k, w, g in rivers["list"]) and all(len(span(g)) > 3 for g in rivers["wide"])
+    now = sum("z" not in f for f in d["list"])
+    print(f"{len(ids)} ferries, {now} of them running, {sum(len(f.get('facts', [])) for f in d['list'])} facts, and {len(rides['list'])} stories on {len(rides['ends'])} rides")
 
 
 def planned(d, routes, srs):

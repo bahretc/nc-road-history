@@ -93,8 +93,20 @@ def stip():
         print("got  stip", layer, len(rows), flush=True)
 
 
+def water():
+    """For the ferries: the Census water areas of every county, its lines where a river is too narrow to be one, and NCDOT's ferry lines."""
+    tiger = "https://www2.census.gov/geo/tiger/TIGER2026"
+    for c in range(1, 200, 2):
+        get(f"{tiger}/AREAWATER/tl_2026_37{c:03}_areawater.zip", RAW / "water" / f"tl_2026_37{c:03}_areawater.zip")
+    for c in (1, 3, 7, 17, 35, 37, 45, 47, 51, 53, 57, 59, 67, 71, 79, 83, 85, 91, 97, 101, 107, 109, 117, 119, 123, 125, 131, 133, 135, 141, 147, 151, 153, 155, 159, 161, 163, 167, 191, 197):
+        get(f"{tiger}/LINEARWATER/tl_2026_37{c:03}_linearwater.zip", RAW / "wline" / f"tl_2026_37{c:03}_linearwater.zip")
+    get("https://services.arcgis.com/NuWFvHYDMVmmxMeM/ArcGIS/rest/services/NCDOT_FerryRoutes/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson", RAW / "ferry" / "routes.json")
+    print("have water and ferry lines", flush=True)
+
+
 def main():
     stip()
+    water()
     for name, url in FILES.items():
         new = get(url, RAW / name)
         print("got " if new else "have", name, flush=True)

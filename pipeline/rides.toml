@@ -1,0 +1,659 @@
+# Stories to read on a ferry, each at a spot along the way. pipeline/ferries.py turns this file into data/rides.json.
+#
+# [src]      sources that are not in ferries.toml already: short name = [title, link]
+# [ends]     the two landings of each ride, in the order of the ferry's name. flip = the ferries whose line in NCDOT's file runs the other way
+# [[story]]
+#   t        its title
+#   at       the spot it is about, so the page can say "on your left, about 2 miles". Leave it out if the story has no place
+#   see      true if it can be seen from the boat on a clear day
+#   on       where it comes up on each ride: 0 at the first landing, 1 at the second
+#   way      out or back, for a story that only makes sense in one direction
+#   x        the story
+#   src      where it comes from
+
+flip = ["cedarisland", "bayview", "southport", "knotts", "stumpypoint", "express"]
+
+[src]
+olight = ["National Park Service, Ocracoke Light", "https://www.nps.gov/caha/planyourvisit/ols.htm"]
+ports2 = ["State history, Nov. 29, 1978", "https://www.dncr.nc.gov/blog/2016/11/29/isolated-portsmouth-once-booming-trade-center"]
+home = ["State history, Oct. 9, 1837", "https://www.dncr.nc.gov/blog/2016/10/09/maritime-disaster-ocracoke-1837"]
+beard = ["State history, Nov. 22, 1718", "https://www.dncr.nc.gov/blog/2016/11/22/blackbeards-death-his-head"]
+flag = ["N.C. Natural and Cultural Resources, April 5, 2018", "https://www.dncr.nc.gov/news/press-releases/2018/04/05/blackbeard%E2%80%99s-flag-fly-nc-ferries-season"]
+sos = ["State history, Aug. 11, 1909", "https://www.dncr.nc.gov/blog/2016/08/11/distress-signal-sos-first-heard-hatteras-1909"]
+fess = ["State history, Dec. 24, 1902", "https://www.dncr.nc.gov/blog/2016/12/24/r-fessenden-outer-banks-beginnings-radio"]
+uboat = ["State history, June 5, 1918", "https://www.dncr.nc.gov/blog/2016/06/05/u-boats-active-nc-coast-both-world-wars"]
+hlight = ["National Park Service, moving the lighthouse", "https://www.nps.gov/caha/learn/historyculture/movingthelighthouse.htm"]
+b38 = ["State marker B-38", "https://www.dncr.nc.gov/blog/2023/12/05/confederate-forts-b-38"]
+b50 = ["State marker B-50", "https://www.dncr.nc.gov/blog/2023/12/06/uss-monitor-b-50"]
+b30 = ["State marker B-30", "https://www.dncr.nc.gov/blog/2023/12/05/mirlo-rescue-b-30"]
+b42 = ["State marker B-42", "https://www.dncr.nc.gov/blog/2023/12/05/mattamuskeet-b-42"]
+b72 = ["State marker B-72", "https://www.dncr.nc.gov/blog/2023/12/06/aquascogoc-b-72"]
+c24 = ["State marker C-24", "https://www.dncr.nc.gov/blog/2023/12/07/cape-lookout-lighthouse-c-24"]
+c55 = ["State marker C-55", "https://www.dncr.nc.gov/blog/2023/12/07/fort-hancock-c-55"]
+c68 = ["State marker C-68", "https://www.dncr.nc.gov/blog/2023/12/07/cherry-point-c-68"]
+d113 = ["State marker D-113", "https://www.dncr.nc.gov/blog/2023/12/11/modern-greece-d-113"]
+whit = ["Wikipedia, Battle of Hatteras Inlet", "https://en.wikipedia.org/wiki/Battle_of_Hatteras_Inlet_Batteries"]
+whorse = ["Wikipedia, Banker horse", "https://en.wikipedia.org/wiki/Banker_horse"]
+wtide = ["Wikipedia, High Tider", "https://en.wikipedia.org/wiki/High_Tider"]
+wfort = ["Wikipedia, Fort Ocracoke", "https://en.wikipedia.org/wiki/Fort_Ocracoke"]
+wbed = ["Wikipedia, HMT Bedfordshire", "https://en.wikipedia.org/wiki/HMT_Bedfordshire"]
+wocr = ["Wikipedia, Ocracoke", "https://en.wikipedia.org/wiki/Ocracoke,_North_Carolina"]
+wolt = ["Wikipedia, Ocracoke Light", "https://en.wikipedia.org/wiki/Ocracoke_Light"]
+wsnd = ["Wikipedia, Pamlico Sound", "https://en.wikipedia.org/wiki/Pamlico_Sound"]
+wced = ["Wikipedia, Cedar Island", "https://en.wikipedia.org/wiki/Cedar_Island,_North_Carolina"]
+wavon = ["Wikipedia, Avon", "https://en.wikipedia.org/wiki/Avon,_North_Carolina"]
+wrod = ["Wikipedia, Rodanthe", "https://en.wikipedia.org/wiki/Rodanthe,_North_Carolina"]
+wsalvo = ["Wikipedia, Salvo", "https://en.wikipedia.org/wiki/Salvo,_North_Carolina"]
+wstum = ["Wikipedia, Stumpy Point", "https://en.wikipedia.org/wiki/Stumpy_Point,_North_Carolina"]
+wlake = ["Wikipedia, Lake Mattamuskeet", "https://en.wikipedia.org/wiki/Lake_Mattamuskeet"]
+wbath = ["Wikipedia, Bath", "https://en.wikipedia.org/wiki/Bath,_North_Carolina"]
+wpam = ["Wikipedia, Pamlico River", "https://en.wikipedia.org/wiki/Pamlico_River"]
+wfos = ["Wikipedia, Aurora Fossil Museum", "https://en.wikipedia.org/wiki/Aurora_Fossil_Museum"]
+wneu = ["Wikipedia, Neuse River", "https://en.wikipedia.org/wiki/Neuse_River"]
+wchp = ["Wikipedia, Cherry Point", "https://en.wikipedia.org/wiki/Marine_Corps_Air_Station_Cherry_Point"]
+wher = ["Wikipedia, Robert Harrill", "https://en.wikipedia.org/wiki/Robert_Harrill"]
+wpri = ["Wikipedia, Price's Creek Light", "https://en.wikipedia.org/wiki/Price%27s_Creek_Light"]
+woak = ["Wikipedia, Oak Island Light", "https://en.wikipedia.org/wiki/Oak_Island_Light"]
+wbal = ["Wikipedia, Bald Head Light", "https://en.wikipedia.org/wiki/Bald_Head_Light"]
+wsun = ["Wikipedia, Sunny Point", "https://en.wikipedia.org/wiki/Military_Ocean_Terminal_Sunny_Point"]
+wsou = ["Wikipedia, Southport", "https://en.wikipedia.org/wiki/Southport,_North_Carolina"]
+wcur = ["Wikipedia, Currituck Sound", "https://en.wikipedia.org/wiki/Currituck_Sound"]
+wkno = ["Wikipedia, Knotts Island", "https://en.wikipedia.org/wiki/Knotts_Island,_North_Carolina"]
+wmac = ["Wikipedia, Mackay Island refuge", "https://en.wikipedia.org/wiki/Mackay_Island_National_Wildlife_Refuge"]
+wloo = ["Wikipedia, Cape Lookout Lighthouse", "https://en.wikipedia.org/wiki/Cape_Lookout_Lighthouse"]
+wdia = ["Wikipedia, Diamond City", "https://en.wikipedia.org/wiki/Diamond_City,_North_Carolina"]
+wsha = ["Wikipedia, Shackleford Banks", "https://en.wikipedia.org/wiki/Shackleford_Banks"]
+wfon = ["Wikipedia, Fontana Lake", "https://en.wikipedia.org/wiki/Fontana_Lake"]
+nut = ["Village Craftsmen of Ocracoke, Project Nutmeg", "https://www.villagecraftsmen.com/project-nutmeg/"]
+mon = ["Coastwatch, FerryMon", "https://ncseagrant.ncsu.edu/coastwatch/ferrymon-connects-students-to-water-quality/"]
+church = ["N.C. Conference of the United Methodist Church", "https://nccumc.org/history/2021/09/moved-by-the-hand-of-god/"]
+show = ["State history, Dec. 27, 1927", "https://www.dncr.nc.gov/blog/2016/12/27/bath-broadway-edna-ferber-and-show-boat"]
+bath = ["State history, March 8, 1705", "https://www.dncr.nc.gov/blog/2016/03/08/bath-becomes-north-carolinas-first-incorporated-town"]
+fisher = ["State history, Jan. 15, 1865", "https://www.dncr.nc.gov/blog/2016/01/15/fall-fort-fisher"]
+bonnet = ["State history, Sept. 27, 1718", "https://www.dncr.nc.gov/blog/2016/09/27/pirates-life-was-his-stede-bonnets"]
+gall = ["State history, Sept. 1, 1870", "https://www.dncr.nc.gov/blog/2016/09/01/freedom-fighter-abraham-galloway-southport-and-wilmington"]
+ibis = ["Coastal Review, July 2017", "https://coastalreview.org/2017/07/battery-island-home-growing-ibis-colony/"]
+curl = ["State history, Dec. 1, 1875", "https://www.dncr.nc.gov/blog/2016/12/01/brick-beacon-currituck-beach-lighthouse"]
+ask = ["NCDOT, Ride with us", "https://www.ncdot.gov/travel-maps/ferry-tickets-services/Pages/ride-with-us.aspx"]
+
+[ends]
+hatteras = ["Hatteras", "Ocracoke"]
+cedarisland = ["Cedar Island", "Ocracoke"]
+swanquarter = ["Swan Quarter", "Ocracoke"]
+bayview = ["Bayview", "Aurora"]
+cherrybranch = ["Cherry Branch", "Minnesott Beach"]
+southport = ["Southport", "Fort Fisher"]
+knotts = ["Currituck", "Knotts Island"]
+express = ["Hatteras", "Ocracoke village"]
+stumpypoint = ["Stumpy Point", "Rodanthe"]
+lookout = ["Harkers Island", "Cape Lookout"]
+shackleford = ["Beaufort", "Shackleford Banks"]
+portsmouth = ["Ocracoke", "Portsmouth"]
+baldhead = ["Southport", "Bald Head Island"]
+bearisland = ["Hammocks Beach", "Bear Island"]
+hazelcreek = ["Fontana Marina", "Hazel Creek"]
+davis = ["Davis", "Great Island"]
+longpoint = ["Atlantic", "Long Point"]
+
+# ---------------------------------------------------------------- Hatteras Inlet
+
+[[story]]
+t = "Why it goes the long way"
+on = { hatteras = 0.03 }
+x = "Sand keeps filling the straight way across the inlet, so the boat goes out around it, through the sound. In 1970 this trip was 5 miles. On the state's map today it's nearly 10."
+src = ["rd70", "lines"]
+
+[[story]]
+t = "The first SOS"
+on = { hatteras = 0.12, express = 0.05 }
+x = "In August 1909 the steamship Arapahoe broke down off Cape Hatteras. Her radio man wasn't sure whether to send the old signal, CQD, or the new one, SOS, so he sent both. It's the first SOS on record from an American ship, and the station at Hatteras heard it."
+src = ["sos"]
+
+[[story]]
+t = "The Monitor is out there"
+at = [-75.4064, 35.0017]
+on = { hatteras = 0.20, express = 0.13 }
+x = "The Monitor, the iron ship with the turning gun tower, went down in a storm off Cape Hatteras on December 31, 1862. Sixteen men were lost. She was found in 1973, upside down in 240 feet of water."
+src = ["b50"]
+
+[[story]]
+t = "The night the inlet opened"
+at = [-75.761, 35.192]
+on = { hatteras = 0.29, express = 0.21 }
+x = "Until September 7, 1846, there was land here. A hurricane cut this inlet and Oregon Inlet in one night. People who lived nearby woke up to the ocean running into the sound and live oaks washing away."
+src = ["d1846"]
+
+[[story]]
+t = "Two forts made of sand"
+at = [-75.733, 35.183]
+on = { hatteras = 0.38, express = 0.28 }
+x = "Fort Hatteras and Fort Clark guarded this inlet. In August 1861 Union ships kept moving, out of reach of the forts' guns, and shelled them for two days until they gave up. It was the first time the Army and Navy worked together in the Civil War."
+src = ["whit", "b38"]
+
+[[story]]
+t = "The man who started this ferry"
+on = { hatteras = 0.47 }
+x = "It wasn't the state. Frazier Peele of Hatteras began it in 1953 with a boat that held four cars. There was no dock on the Ocracoke side, so cars rolled off into shallow water and drove up the beach."
+src = ["rd70", "vcf"]
+
+[[story]]
+t = "A road made of landing mats"
+on = { hatteras = 0.55 }
+x = "From the landing it was 16 miles down the bare beach to the village. Around 1957 the first three miles were steel mats, left over from airfields in World War II. They were one lane wide, with a place to pass every 1,000 feet."
+src = ["rd70", "vcr"]
+
+[[story]]
+t = "Read the name on your boat"
+on = { hatteras = 0.63, express = 0.36 }
+x = "Some of the ferries carry old names from these islands. Kinnakeet is what Avon was called until 1883. Chicamacomico was Rodanthe, Waves and Salvo together. And each boat wears the colors of a North Carolina college."
+src = ["wavon", "wrod", "wfu"]
+
+[[story]]
+t = "Music in the air"
+on = { hatteras = 0.71 }
+x = "In 1902 Reginald Fessenden sent musical notes by radio from Buxton, up the beach, to Roanoke Island, 48 miles away. Until then radio had been dots and dashes. People who heard it said it was very loud and plain."
+src = ["fess"]
+
+[[story]]
+t = "The lighthouse that moved"
+at = [-75.5345, 35.2505]
+on = { hatteras = 0.07 }
+x = "The Cape Hatteras Lighthouse is the tallest brick one in the country. It was built 1,500 feet from the ocean, and by 1970 the water was 120 feet away. In 1999 the whole 4,830-ton tower was picked up and moved 2,900 feet to a safer spot."
+src = ["hlight"]
+
+[[story]]
+t = "Submarines off this beach"
+on = { hatteras = 0.79, express = 0.44, longpoint = 0.75, davis = 0.80 }
+x = "In World War II German submarines hunted just off these islands. More than 80 ships were sunk or damaged along this coast. The worst of it was early in 1942, before the Navy was ready for them."
+src = ["uboat"]
+
+[[story]]
+t = "Ponies on the way to the village"
+at = [-75.873, 35.149]
+on = { hatteras = 0.88, express = 0.58 }
+x = "Wild horses once had the run of Ocracoke. One old story is that they swam ashore from Spanish shipwrecks. Since 1959 they've lived in a big fenced pasture beside NC 12, about halfway to the village."
+src = ["whorse"]
+
+[[story]]
+t = "Before you drive off"
+on = { hatteras = 0.96 }
+way = "out"
+x = "The village isn't at the landing. It's at the other end of the island, about 13 miles down NC 12, and there's hardly a building on the way. Almost all of it is national seashore."
+src = ["wocr", "sched"]
+
+# ---------------------------------------------------------------- Pamlico Sound to Ocracoke
+
+[[story]]
+t = "It used to start in Atlantic"
+on = { cedarisland = 0.02 }
+x = "Until 1964 this ferry left from the town of Atlantic, back down the road. Moving it to Cedar Island cut an hour and a quarter off the trip."
+src = ["rd70"]
+
+[[story]]
+t = "The cows that swam home"
+at = [-76.305, 35.017]
+on = { cedarisland = 0.08, longpoint = 0.45, davis = 0.20 }
+x = "Hurricane Dorian washed about 15 wild cows off Cedar Island in 2019. Three of them were found alive later on Core Banks. They had swum at least 4 miles."
+src = ["wced"]
+
+[[story]]
+t = "The mail boat"
+on = { cedarisland = 0.15 }
+x = "From 1938 the mail came over on the Aleta, a 42-foot boat that took three and a half hours. Latecomers sat on fish boxes on the top deck. Nearly the whole village came down to meet her."
+src = ["vca"]
+
+[[story]]
+t = "Eight men and a BMW"
+on = { cedarisland = 0.22 }
+x = "In 1957 a tiny BMW Isetta crossed on the mail boat. Eight men picked it up and set it on board. At Ocracoke eight more picked it up and set it on the dock."
+src = ["vcs"]
+
+[[story]]
+t = "The church that went for a walk"
+at = [-76.331, 35.405]
+on = { swanquarter = 0.02 }
+x = "The Methodists of Swan Quarter picked out a lot, but the owner wouldn't sell, so they built on another one. In September 1876 a storm tide floated the church down the road, turned it at the store, and set it down in the middle of the lot they had wanted. He let them have it."
+src = ["church"]
+
+[[story]]
+t = "The lake they pumped dry"
+at = [-76.189, 35.499]
+on = { swanquarter = 0.09 }
+x = "Lake Mattamuskeet is the biggest natural lake in the state and only 2 or 3 feet deep. Between 1916 and 1926 it was pumped dry three times to farm the bottom, with the largest pumping plant in the world. The water won, and now it belongs to the birds."
+src = ["b42", "wlake"]
+
+[[story]]
+t = "A town burned over a cup"
+at = [-76.60, 35.52]
+on = { swanquarter = 0.16 }
+x = "In July 1585 an English party missed a silver cup and blamed the people of Aquascogoc, near where Belhaven is now. The English went back for it. When it wasn't handed over, they burned the town and its corn."
+src = ["b72"]
+
+[[story]]
+t = "The long way to the courthouse"
+on = { swanquarter = 0.23 }
+x = "Ocracoke is part of Hyde County, and the courthouse is in Swan Quarter. For people on the island this boat is the way to their own county seat."
+src = ["wocr", "sched"]
+
+[[story]]
+t = "He thought it was the Pacific"
+on = { swanquarter = 0.30, cedarisland = 0.29, stumpypoint = 0.18, express = 0.50 }
+x = "In March 1524 the explorer Giovanni da Verrazzano looked over the Outer Banks at all this water and took it for the Pacific Ocean. Pamlico Sound is 80 miles long and 15 to 20 wide, the largest lagoon on the East Coast."
+src = ["wsnd"]
+
+[[story]]
+t = "The wind makes the tide"
+on = { swanquarter = 0.37, stumpypoint = 0.34 }
+x = "Ocean tides hardly reach the far side of the sound. The wind moves the water instead. A hard blow lined up with one of the rivers can change its level by 2 feet in three hours."
+src = ["wsnd"]
+
+[[story]]
+t = "Stand your boat on end"
+on = { swanquarter = 0.44, cedarisland = 0.36 }
+x = "The biggest state ferries are 220 feet long. Stood on end, one would be taller than the Cape Hatteras Lighthouse. Yet they can float in as little as 4 feet of water."
+src = ["os"]
+
+[[story]]
+t = "Nearly an atom bomb range"
+on = { swanquarter = 0.51, cedarisland = 0.43 }
+x = "In 1948 the government went looking for a place in the United States to test atom bombs. This coast, from Cape Hatteras to Cape Fear, was on the short list. Nevada was picked instead."
+src = ["nut"]
+
+[[story]]
+t = "Ferries that test the water"
+on = { swanquarter = 0.58, cedarisland = 0.50 }
+x = "After Hurricane Floyd, scientists put instruments below the decks of three ferries, one of them on this run. All day long, every minute, they measured salt, oxygen and algae in the sound. Other states copied the idea."
+src = ["mon"]
+
+[[story]]
+t = "You're a dingbatter"
+on = { swanquarter = 0.65, cedarisland = 0.57, express = 0.66 }
+x = "That's the island word for anybody who isn't from here. Families were on their own out here so long that older people still have a way of talking called the brogue. High tide comes out as hoi toide."
+src = ["wtide"]
+
+[[story]]
+t = "You can get married on here"
+on = { swanquarter = 0.72 }
+x = "Weddings are allowed on the state's ferries, if you bring your own minister. Scattering ashes is not."
+src = ["ask"]
+
+[[story]]
+t = "A town with nobody in it"
+at = [-76.064, 35.070]
+on = { cedarisland = 0.64, express = 0.72, swanquarter = 0.78, portsmouth = 0.90, longpoint = 0.12 }
+x = "Across the inlet from Ocracoke is Portsmouth. In 1842 more than 1,400 ships came through the inlet, and by 1860 almost 700 people lived in the town. The last two left in 1971. Their houses and the church are still looked after."
+src = ["ports", "ports2"]
+
+[[story]]
+t = "A fort under the water"
+at = [-76.048, 35.097]
+on = { cedarisland = 0.71, portsmouth = 0.62 }
+x = "Fort Ocracoke stood on Beacon Island, just inside the inlet. Its soldiers left without a fight in August 1861. After the hurricanes of 1933 the island itself went under, and the fort with it."
+src = ["wfort"]
+
+[[story]]
+t = "Two life preservers"
+on = { cedarisland = 0.78, express = 0.79 }
+x = "In October 1837 the steamship Home broke up in a hurricane just off Ocracoke with 135 people aboard. She carried two life preservers. The two men who got them lived, and about 95 people didn't. In 1852 a law finally made ships carry enough."
+src = ["home"]
+
+[[story]]
+t = "Blackbeard's last fight"
+at = [-75.997, 35.096]
+on = { cedarisland = 0.85, express = 0.86, swanquarter = 0.84, portsmouth = 0.35 }
+x = "The pirate Blackbeard was killed here on November 22, 1718, near Springer's Point, just south of the village. Lieutenant Robert Maynard sailed back to Virginia with his head."
+src = ["beard", "wocr"]
+
+[[story]]
+t = "Look for the white tower"
+at = [-75.9860, 35.1090]
+see = true
+on = { cedarisland = 0.91, express = 0.92, swanquarter = 0.90, portsmouth = 0.10 }
+x = "That's the Ocracoke lighthouse, built in 1823 and still working. The first whitewash was a recipe: lime, salt, ground chalk, rice and glue in boiling water, put on hot."
+src = ["olight", "wolt"]
+
+[[story]]
+t = "A little piece of England"
+at = [-75.9790, 35.1175]
+on = { cedarisland = 0.97, express = 0.97, swanquarter = 0.96 }
+x = "Four British sailors are buried in the village. Their ship, the Bedfordshire, was here to hunt submarines, and one sank her on May 11, 1942, with all 37 men aboard. The ground is leased to Britain, and a British flag always flies there."
+src = ["wbed", "wocr"]
+
+# ---------------------------------------------------------------- Pamlico River
+
+[[story]]
+t = "The first town in the state"
+at = [-76.812, 35.470]
+on = { bayview = 0.04 }
+x = "Up the river from Bayview is Bath, North Carolina's first town, from 1705. It had the first public library and the first shipyard, and for a while in 1718 it had Blackbeard."
+src = ["bath", "beard"]
+
+[[story]]
+t = "Show Boat began here"
+at = [-76.812, 35.470]
+on = { bayview = 0.16 }
+x = "A floating theater used to tie up at Bath. In April 1925 the writer Edna Ferber came and lived on it for four days to see how it worked. She turned it into the book Show Boat, and then it was a hit on Broadway."
+src = ["show"]
+
+[[story]]
+t = "The curse on Bath"
+at = [-76.812, 35.470]
+on = { bayview = 0.29 }
+x = "The story goes that the town wouldn't let George Whitefield, a famous preacher, speak there in 1762. He shook the dust off his shoes at the edge of town and put a curse on it. Bath has never had more than 400 people."
+src = ["wbath"]
+
+[[story]]
+t = "People have swum this"
+on = { bayview = 0.42 }
+x = "A few people have swum across here, 4 miles. The river is so shallow that at some point they stand up and walk out."
+src = ["rd70"]
+
+[[story]]
+t = "Three days after Floyd"
+on = { bayview = 0.54 }
+x = "When Hurricane Floyd flooded US 17 in 1999, four more boats were rushed to this crossing. In three days, around the clock, they carried about 8,600 vehicles and 14,000 people."
+src = ["cw"]
+
+[[story]]
+t = "One river, two names"
+on = { bayview = 0.66 }
+x = "At the US 17 bridge in Washington this river changes its name. Above the bridge it's the Tar, and below it, here, it's the Pamlico."
+src = ["wpam"]
+
+[[story]]
+t = "A mine full of shark teeth"
+at = [-76.7885, 35.3054]
+on = { bayview = 0.80 }
+x = "This ferry began so people could get to work at the new phosphate mine. The mine also digs up shark teeth, 2.5 to 22 million years old. The fossil museum in Aurora has piles of its dirt that anyone can dig through."
+src = ["rd70", "wfos"]
+
+# ---------------------------------------------------------------- Neuse River
+
+[[story]]
+t = "A city in a few months"
+at = [-76.881, 34.901]
+on = { cherrybranch = 0.06 }
+x = "The Marine air station at Cherry Point went up in a matter of months in 1941 and 1942, a city of 20,000 people with everything it needed. Many of the people on this boat are on their way to work there."
+src = ["c68"]
+
+[[story]]
+t = "A spare runway for the Space Shuttle"
+at = [-76.881, 34.901]
+on = { cherrybranch = 0.24 }
+x = "The runways at Cherry Point are so long that the Space Shuttle could have come down there in an emergency after taking off from Florida."
+src = ["wchp"]
+
+[[story]]
+t = "One of the oldest names"
+on = { cherrybranch = 0.42 }
+x = "The Neuse is named for the Neusiok people. English explorers wrote the name down in 1584, and it's one of the three oldest English place names in the country that are still used. It's also the longest river that stays inside North Carolina."
+src = ["wneu"]
+
+[[story]]
+t = "A boat that kept losing its job"
+on = { cherrybranch = 0.60 }
+x = "The first boat here was the Governor Cherry. She had worked on the Alligator River until a bridge opened in 1962, and then on Bogue Sound until a bridge opened there in 1971. Nobody has built one here yet."
+src = ["rd72", "rd70"]
+
+[[story]]
+t = "The bridge that floated away"
+at = [-77.025, 35.113]
+on = { cherrybranch = 0.78 }
+x = "Up the river at New Bern, a hurricane in September 1933 carried off most of the Neuse River bridge. A highway man went down the river in a motorboat and found it in a swamp, and crews floated the pieces home."
+src = ["rd70"]
+
+[[story]]
+t = "Black and gold"
+on = { cherrybranch = 0.92 }
+x = "State ferries wear the colors of North Carolina's colleges. The Neuse was the first in Wake Forest's black and gold, and she was named in a ceremony at the Cherry Branch dock on May 1, 1998."
+src = ["wfu"]
+
+# ---------------------------------------------------------------- Mouth of the Cape Fear
+
+[[story]]
+t = "It wasn't always Southport"
+at = [-78.0189, 33.9170]
+on = { southport = 0.02, baldhead = 0.03 }
+x = "The town was founded in 1792 as Smithville. It was named for Benjamin Smith, who owned Bald Head Island and was later governor."
+src = ["wsou"]
+
+[[story]]
+t = "He left by ship and came back a leader"
+at = [-78.0189, 33.9170]
+on = { southport = 0.10 }
+x = "Abraham Galloway was born into slavery in 1837 in what's now Southport. At 20 he got away to the North by ship. In the Civil War he signed up Black soldiers for the Union, and in 1868 he was one of the first Black men elected to the state senate."
+src = ["gall"]
+
+[[story]]
+t = "An island full of birds"
+at = [-78.012, 33.908]
+see = true
+on = { southport = 0.18, baldhead = 0.55 }
+x = "The low island off Southport is Battery Island. In 2017 people counted 10,164 pairs of white ibis nesting there. It's closed to visitors, but in summer you can watch the birds fly back and forth over the town."
+src = ["ibis"]
+
+[[story]]
+t = "The oldest one standing"
+at = [-78.0003, 33.8735]
+see = true
+on = { southport = 0.27, baldhead = 0.88 }
+x = "To the south is Old Baldy, built in 1817 on Bald Head Island. It's the oldest lighthouse still standing in the state, and it's made of bricks saved from the one before it."
+src = ["wbal"]
+
+[[story]]
+t = "A lighthouse that never needs paint"
+at = [-78.035, 33.893]
+see = true
+on = { southport = 0.36, baldhead = 0.70 }
+x = "The tall gray, white and black tower is the Oak Island Light, from 1958. The colors were mixed into the concrete, so nobody has to paint it. For its first few years it was the brightest in the country."
+src = ["woak"]
+
+[[story]]
+t = "The little ruin by the dock"
+at = [-77.9897, 33.9358]
+see = true
+on = { southport = 0.45, baldhead = 0.14 }
+x = "The small brick tower near the Southport landing is Price's Creek Light. It was one of a line of lights built along the river about 1850. In the Civil War the keeper's house passed signals between the forts."
+src = ["wpri"]
+
+[[story]]
+t = "The pirate who bought his own ship"
+on = { southport = 0.54, baldhead = 0.30 }
+x = "Stede Bonnet was a rich planter who quit to be a pirate. He didn't steal his ship. He bought it, and paid the crew wages. He was caught near the mouth of this river on September 27, 1718, after a six-hour fight."
+src = ["bonnet"]
+
+[[story]]
+t = "The docks nobody visits"
+at = [-77.976, 34.007]
+see = true
+on = { southport = 0.62 }
+x = "The long docks up the river are Sunny Point, one of the largest military ports in the world. The Army has loaded ammunition there since 1955, as many as six ships at a time. A wide strip of land around it is kept empty on purpose."
+src = ["wsun"]
+
+[[story]]
+t = "A ferry on a map of 1781"
+on = { southport = 0.70 }
+x = "When this ferry opened in 1966, a county official showed a map from 1781 that already had one here. It landed in the same place on the Fort Fisher side."
+src = ["rd70"]
+
+[[story]]
+t = "Run aground with a load of rifles"
+at = [-77.905, 33.975]
+on = { southport = 0.78 }
+x = "In June 1862 the steamer Modern Greece ran for the river with guns for the Confederacy, and Navy ships chased her onto the beach. A hundred years later, in 1962, a storm swept the sand off the wreck, and Navy divers on holiday went down to it."
+src = ["d113"]
+
+[[story]]
+t = "The biggest landing until World War II"
+at = [-77.918, 33.971]
+on = { southport = 0.87 }
+x = "Fort Fisher was the largest earth fort in the Confederacy, and it kept the port of Wilmington open. Union troops took it on January 15, 1865. Americans didn't make a bigger landing from the sea until World War II."
+src = ["fisher"]
+
+[[story]]
+t = "The hermit of Fort Fisher"
+at = [-77.930, 33.955]
+on = { southport = 0.95 }
+x = "For 17 years, from 1955, Robert Harrill lived in an old World War II bunker in the marsh here. He turned into an attraction himself. People came to hear about his School of Common Sense, and left money in a frying pan."
+src = ["wher"]
+
+[[story]]
+t = "Turtle time"
+on = { baldhead = 0.42 }
+x = "Sea turtles nest on the beaches of Bald Head Island every summer, and people there have been looking out for the nests since 1980."
+src = ["wbhi"]
+
+# ---------------------------------------------------------------- Currituck Sound
+
+[[story]]
+t = "The school bus takes the boat"
+on = { knotts = 0.05 }
+x = "This ferry began in 1962 to take children from Knotts Island to school. Before that the bus went around through Virginia, an hour and a half each way. Now it drives on with the children in it."
+src = ["rd70"]
+
+[[story]]
+t = "Salt water once"
+on = { knotts = 0.22 }
+x = "Inlets used to let the ocean into Currituck Sound. They've all filled in, so the water here is almost fresh now, and there's no tide. The wind raises and lowers it instead."
+src = ["wcur"]
+
+[[story]]
+t = "The lighthouse they left red"
+at = [-75.831, 36.377]
+on = { knotts = 0.40 }
+x = "The Currituck Beach lighthouse, across the sound, was finished in 1875. It was left plain red brick on purpose, so sailors could tell it from the painted ones down the coast."
+src = ["curl"]
+
+[[story]]
+t = "Twelve thousand geese"
+at = [-75.95, 36.522]
+on = { knotts = 0.58 }
+x = "The marsh on Knotts Island is a refuge for snow geese. They come in November, and there have been more than 12,000 of them at once."
+src = ["wmac"]
+
+[[story]]
+t = "A village that moved across"
+on = { knotts = 0.76 }
+x = "Wash Woods was a village on the ocean side, just over the line in Virginia. Its people moved across the water to Knotts Island over the years, until Wash Woods was a ghost town. Their families still live here."
+src = ["wkno"]
+
+[[story]]
+t = "The only road goes to Virginia"
+on = { knotts = 0.91 }
+x = "Knotts Island is part of North Carolina, but without this boat you can only drive there from Virginia Beach."
+src = ["wkno"]
+
+# ---------------------------------------------------------------- Stumpy Point to Rodanthe, when NC 12 is cut
+
+[[story]]
+t = "The town with a spaceport"
+on = { stumpypoint = 0.04 }
+x = "In the science fiction novel Ender's Game, Stumpy Point gets torn down to build a spaceport in Pamlico Sound. In real life it's a small village with a spare ferry dock."
+src = ["wstum"]
+
+[[story]]
+t = "The ferry that waits"
+on = { stumpypoint = 0.50 }
+x = "This boat only runs when the ocean has cut NC 12. The last time was September 2026, when three boats went day and night."
+src = ["sept"]
+
+[[story]]
+t = "Through a wall of fire"
+at = [-75.470, 35.620]
+on = { stumpypoint = 0.66 }
+x = "On August 16, 1918, a German torpedo set the tanker Mirlo on fire off Rodanthe. Six men from the Chicamacomico station rowed out through burning gasoline and brought back 42 of the 51 people aboard."
+src = ["b30"]
+
+[[story]]
+t = "How Salvo got its name"
+at = [-75.473, 35.545]
+on = { stumpypoint = 0.80 }
+x = "The story goes that a Union ship passed a village that wasn't on its map, and the captain had the guns fired at it anyway. A sailor wrote down one word at the spot: salvo."
+src = ["wsalvo"]
+
+[[story]]
+t = "Christmas comes twice"
+at = [-75.465, 35.594]
+on = { stumpypoint = 0.93 }
+x = "Rodanthe still keeps Old Christmas on January 6, from the calendar England gave up in the 1700s. A make-believe beast named Old Buck turns up at the party."
+src = ["wrod"]
+
+# ---------------------------------------------------------------- Core Banks and Shackleford
+
+[[story]]
+t = "The horrible headland"
+at = [-76.536, 34.605]
+see = true
+on = { lookout = 0.08, shackleford = 0.20, davis = 0.50 }
+x = "A map of 1590 calls Cape Lookout Promontorium tremendum, the horrible headland, because of the sandbars off its point. The lighthouse was lit in 1859 and is 163 feet tall."
+src = ["c24", "wloo"]
+
+[[story]]
+t = "The tower is a compass"
+at = [-76.536, 34.605]
+see = true
+on = { lookout = 0.30 }
+x = "Look at the diamonds on the Cape Lookout lighthouse. The black ones face north and south, and the white ones face east and west. It's the only lighthouse in the country painted like that."
+src = ["wloo"]
+
+[[story]]
+t = "The town that packed up its houses"
+at = [-76.560, 34.668]
+on = { lookout = 0.52, shackleford = 0.50 }
+x = "Diamond City stood on Shackleford Banks, a whaling town of about 500 people. After a hurricane in August 1899 they left. By 1902 everyone was gone, and some had taken their houses with them over the water to Harkers Island and Morehead City."
+src = ["wdia"]
+
+[[story]]
+t = "A fort built by a Frenchman on the run"
+at = [-76.545, 34.620]
+on = { lookout = 0.72 }
+x = "In February 1778 a French captain bringing supplies for the Revolution was chased into the bay at Cape Lookout by a British warship. He needed time to fix his ship, so he built a fort to protect it."
+src = ["c55"]
+
+[[story]]
+t = "Horses from who knows where"
+at = [-76.630, 34.685]
+see = true
+on = { lookout = 0.90, shackleford = 0.80 }
+x = "More than 100 wild horses live on Shackleford Banks. They look like old Spanish horses, and some have one bone fewer in the back than most horses do. Nobody is sure how they got here."
+src = ["horse", "whorse"]
+
+# ---------------------------------------------------------------- Bear Island
+
+[[story]]
+t = "An island given to teachers"
+on = { bearisland = 0.15 }
+x = "William Sharpe, a surgeon from New York, wanted to leave Bear Island to John Hurst, his Black hunting guide and friend. Hurst talked him into giving it to the state's Black teachers instead. They got it in 1950, and gave it to the state for a park in 1961."
+src = ["whab"]
+
+[[story]]
+t = "The fort that's still there"
+on = { bearisland = 0.45 }
+x = "Huggins Island, close by, has a Confederate fort of earth from 1861. It's the only one on this coast that has been left as it was."
+src = ["whab"]
+
+[[story]]
+t = "On the lookout"
+on = { bearisland = 0.75 }
+x = "In World War II the Coast Guard kept watch on Bear Island for German submarines."
+src = ["whab"]
+
+# ---------------------------------------------------------------- Fontana Lake
+
+[[story]]
+t = "The deepest lake in the state"
+on = { hazelcreek = 0.10 }
+x = "Fontana Lake is the deepest in North Carolina. Some of its islands are the tops of hills."
+src = ["wfon"]
+
+[[story]]
+t = "Towns under the boat"
+on = { hazelcreek = 0.45 }
+x = "When the lake filled during World War II it covered whole towns: Proctor, Judson and old Fontana. More than 1,300 families had to leave."
+src = ["wfon"]
+
+[[story]]
+t = "The road that was never finished"
+on = { hazelcreek = 0.80 }
+x = "The government promised those families a new road so they could get to their graveyards. It stopped after six miles and a tunnel. In 2010 Swain County was paid $52 million in place of the rest."
+src = ["wfon"]

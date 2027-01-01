@@ -9,10 +9,10 @@ import csv
 import json
 import re
 import sys
+import tomllib
 
 import numpy as np
 import pyogrio
-import pyproj
 import shapely
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra
@@ -26,7 +26,7 @@ Q = 20
 EARLIER = [("I 40", (1021000, 694000, 1052500, 705500), 1954),  # four-lane US 70 up Old Fort Mountain (North Carolina Roadways, July-August 1954)
            ("US 17", (2304200, 175900, 2315200, 178600), 1929),  # the causeway west of Wilmington, by way of the bridges at Hilton and Point Peter (NC Roads Annex, NC 20)
            ("US 64", (2936000, 790000, 2992000, 806000), 1931),  # East Lake to Manns Harbor, a county road long before it was US 64 (NC Roads Annex, US 64)
-           ("US 17", (2676700, 840900, 2689400, 849600), 1926)]  # the first bridge over the Chowan River at Edenhouse (NC Roads Annex, NC 342)
+           ("US 17", (2676700, 840900, 2689400, 849600), 1927)]  # the first bridge over the Chowan River at Edenhouse (State Highway Commission report, 1928)
 
 # The first bridge over each of the sounds and inlets. Before its year there was no way across there but a boat.
 SOUNDS = [("NC 12", (3021500, 751500, 3029400, 761500), 1963),  # Oregon Inlet
@@ -628,17 +628,26 @@ def main():
     mended = mend(L, join, ties, P)
     for d, at, name, k, w in mended if "-v" in sys.argv else []:
         print(f"{d:.2f} mi {at} {name} {k} {w:.1f}")
-    # the ferries, from the nearest point of the roads at either landing
+    # the ferries, from the nearest point of the roads at either landing. ferries.toml has the minutes across, and ferries.json the lines.
     boats, spot = {}, cKDTree(P[spots])
-    for f in csv.DictReader(open(HERE / "ferries.csv", encoding="utf-8")):
-        land = np.array(pyproj.Transformer.from_crs(4326, CRS, always_xy=True).transform([float(f["lon0"]), float(f["lon1"])], [float(f["lat0"]), float(f["lat1"])])).T
-        d, j = spot.query(land)
-        a, b = spots[j]
-        print(f"ferry, {f['name']}: {d[0]:,.0f} and {d[1]:,.0f} feet from a road")
-        assert d.max() < 8000, f
-        name = f["name"] + " ferry"
-        boats[name] = [[int(v) for v in k.split(":")] for k in f["minutes"].split()]
-        L.append([int(a), int(b), float(f["miles"]), float(f["miles"]) / 20, 0, 0, 0, 0, (2, name, int(f["from"]), int(f["to"] or 0), 0, "", "", "", True), np.r_[[P[a]], land, [P[b]]], 0])
+    go = {f["id"]: f["go"] for f in tomllib.loads((HERE / "ferries.toml").read_text(encoding="utf-8"))["ferry"] if "go" in f}
+    for f in json.loads((DATA / "ferries.json").read_text(encoding="utf-8"))["list"]:
+        if f["id"] not in go:
+            continue
+        line = np.array(unpack(f["g"], Q), float)
+        d, a, b = np.zeros(2), 0, 0
+        near = [spots[spot.query(e, k=60)[1]] for e in line[[0, -1]]]  # the closest point on each side that is not closer to the other landing
+        for side, (e, o) in enumerate((line[[0, -1]], line[[-1, 0]])):
+            i = next((i for i in near[side] if np.hypot(*(P[i] - e)) < np.hypot(*(P[i] - o))), near[side][0])
+            d[side] = np.hypot(*(P[i] - e))
+            a, b = (i, b) if side == 0 else (a, i)
+        name = f["n"] if re.search(r"\b[Ff]erry\b", f["n"]) else f["n"] + " ferry"
+        most = 8000 if f["kind"] == "car" or f["m"] >= 1 else 4000
+        print(f"ferry, {name}: {d[0]:,.0f} and {d[1]:,.0f} feet from a road{'' if d.max() < most and a != b else ', so it is left out'}")
+        if d.max() >= most or a == b:
+            continue
+        boats[name] = go[f["id"]]
+        L.append([int(a), int(b), f["m"], f["m"] / 20, 0, 0, 0, 0, (2, name, go[f["id"]][0][0], f.get("z", 0), 0, "", "", "", True), np.r_[[P[a]], line, [P[b]]], 0])
     # only the one big piece that hangs together
     n = len(P)
     _, c = connected_components(csr_matrix((np.ones(len(L) + len(join) + len(ties)), ([q[0] for q in L] + [a for a, _ in join] + [t[0] for t in ties], [q[1] for q in L] + [b for _, b in join] + [t[1] for t in ties])), shape=(n, n)), directed=False)

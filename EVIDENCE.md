@@ -152,13 +152,45 @@ The two lists can be checked against each other. The first has 506 miles that we
 - Lines that the Census Bureau's map of 2026 still has as a lane were left out, 1,600 miles of them.
 - What took a road's place comes from outlines: reservoirs and the year of the dam, freeways and their year, and bases, airports and parks. Where both ends meet the same road and that road runs close by all the way, it counts as an old piece of it.
 - 60 pieces picked at random were looked at on their maps. 55 are roads. The rest are two railroads, a runway, a shoal and the edge of a map.
-- Nobody wrote down when most of these went. Each is drawn up to the last map that shows it, and it may have lasted much longer. Some are still there on private land or in the woods.
+- Nobody wrote down when most of these went. Each is drawn up to the last map that shows it, and it may have lasted much longer.
+
+**What is left of them.** The state has aerial photos of every county, sharp to 6 inches, taken in winter when the leaves are off ([NC OneMap](https://www.nconemap.gov/pages/imagery), 2023 to 2026). A program looked along all 18,636 pieces for a lane:
+
+- About 1,300 of the 4,057 miles still show as a farm lane, a driveway or a track in the woods. The other 2,700 or so left nothing that can be seen from the air. A track under pines can hide, so a few more may be there.
+- The program is a small neural network. It learned what a lane looks like from today's small roads and farm tracks (Census Bureau and OpenStreetMap), and then from 408 of the old roads that were looked at by eye.
+- In the pop-ups there are three answers. "It's still there" means a lane along most of it, 3,378 pieces. "Nothing of it shows" is 7,285 pieces. For the 7,882 in between, part of it may be there. 91 pieces have no photo, most of them on bases.
+- How often it is right, on roads it had not learned from: of 71 it called still there, 93% had a lane along at least half. Of 159 it called gone, 90% had a tenth or less. Then 62 more were picked at random and looked at without knowing its answer: 11 of 12 and 26 of 27.
+- The same lines moved over by 500 to 900 feet, where no road was on the old map, came out as a lane for 4% of their length. On the old roads it is 30%.
+- The pop-up can show the photo with the old road marked on it. That picture comes from the state's server when it is asked for.
+
+## Ferries
+
+`pipeline/ferries.toml` has 161 of them, 20 running and 141 gone, each with its sources. `pipeline/ferries.py` puts them on the map.
+
+**The ones that run.** NCDOT's seven car routes, its summer boat for people, its emergency route and its three small river ferries, the boats to the national seashore, Bear Island, Bald Head Island and Hazel Creek. The lines of the state's own are NCDOT's ([ferry routes](https://www.ncdot.gov/travel-maps/ferry-tickets-services/routes/Pages/default.aspx)). Minutes are from its 2026 schedule, and tolls from its announcement of December 22, 2026: every route has one from January 1, 2027.
+
+**The state's old ones** are in *North Carolina Roadways* and the Highway Commission's reports, which give the first and last years, the boats and what took their place. Where two accounts differ the entry says so or takes the one that fits other records. The magazine's article of 1970 has the Southport ferry open on February 8, 1965, for instance, but its own account of the opening day and its traffic table only fit 1966.
+
+**The old river ferries.** Most were private, and hardly any have a date. They come from four places:
+
+- The [state map of 1833](https://www.loc.gov/item/2006459002/). Every ferry with a name on it was read off at full size and moved to today's map by way of towns, river mouths and courthouses nearby. Checked against ferries whose place is known, half of them land within 1.7 miles.
+- The federal list of place names, which still has 46.
+- Roads named for a ferry. Where the road still runs down to the river, that is taken as the spot.
+- State highway markers, and the word FERRY on the county maps of 1930 to 1962.
+
+A ferry with no end date stops before the first county map that has no road across there. For most that is the survey of 1930. Their pop-ups say that nobody wrote it down, and whether the spot is a guess. There were many more: a county court licensed every ferry, and the ones that left no name on a map or a road are not here.
+
+**The closest bridge today** is the closest one over the same water in the National Bridge Inventory.
+
+**The ride.** `pipeline/rides.toml` has 82 stories for 17 ferries, most of them from Wikipedia, the state's history pages and highway markers, its old road magazine and the National Park Service. Each has its source under it. On board, the page takes the device's location, finds the closest ferry line and works out how far along it the boat is. Side and distance are measured from there. The time left goes by the boat's speed over the last few minutes, or by the schedule until that is known. The location is not sent or saved.
+
+**Rivers** (`pipeline/rivers.py`) are the USGS's 1:100,000 lines, about as wide as the Census Bureau's water areas make them. Lakes stay out of it, because they came with the dams.
 
 ## How long a drive took
 
 `pipeline/drive.py` puts the roads together and `js/way.js` finds the way.
 
-**The roads.** 31,400 miles: every Interstate, US and NC route, the secondary roads that NCDOT counts as more than local, the old highways and the ones that are gone, and 12 state ferries (`pipeline/ferries.csv`). A road opens in the year the map shows it, with these exceptions:
+**The roads.** 31,500 miles: every Interstate, US and NC route, the secondary roads that NCDOT counts as more than local, the old highways and the ones that are gone, and 22 ferries (the ones with `go` in `pipeline/ferries.toml` that have a road at both ends). The times across are NCDOT's for the state's own ferries and guesses from the distance for the rest. A road opens in the year the map shows it, with these exceptions:
 
 - A road with a number on the county maps of 1930 or 1936 was there by then, even if NCDOT's date is that of a later rebuilding.
 - Where a freeway took the place of an old road for a short way and nothing else is left, 14 miles in all, the old road is taken to have run there.

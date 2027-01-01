@@ -120,9 +120,22 @@ def main():
             find("nc 288", "NC 288 along the Little Tennessee"); title("NC 288 along the Little Tennessee"); page.wait_for_timeout(300); gone = page.evaluate("location.hash"); assert "Fontana" in text("#card .then") and "-g" in gone and page.query_selector("#card .from a[href], #card a[href*='http']"), (text("#card"), gone); page.click("#card > .x")
             # local roads that are gone come when the map is close
             page.evaluate("""() => { const t = __map.D.towns.find(t => t.n === 'Bryson City'); __map.map.fly({ x: t.at[0], y: t.at[1], k: 1 / 200 }, 0); }"""); page.wait_for_function("__map.D.lost", timeout=30000)
-            press(page.evaluate(DROWNED, 2026)); page.wait_for_function("document.querySelector('#card:not([hidden]) .then')?.textContent.includes('covered it')", timeout=10000); assert "USGS map" in text("#card"), text("#card"); page.click("#card > .x"); page.evaluate("__map.set(2026)")
+            press(page.evaluate(DROWNED, 2026)); page.wait_for_function("document.querySelector('#card:not([hidden]) .then')?.textContent.includes('covered it')", timeout=10000); assert "USGS map" in text("#card") and "aerial photo" in text("#card"), text("#card"); page.click("#card > .x"); page.evaluate("__map.set(2026)")
             if page.evaluate("__map.S.on.gone"):
                 page.evaluate("__map.app.layer('gone')")
+            # ferries: one that runs and one that is gone, by name and by a press on the map
+            page.evaluate("__map.map.home(0)"); find("hatteras ferry", "Hatteras to Ocracoke"); title("Hatteras to Ocracoke"); page.wait_for_timeout(300); boat = page.evaluate("location.hash")
+            assert "Since" in text("#card .then b") and "70 minutes" in text("#card") and boat.endswith("-fhatteras"), (text("#card"), boat); page.click("#card > .x")
+            find("avents ferry", "Avent’s Ferry"); title("Avent’s Ferry"); assert "NC\u00a042 bridge" in text("#card"), text("#card"); page.get_by_role("button", name="See it in 1926").click(); assert sign() == "1926"; page.click("#card > .x"); page.evaluate("__map.set(2026)")
+            press(page.evaluate("""() => { const f = __map.D.ferries.by.get('bayview'), m = __map.map; m.fly({ x: f.at[0], y: f.at[1], k: 1 / 120 }, 0); const s = document.querySelector('#stage').getBoundingClientRect(), q = m.toScreen(...f.at); return [s.left + q[0], s.top + q[1]]; }""")); title("Bayview to Aurora")
+            # the ride from home: story by story, the other way, and out again
+            page.get_by_role("button", name=re.compile("Ride along")).click(); page.wait_for_selector("main.ride #r-story .x"); assert text("#r-name") == "To Aurora" and page.evaluate("location.hash").endswith("-wbayview"), (text("#r-name"), page.evaluate("location.hash"))
+            first = text("#r-story"); page.click("#r-next"); page.wait_for_timeout(200); assert text("#r-story") != first and "to go" in text("#r-left"), text("#ride"); page.get_by_role("button", name=re.compile("Going the other way")).click(); assert text("#r-name") == "To Bayview"
+            page.get_by_role("button", name="Other ferries").click(); assert page.locator("#ride .boats li").count() > 15; page.get_by_role("button", name="Close the ride").click(); page.wait_for_selector("main:not(.ride)"); page.wait_for_timeout(200); assert "-w" not in page.evaluate("location.hash"), page.evaluate("location.hash")
+            # and on board: out on Pamlico Sound, where the boat is found, followed past the next story, and nothing is asked of any other site
+            page.context.grant_permissions(["geolocation"]); page.context.set_geolocation({"longitude": -76.20, "latitude": 35.10, "accuracy": 20}); page.evaluate("__map.app.ride()"); page.get_by_role("button", name="I’m on a ferry now").click()
+            page.wait_for_function("__map.S.ride?.state?.live && __map.S.ride.state.f === 'cedarisland' && __map.S.ride.state.dir === 1", timeout=20000); was = page.evaluate("__map.S.ride.state.i"); page.context.set_geolocation({"longitude": -76.10, "latitude": 35.145, "accuracy": 20})
+            page.wait_for_function(f"__map.S.ride.state.i > {was}", timeout=20000); assert re.search(r"side|Ahead|Behind|Straight", text("#r-story .where")) and "8.8 miles" in text("#r-left"), text("#ride"); page.get_by_role("button", name="Close the ride").click(); page.wait_for_selector("main:not(.ride)"); assert not away, away; page.evaluate("__map.set(2026)")
             # the drive: two places, the year, the line sent another way, a stop taken out, the link, and out again
             page.click("#t-drive"); page.wait_for_selector("#d-places .none")
             for q, n in (("raleigh", "Raleigh"), ("asheville", "Asheville")):
@@ -181,6 +194,8 @@ def main():
             page.goto("about:blank"); page.goto(url + "#y2026-rI40-b"); page.wait_for_function("document.querySelector('main.before #b-name')?.textContent.includes('I-40')", timeout=90000)
             page.goto("about:blank"); page.goto(url + link); page.wait_for_function("document.querySelectorAll('#d-places li.stop').length === 1 && document.querySelector('#d-sum tbody th')?.textContent === '1950'", timeout=90000)
             page.goto("about:blank"); page.goto(url + gone); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'NC 288 along the Little Tennessee'", timeout=90000)
+            page.goto("about:blank"); page.goto(url + boat); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'Hatteras to Ocracoke'", timeout=90000)
+            page.goto("about:blank"); page.goto(url + "#y2026-wsouthport"); page.wait_for_function("document.querySelector('main.ride #r-name')?.textContent === 'To Fort Fisher'", timeout=90000)
             page.goto("about:blank"); page.goto(url + "#y2027-pR_2576"); page.wait_for_function("document.querySelector('#card:not([hidden]) h2')?.textContent === 'Mid-Currituck Bridge'", timeout=90000)
             assert not bad, bad
             page.context.close(); print("ok", name)

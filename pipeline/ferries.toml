@@ -1,0 +1,1191 @@
+# Every ferry on the map: the ones that run today, and the ones that are gone. pipeline/ferries.py turns this file into data/ferries.json.
+#
+# [src]      the sources, each with a short name: title and link
+# [[ferry]]  one ferry
+#   id       letters for the page's link, never changed once it is out
+#   name     as people say it
+#   kind     car (state car ferry), people (no cars), cable (small cable ferry), park (to a park), spare (emergency), river (an old river ferry)
+#   water, k the water it crosses, and the counties on both sides
+#   route    the line in NCDOT's own file, or line = the way in lon and lat, or at = one spot on a river, and the line goes straight across there
+#   about    true if the place is only known to within a mile or two
+#   from, to the years it ran. No to means it still runs. by = gone by this year, where nobody wrote down when it stopped. when = the words to show in place of the years
+#   min      minutes across; toll; who ran it
+#   go       for the drive: the minutes across from each year on. NCDOT's for its own ferries (Roadways, 1959 to 1972; its ferry study, rosap.ntl.bts.gov/view/dot/54714; the schedule), and guesses from the distance for the rest
+#   lead     a sentence or two
+#   after    what took its place, in a sentence. end = bridge, lake, moved or none
+#   facts    [text, source, source, …]
+#   road     a road still named for it
+#   src      sources for the rest of the entry
+
+[src]
+rd70 = ["North Carolina Roadways, 1968 to 1970", "https://archive.org/details/northcarolinaroa1416unse"]
+rd72 = ["North Carolina Roadways, 1971 and 1972", "https://archive.org/details/northcarolinaroa1718unse"]
+rd67 = ["North Carolina Roadways, 1967", "https://archive.org/details/northcarolinaroa00unse"]
+rd66 = ["North Carolina Roadways, 1964 to 1966", "https://archive.org/details/northcarolinaroa13unse_0"]
+rd59 = ["North Carolina Roadways, 1957 to 1959", "https://archive.org/details/northcarolinaroa79unse"]
+rd56 = ["North Carolina Roadways, 1954 to 1956", "https://archive.org/details/northcarolinaroa46unse"]
+rd53 = ["North Carolina Roadways, 1951 to 1953", "https://archive.org/details/northcarolinaroa13unse"]
+rd62 = ["North Carolina Roadways, 1960 to 1962", "https://archive.org/details/northcarolinaroa1012unse"]
+hp47a = ["North Carolina Highways, 1947", "https://archive.org/details/northcarolinahig03elra_3"]
+hp47b = ["North Carolina Highways, 1947", "https://archive.org/details/northcarolinahig03elra_6"]
+hp48a = ["North Carolina Highways, July 1948", "https://archive.org/details/northcarolinahig04tcwa_12"]
+hp48b = ["North Carolina Highways, August 1948", "https://archive.org/details/northcarolinahig04tcwa_14"]
+hb22 = ["North Carolina Highway Bulletin, January 1922", "https://archive.org/details/northcarolinahighkwi_0"]
+hb23a = ["North Carolina Highway Bulletin, 1923", "https://archive.org/details/northcarolinahighkwi_13"]
+hb23b = ["North Carolina Highway Bulletin, 1923", "https://archive.org/details/northcarolinahighkwi_15"]
+rep22 = ["State Highway Commission report, 1922", "https://archive.org/details/biennialreporto1922nort"]
+rep26 = ["State Highway Commission report, 1926", "https://archive.org/details/biennialreporto1926nort"]
+rep74 = ["Board of Transportation report, 1974", "https://archive.org/details/biennialreportof1974nort"]
+ncp = ["NCpedia, Ferries", "https://www.ncpedia.org/ferries"]
+m1833 = ["State map of 1833, Library of Congress", "https://www.loc.gov/item/2006459002/"]
+maps = ["NCDOT's old county maps", "https://xfer.services.ncdot.gov/imgdot/DOTCountyMaps/historic/"]
+gnis = ["Federal list of place names", "https://www.usgs.gov/tools/geographic-names-information-system-gnis"]
+lines = ["NCDOT's ferry map", "https://www.ncdot.gov/travel-maps/ferry-tickets-services/routes/Pages/default.aspx"]
+sched = ["NCDOT ferry schedule", "https://www.ncdot.gov/travel-maps/ferry-tickets-services/routes/Documents/ferry-schedule.pdf"]
+toll = ["NCDOT, Dec. 22, 2026", "https://www.ncdot.gov/news/press-releases/Pages/2026/2026-12-22-ferry-mandated-tolls-will-begin.aspx"]
+shoal = ["NCDOT, Dec. 15, 2026", "https://www.ncdot.gov/news/press-releases/Pages/2026/2026-12-15-hatteras-ferry-resumes-service.aspx"]
+sept = ["NCDOT, Sept. 27, 2026", "https://www.ncdot.gov/news/press-releases/Pages/2026/2026-09-27-stumpy-point-rodanthe-ferry-service.aspx"]
+wdiv = ["Wikipedia, N.C. ferry division", "https://en.wikipedia.org/wiki/North_Carolina_Department_of_Transportation_Ferry_Division"]
+wore = ["Wikipedia, Oregon Inlet", "https://en.wikipedia.org/wiki/Oregon_Inlet"]
+whark = ["Wikipedia, Harkers Island", "https://en.wikipedia.org/wiki/Harkers_Island,_North_Carolina"]
+whold = ["Wikipedia, Holden Beach", "https://en.wikipedia.org/wiki/Holden_Beach,_North_Carolina"]
+whaz = ["Wikipedia, Hazel Creek", "https://en.wikipedia.org/wiki/Hazel_Creek_(Great_Smoky_Mountains)"]
+whab = ["Wikipedia, Hammocks Beach State Park", "https://en.wikipedia.org/wiki/Hammocks_Beach_State_Park"]
+wbhi = ["Wikipedia, Bald Head Island", "https://en.wikipedia.org/wiki/Bald_Head_Island,_North_Carolina"]
+wumst = ["Wikipedia, Umstead Bridge", "https://en.wikipedia.org/wiki/William_B._Umstead_Bridge"]
+vcf = ["Village Craftsmen of Ocracoke, Hatteras Inlet ferries", "https://www.villagecraftsmen.com/hatteras-inlet-ferries/"]
+vcr = ["Village Craftsmen of Ocracoke, Paved roads", "https://www.villagecraftsmen.com/paved-roads-ocracoke/"]
+vca = ["Village Craftsmen of Ocracoke, The Aleta", "https://www.villagecraftsmen.com/aleta-carries-anything/"]
+vcs = ["Village Craftsmen of Ocracoke, School news of 1957", "https://www.villagecraftsmen.com/ocracoke-school-news-october-1957-annotated/"]
+cw = ["Coastwatch, A Ferry Tale for All Seasons", "https://ncseagrant.ncsu.edu/coastwatch/a-ferry-tale-for-all-seasons/"]
+os = ["Our State, Where the Ferries Live", "https://www.ourstate.com/where-the-ferries-live/"]
+oss = ["Our State, Sans Souci Ferry", "https://www.ourstate.com/sans-souci-ferry/"]
+ecu = ["East Carolina University", "https://news.ecu.edu/?p=36682"]
+wfu = ["Wake Forest University", "https://news.wfu.edu/?p=54175"]
+tom = ["The State magazine, by ECU's index", "https://digital.lib.ecu.edu/ncpi/view/7475"]
+horn = ["Roanoke-Chowan News-Herald", "https://www.roanoke-chowannewsherald.com/?p=164623"]
+i84 = ["State marker I-84", "https://www.dncr.nc.gov/blog/2024/01/02/elwell-ferry-i-84"]
+b22 = ["State marker B-22", "https://www.dncr.nc.gov/blog/2023/12/05/mackeys-ferry-b-22"]
+c23 = ["State marker C-23", "https://www.dncr.nc.gov/blog/2023/12/07/streets-ferry-c-23"]
+k39 = ["State marker K-39", "https://www.dncr.nc.gov/blog/2024/01/11/colsons-supply-depot-k-39"]
+k58 = ["State marker K-58", "https://www.dncr.nc.gov/blog/2024/01/11/pee-dee-meeting-k-58"]
+j70 = ["State marker J-70", "https://www.dncr.nc.gov/blog/2024/01/08/fries-manufacturing-and-power-co-j-70"]
+i42 = ["State marker I-42", "https://www.dncr.nc.gov/blog/2023/12/29/moores-camp-i-42"]
+eee1 = ["State marker EEE-1", "https://www.dncr.nc.gov/blog/2023/12/14/ram-albemarle-eee-1"]
+e48 = ["State marker E-48", "https://www.dncr.nc.gov/blog/2023/12/12/whitmel-hill-e-48"]
+calo = ["National Park Service", "https://www.nps.gov/calo/planyourvisit/ferry.htm"]
+habe = ["N.C. State Parks", "https://www.ncparks.gov/state-parks/hammocks-beach-state-park/ferry-schedule"]
+bhi = ["Village of Bald Head Island", "https://villagebhi.org/visitors/getting-to-the-island/"]
+bhm = ["StarNews, Bald Head Island's milestones", "https://www.aol.com/bald-head-islands-major-milestones-094948130.html"]
+hud = ["WWAY, History with Hud", "https://www.wwaytv3.com/history-with-hud-how-the-cape-fears-ferry-system-has-evolved-over-the-last-century/"]
+opm = ["Old Man Par, Avent's Ferry", "https://old-man-par.com/2021/03/22/avents-ferry-known-but-unknown-to-most-raleigh-residents/"]
+ports = ["National Park Service, Portsmouth village", "https://www.nps.gov/calo/learn/historyculture/portsmouth.htm"]
+horse = ["National Park Service, wild horses", "https://www.nps.gov/calo/learn/nature/horses.htm"]
+shoal2 = ["NCDOT, Dec. 4, 2026", "https://www.ncdot.gov/news/press-releases/Pages/2026/2026-12-04-additional-trips-ocracoke-ferry-route.aspx"]
+d1846 = ["N.C. history, Sept. 7, 1846", "https://www.dncr.nc.gov/blog/2016/09/07/two-major-inlets-outer-banks-date-1846"]
+rep28 = ["State Highway Commission report, 1928", "https://archive.org/details/biennialreporto1928nort"]
+rep30 = ["State Highway Commission report, 1930", "https://archive.org/details/biennialreporto1930nort"]
+rep70 = ["State Highway Commission report, 1970", "https://archive.org/details/biennialreportof1970nort"]
+rep72 = ["State Highway Commission report, 1972", "https://archive.org/details/biennialreportof1972nort"]
+wunc = ["WUNC, Oct. 1, 2025", "https://www.wunc.org/politics/2025-10-01/inner-banks-tourism-project-cruises-new-ferry-service"]
+wtkr = ["WTKR", "https://wtkr.com/news/in-the-community/outer-banks/inner-and-outer-banks-ferry-service-working-to-address-and-overcome-debut-season-challenges"]
+fodor = ["Fodor's, Southport", "https://www.fodors.com/world/north-america/usa/north-carolina/the-north-carolina-coast/places/southport/things-to-do/sights"]
+
+# --- the state's car ferries --------------------------------------------------------------------------------------------
+
+[[ferry]]
+id = "hatteras"
+name = "Hatteras to Ocracoke"
+kind = "car"
+water = "Hatteras Inlet"
+k = ["Dare", "Hyde"]
+route = "Ocracoke to Hatteras"
+from = 1953
+min = 70
+toll = "$10 for a car, one way, from Jan. 1, 2027. It was free before."
+go = [[1953, 45], [2014, 60], [2025, 70]]
+lead = "The busiest of the state's ferries. It carries NC 12 around the shoals of Hatteras Inlet, with more than 170,000 vehicles in 2025."
+who = "Frazier Peele of Hatteras from April 1953, and the state since August 1957"
+facts = [
+  ["Frazier Peele's first boat was 54 feet long and held four cars. He charged $5 a car and went about three times a day.", "rd70", "vcf"],
+  ["There was no dock on Ocracoke at first. Cars drove off into shallow water, and then went some 16 miles down the bare beach to the village.", "vcr", "vcf"],
+  ["Somebody was here before him. The state's county map of 1944 already has a toll ferry over this inlet.", "maps"],
+  ["Around 1957 the first three miles on the Ocracoke side were steel landing mats left from World War II, one lane wide, with a place to pass every 1,000 feet.", "vcr"],
+  ["In 1970 the crossing was 5 miles. On NCDOT's map today it is nearly 10, out around the sandbars in the sound.", "rd70", "lines"],
+  ["A storm on Thanksgiving Day 2026 pushed so much sand into the channel at Ocracoke that the boats stopped. A dredge cleared it, and they started again on December 15.", "shoal"],
+]
+src = ["rd70", "sched", "toll", "shoal"]
+
+[[ferry]]
+id = "cedarisland"
+name = "Cedar Island to Ocracoke"
+kind = "car"
+water = "Pamlico Sound"
+k = ["Carteret", "Hyde"]
+route = "Cedar Island to Ocracoke"
+from = 1964
+min = 135
+toll = "$15 for a car, one way"
+go = [[1964, 150], [2011, 135]]
+lead = "Carries NC 12 across the south end of Pamlico Sound, out of sight of land for part of the way."
+who = "The state, from Cedar Island since May 1964. Before that the boats left from Atlantic."
+facts = [
+  ["Moving the landing from Atlantic to Cedar Island in 1964 cut the trip by about an hour and a quarter, so the same boat could make two round trips a day.", "rd70"],
+  ["The ferries wear the colors of North Carolina's colleges. The first one painted that way, in East Carolina's purple and gold, ran here.", "ecu", "wfu"],
+  ["In the late 1960s a car cost $5 and a person on foot 50 cents.", "rd70"],
+]
+src = ["rd70", "sched"]
+
+[[ferry]]
+id = "swanquarter"
+name = "Swan Quarter to Ocracoke"
+kind = "car"
+water = "Pamlico Sound"
+k = ["Hyde"]
+route = "Ocracoke to Swan Quarter"
+from = 1977
+min = 160
+toll = "$15 for a car, one way"
+go = [[1977, 150], [2014, 160]]
+lead = "The longest of the state's ferries, about 30 miles straight across Pamlico Sound."
+who = "The state"
+facts = [
+  ["Ocracoke is part of Hyde County, so this is how islanders get to their own courthouse.", "cw", "wdiv"],
+  ["When the Hatteras run was shut by sand in December 2026, this one went to four trips a day each way to make up for it.", "shoal2"],
+]
+src = ["wdiv", "sched"]
+
+[[ferry]]
+id = "bayview"
+name = "Bayview to Aurora"
+kind = "car"
+water = "Pamlico River"
+k = ["Beaufort"]
+route = "Aurora to Bayview"
+from = 1966
+min = 30
+toll = "$7 for a car, one way, from Jan. 1, 2027. It was free before."
+go = [[1966, 30]]
+lead = "Carries NC 306 over the Pamlico River. Without it the way around is by Washington."
+who = "The state, since March 18, 1966"
+facts = [
+  ["It was started to get workers across the river to a new phosphate mine at Aurora.", "rd70"],
+  ["When Hurricane Floyd flooded US 17 in 1999, four more boats were rushed here. In three days, around the clock, they carried about 8,600 vehicles and 14,000 people.", "cw"],
+  ["People have swum the 4 miles. The river is so shallow that at some point they stand up and walk out.", "os"],
+]
+src = ["rd70", "sched", "toll"]
+
+[[ferry]]
+id = "cherrybranch"
+name = "Cherry Branch to Minnesott Beach"
+kind = "car"
+water = "Neuse River"
+k = ["Craven", "Pamlico"]
+route = "Cherry Branch to Minnesott"
+from = 1972
+min = 20
+toll = "$7 for a car, one way, from Jan. 1, 2027. It was free before."
+go = [[1972, 20]]
+lead = "The shortest of the state's big ferries. It carries NC 306 over the Neuse, much of the day with people who work at the Cherry Point air station."
+who = "The state, since Governor Bob Scott opened it on April 22, 1972"
+facts = [
+  ["Its first boat, the Governor Cherry, had already lost two jobs to bridges: on the Alligator River in 1962 and on Bogue Sound in 1971.", "rd70", "rd72"],
+  ["In 2000 two boats made 72 crossings a day here.", "cw"],
+]
+src = ["rd72", "sched", "toll"]
+
+[[ferry]]
+id = "southport"
+name = "Southport to Fort Fisher"
+kind = "car"
+water = "Cape Fear River"
+k = ["Brunswick", "New Hanover"]
+route = "Ft Fisher to Southport"
+from = 1966
+min = 35
+toll = "$7 for a car, one way"
+go = [[1966, 60], [2011, 35]]
+lead = "Crosses the mouth of the Cape Fear River and ties NC 211 to US 421."
+who = "The state, since February 8, 1966"
+facts = [
+  ["At the opening in 1966 a county official showed a map from 1781 that already had a ferry here. Its landing on the Fort Fisher side was in the same place.", "rd70"],
+  ["Nobody cut a ribbon that day. The mayors of Southport and Kure Beach tied two of them together.", "rd70"],
+  ["On a clear day you can see three lighthouses from the deck: Bald Head, Oak Island and the ruin at Price's Creek.", "fodor"],
+]
+src = ["rd70", "sched"]
+
+[[ferry]]
+id = "knotts"
+name = "Currituck to Knotts Island"
+kind = "car"
+water = "Currituck Sound"
+k = ["Currituck"]
+route = "Currituck to Knotts Island"
+from = 1962
+min = 30
+toll = "$7 for a car, one way, from Jan. 1, 2027. It was free before."
+go = [[1962, 45], [2025, 30]]
+lead = "Started so that children on Knotts Island could get to school. By road the island can only be reached through Virginia."
+who = "The state, since the fall of 1962"
+facts = [
+  ["The school bus took an hour and a half each way through Virginia. Now it drives onto the boat with the children in it.", "rd70", "cw"],
+  ["The first boat held 7 cars. A writer said the cabin made a good study hall, and that the school boat was known around there as a “cute toy.”", "rd70"],
+  ["The state's own report of 1974 calls it the Knotts Island School ferry.", "rep74"],
+]
+src = ["rd70", "sched", "toll"]
+
+[[ferry]]
+id = "express"
+name = "Ocracoke Express"
+kind = "people"
+water = "Pamlico Sound"
+k = ["Dare", "Hyde"]
+route = "Hatteras to Ocracoke Passenger"
+from = 2019
+when = "Summers since 2019"
+season = "Summer only"
+min = 70
+toll = "$7.50 a person, one way"
+lead = "A fast boat for people, without cars, from Hatteras straight to the harbor in Ocracoke village. In 2026 it ran from May 5 to September 7."
+who = "The state"
+facts = [
+  ["The car ferry lands at the far end of the island, about 13 miles from the village. This one ties up in the middle of it.", "sched", "lines"],
+]
+src = ["sched"]
+
+[[ferry]]
+id = "stumpypoint"
+name = "Stumpy Point to Rodanthe"
+kind = "spare"
+water = "Pamlico Sound"
+k = ["Dare"]
+route = "Stumpy Point to Rodanthe"
+from = 2001
+season = "Emergencies only"
+min = 105
+lead = "Waits for the days when the ocean cuts NC 12. Then it is the way on and off Hatteras Island."
+who = "The state. The landings were built in 2001 and 2002."
+facts = [
+  ["It last ran in September 2026, when a storm broke NC 12 on Pea Island. Three boats went day and night.", "sept"],
+  ["In December 2013 it stood in for the Bonner Bridge, which was closed for about two weeks after the sand washed out from under it.", "wore"],
+]
+src = ["wdiv", "sept"]
+
+# --- cable ferries --------------------------------------------------------------------------------------------------------
+
+[[ferry]]
+id = "elwell"
+name = "Elwell Ferry"
+kind = "cable"
+water = "Cape Fear River"
+k = ["Bladen"]
+at = [-78.3697, 34.4741]
+river = "Cape Fear"
+from = 1905
+min = 5
+toll = "Free"
+go = [[1921, 8], [1952, 5]]
+lead = "Two cars at a time, pulled over the Cape Fear along a cable."
+who = "Two brothers, Walter and John Russ, from 1905, and the state since the 1930s"
+road = "Elwell Ferry Road"
+facts = [
+  ["It was rowed or paddled until the state took over. The first loads were mules and wagons, and cars came in 1916.", "i84"],
+  ["Until 1952 it was the only way over the river in the 65 miles between Wilmington and Elizabethtown.", "i84"],
+  ["The state put in a gas engine about 1939. Three years later fumes under the deck blew up and killed Walter Russ.", "i84"],
+]
+src = ["i84"]
+
+[[ferry]]
+id = "sanssouci"
+name = "Sans Souci Ferry"
+kind = "cable"
+water = "Cashie River"
+k = ["Bertie"]
+at = [-76.8174, 35.9118]
+river = "Cashie"
+from = 1833
+when = "Since the 1800s at least"
+min = 5
+toll = "Free"
+go = [[1921, 8], [1952, 5]]
+lead = "Two cars at a time over the Cashie River, along a steel cable. If the boat is on the other side, blow your horn."
+who = "Run for the state by a contractor"
+road = "San Souci Road"
+facts = [
+  ["Sans souci is French for carefree.", "oss"],
+  ["A man named Tomlinson got leave to start a ferry here in 1722, by a story in The State magazine. The map of 1833 has a Devane's Ferry on this part of the river.", "tom", "m1833"],
+  ["Truckers turn up because their GPS sent them, but an 18-wheeler can't get on. A Rolls-Royce has, and a church once baptized people at the ramp.", "oss"],
+]
+src = ["horn", "oss"]
+
+[[ferry]]
+id = "parkers"
+name = "Parker's Ferry"
+kind = "cable"
+water = "Meherrin River"
+k = ["Hertford"]
+at = [-76.9527, 36.4374]
+river = "Meherrin"
+from = 1910
+when = "Since the early 1900s"
+min = 5
+toll = "Free"
+go = [[1921, 8], [1952, 5]]
+lead = "Two cars at a time over the Meherrin, just above where it meets the Chowan."
+who = "Hertford County at first, and the state since 1931"
+road = "Parkers Ferry Road"
+facts = [
+  ["The county started it so that people in the north end could get to the courthouse in Winton without going around by Murfreesboro.", "rd67"],
+  ["In 1967 the state's own magazine guessed that people here would fight a bridge, they were so proud of the ferry.", "rd67"],
+]
+src = ["rd67", "maps"]
+
+# --- boats to parks and islands --------------------------------------------------------------------------------------------
+
+[[ferry]]
+id = "lookout"
+name = "Harkers Island to Cape Lookout"
+kind = "park"
+water = "Back Sound"
+k = ["Carteret"]
+line = [[-76.5282, 34.6873], [-76.5268, 34.6650], [-76.5275, 34.6450], [-76.5365, 34.6240]]
+about = true
+from = 1976
+when = "Runs today"
+min = 30
+lead = "The park's boats to the lighthouse and to the horses on Shackleford Banks. People only."
+who = "Island Express Ferry Service, for the National Park Service"
+facts = [["More than 100 wild horses live on Shackleford Banks.", "horse"]]
+src = ["calo"]
+
+[[ferry]]
+id = "shackleford"
+name = "Beaufort to Shackleford Banks"
+kind = "park"
+water = "Beaufort Inlet"
+k = ["Carteret"]
+line = [[-76.6640, 34.7160], [-76.6720, 34.7040], [-76.6700, 34.6950], [-76.6560, 34.6880]]
+about = true
+from = 1976
+when = "Runs today"
+min = 20
+lead = "The short way to the wild horses at the west end of Shackleford Banks. Some boats go on to Cape Lookout, 12 miles and 40 minutes. People only."
+who = "Island Express Ferry Service, for the National Park Service"
+src = ["calo"]
+
+[[ferry]]
+id = "davis"
+name = "Davis to Great Island"
+kind = "park"
+water = "Core Sound"
+k = ["Carteret"]
+line = [[-76.4600, 34.7960], [-76.4110, 34.7590]]
+about = true
+from = 1976
+when = "Runs today"
+min = 45
+lead = "Takes cars and campers to South Core Banks, where there are miles of beach and no paved road."
+who = "A private company, for the National Park Service"
+src = ["calo"]
+
+[[ferry]]
+id = "longpoint"
+name = "Atlantic to Long Point"
+kind = "park"
+water = "Core Sound"
+k = ["Carteret"]
+line = [[-76.3430, 34.8830], [-76.2790, 34.8680]]
+about = true
+from = 1976
+when = "Runs today"
+min = 60
+lead = "Takes cars and campers to North Core Banks, south of Portsmouth village."
+who = "A private company, for the National Park Service"
+src = ["calo"]
+
+[[ferry]]
+id = "portsmouth"
+name = "Ocracoke to Portsmouth"
+kind = "park"
+water = "Ocracoke Inlet"
+k = ["Hyde", "Carteret"]
+line = [[-75.9880, 35.1130], [-76.0050, 35.1040], [-76.0400, 35.0850], [-76.0610, 35.0735]]
+about = true
+from = 1976
+when = "Runs today"
+min = 20
+lead = "To the empty village of Portsmouth, a busy port once. The last two people left in 1971. People only."
+who = "A private company, for the National Park Service"
+src = ["calo", "ports"]
+
+[[ferry]]
+id = "bearisland"
+name = "Hammocks Beach to Bear Island"
+kind = "park"
+water = "Cow Channel"
+k = ["Onslow"]
+line = [[-77.1430, 34.6710], [-77.1380, 34.6600], [-77.1420, 34.6480], [-77.1440, 34.6390]]
+about = true
+from = 1962
+when = "Since the early 1960s"
+season = "April to October"
+min = 15
+lead = "To a 4-mile beach with no road, in Hammocks Beach State Park. People only."
+who = "N.C. State Parks"
+facts = [
+  ["Sand keeps closing the channel. In 2002 and 2007 the boats had to stop until there was enough water again.", "whab"],
+]
+src = ["habe", "whab"]
+
+[[ferry]]
+id = "baldhead"
+name = "Southport to Bald Head Island"
+kind = "people"
+water = "Cape Fear River"
+k = ["Brunswick"]
+line = [[-77.9917, 33.9303], [-78.0010, 33.9150], [-78.0070, 33.9000], [-78.0045, 33.8800]]
+about = true
+from = 1984
+min = 20
+lead = "The way to an island with no bridge and very few cars. Everyone else gets around by golf cart. More than 350,000 people a year ride over."
+who = "A private company"
+src = ["bhi", "bhm", "hud", "wbhi"]
+
+[[ferry]]
+id = "hazelcreek"
+name = "Fontana to Hazel Creek"
+kind = "park"
+water = "Fontana Lake"
+k = ["Swain", "Graham"]
+line = [[-83.7975, 35.4440], [-83.7800, 35.4520], [-83.7600, 35.4590], [-83.7350, 35.4690]]
+about = true
+from = 1945
+when = "Since the lake filled"
+season = "By arrangement"
+min = 20
+lead = "Fontana Lake covered the road to Hazel Creek in 1944, and the one that was promised in its place was never finished. A boat from the marina is the quick way in."
+who = "Fontana Village marina"
+src = ["whaz"]
+
+# --- the coast: ferries that are gone --------------------------------------------------------------------------------------
+
+[[ferry]]
+id = "oregoninlet"
+name = "Oregon Inlet ferry"
+kind = "car"
+water = "Oregon Inlet"
+k = ["Dare"]
+line = [[-75.5442, 35.7914], [-75.5386, 35.7847]]
+from = 1924
+to = 1963
+min = 15
+toll = "Free from 1942, when the state began to pay for it"
+go = [[1924, 15]]
+lead = "For 40 years the way to drive onto Hatteras Island. Toby Tillett of Wanchese began it with a boat that held two cars."
+who = "Toby Tillett, and the state from October 1950"
+end = "bridge"
+after = "The Bonner Bridge took its place in 1963, and the Basnight Bridge took the place of that one in 2019."
+facts = [
+  ["Tillett's first boat had no dock. She ran up on the beach at whatever spot looked best that day, and one man let the ramp down with chains.", "ncp"],
+  ["In a hurricane in the 1930s that boat broke loose and went out to sea with nobody aboard. She was never found.", "ncp"],
+  ["In 1990 a dredge knocked out part of the Bonner Bridge in a storm, and the ferries came back until it was fixed.", "os", "cw"],
+  ["Accounts of the first years differ. David Stick's history starts it in 1924, and the state's own magazine in 1932.", "ncp", "rd70"],
+]
+src = ["ncp", "rd70", "d1846"]
+
+[[ferry]]
+id = "croatan"
+name = "Croatan Sound ferry"
+kind = "car"
+water = "Croatan Sound"
+k = ["Dare"]
+line = [[-75.7687, 35.9067], [-75.7273, 35.9285]]
+from = 1931
+to = 1956
+go = [[1931, 30]]
+lead = "Manns Harbor to Roanoke Island. It was the first ferry the state ever owned, bought for $20,000 in February 1947."
+who = "Tom Baum from 1931, and the state from 1947"
+end = "bridge"
+after = "The Umstead Bridge opened in December 1956."
+facts = [
+  ["The state bought it from Captain Baum's widow: two boats, the Dare and the Tyrrell, that held 10 cars each. That was the start of the ferry system.", "rd70", "hp47a"],
+  ["What is left of the old dock can still be seen at Manns Harbor, just down the road from the shipyard where the state looks after its boats.", "os"],
+]
+src = ["rd70", "hp47a", "wumst"]
+
+[[ferry]]
+id = "fortlanding"
+name = "Fort Landing to East Lake"
+kind = "car"
+water = "Alligator River"
+k = ["Tyrrell", "Dare"]
+line = [[-76.0655, 35.9446], [-76.0157, 35.9321], [-75.9694, 35.8960]]
+from = 1931
+to = 1943
+when = "1930s to 1943"
+go = [[1931, 50]]
+lead = "Carried US 64 over the Alligator River on the way to Manteo."
+who = "Private"
+end = "moved"
+after = "It stopped in World War II. The state's ferry from Sandy Point took its place in 1948."
+facts = [["The state's county map of 1944 still has the line, marked “Ferry discontinued during war.”", "maps"]]
+src = ["hp47b", "maps"]
+
+[[ferry]]
+id = "sandypoint"
+name = "Alligator River ferry"
+kind = "car"
+water = "Alligator River"
+k = ["Tyrrell", "Dare"]
+line = [[-76.0274, 35.9027], [-75.9706, 35.8964]]
+from = 1948
+to = 1962
+toll = "Free"
+go = [[1948, 30]]
+lead = "Sandy Point to East Lake, on US 64 between Raleigh and Manteo. It began in July 1948."
+who = "The state"
+end = "bridge"
+after = "The Alligator River bridge opened in 1962, and its boats went to Bogue Sound and Oregon Inlet."
+facts = [["Its first boat, the Sandy Graham, was a Navy landing craft left from the war. It was made over to hold 21 cars.", "rd70"]]
+src = ["hp48a", "rd70"]
+
+[[ferry]]
+id = "bogue"
+name = "Bogue Sound ferry"
+kind = "car"
+water = "Bogue Sound"
+k = ["Carteret"]
+line = [[-77.0489, 34.6815], [-77.0489, 34.6660]]
+from = 1962
+to = 1971
+min = 12
+toll = "Free"
+go = [[1962, 12]]
+lead = "Cape Carteret to Emerald Isle, a mile over the sound. In its last years it carried more than a million people a year, half of everyone on the state's ferries."
+who = "The state"
+end = "bridge"
+after = "The bridge to Emerald Isle opened in the summer of 1971."
+facts = [["In summer it ran all night, with a boat every half hour by day and every hour after midnight.", "rd70"]]
+src = ["rep70", "rd70", "rep72"]
+
+[[ferry]]
+id = "sealevel"
+name = "Atlantic to Ocracoke"
+kind = "car"
+water = "Core and Pamlico sounds"
+k = ["Carteret", "Hyde"]
+line = [[-76.3329, 34.8850], [-76.2700, 34.9300], [-76.1500, 35.0150], [-76.0500, 35.0900], [-75.9870, 35.1150]]
+about = true
+from = 1938
+to = 1964
+when = "1938 to 1964"
+min = 210
+go = [[1960, 240]]
+lead = "First the mail boat Aleta, for people, and from 1960 a real car ferry, the Sea Level. It was the first one the state charged a toll on."
+who = "Private, and the state from May 1, 1961"
+end = "moved"
+after = "It moved to a new landing at Cedar Island in May 1964, which is much closer."
+facts = [
+  ["The Aleta was 42 feet long and took three and a half hours. Nearly the whole village came down to meet her.", "vca"],
+  ["In 1957 eight men lifted a tiny BMW Isetta onto the mail boat, and eight more lifted it off at the other end.", "vcs"],
+  ["Portsmouth had no channel deep enough for her, so a skiff came out to trade sacks of mail.", "vca"],
+]
+src = ["vca", "rd70", "hp48b"]
+
+[[ferry]]
+id = "engelhard"
+name = "Engelhard to Hatteras"
+kind = "car"
+water = "Pamlico Sound"
+k = ["Hyde", "Dare"]
+line = [[-75.9946, 35.5068], [-75.9786, 35.5110], [-75.9574, 35.5071], [-75.9271, 35.4858], [-75.6990, 35.2190]]
+about = true
+from = 1944
+to = 1948
+by = 1957
+when = "In the 1940s"
+toll = "$5 for a car in 1948"
+go = [[1944, 180]]
+lead = "A private toll ferry from the end of US 264 over the sound to Hatteras."
+who = "Private"
+end = "none"
+after = "It is on the county map of 1944 and in a list of 1948. By 1953 there was a paved road down Hatteras Island instead."
+src = ["maps", "hp48b", "rd70"]
+
+[[ferry]]
+id = "harkers"
+name = "Harkers Island ferry"
+kind = "car"
+water = "The Straits"
+k = ["Carteret"]
+line = [[-76.5716, 34.7191], [-76.5792, 34.7117]]
+from = 1930
+to = 1941
+when = "To 1941"
+go = [[1930, 8]]
+lead = "From Straits to the northwest end of Harkers Island."
+end = "bridge"
+after = "The Earl C. Davis Memorial Bridge took its place in 1941. Most islanders had wanted the bridge to go straight to Beaufort."
+facts = [["The hurricane of September 1933 left the ferry 100 feet from the water.", "rd53"]]
+src = ["whark", "maps"]
+
+[[ferry]]
+id = "holden"
+name = "Holden Beach ferry"
+kind = "car"
+water = "Intracoastal Waterway"
+k = ["Brunswick"]
+at = [-78.2668, 33.9157]
+from = 1934
+to = 1953
+when = "1934 to about 1953"
+go = [[1934, 5]]
+lead = "John Holden built a bridge to his beach in 1925. The government dug the Inland Waterway right through it, so people crossed by ferry."
+who = "The state"
+end = "bridge"
+after = "A turning bridge took its place about 1953. It was secondhand: it had been the bridge at Williamston."
+road = "Ferry Road"
+src = ["whold", "rd53", "maps"]
+
+[[ferry]]
+id = "mackeys"
+name = "Mackeys Ferry"
+kind = "river"
+water = "Albemarle Sound"
+k = ["Chowan", "Washington"]
+line = [[-76.6100, 36.0536], [-76.6035, 35.9389]]
+from = 1733
+to = 1938
+go = [[1921, 60]]
+lead = "Edenton to Mackeys, 8 miles over the sound. It ran for 205 years, by rope, sail, steam and diesel."
+who = "Thomas Bell in 1733, and William Mackey from 1735"
+end = "bridge"
+after = "The Albemarle Sound bridge opened in 1938."
+road = "Mackey Ferry Road"
+facts = [
+  ["The fare in the 1730s was 30 shillings for a man and a horse, and 15 on foot.", "b22"],
+  ["In 1754 Governor Arthur Dobbs lost a whole day at Edenton because the wind was too strong for the ferry.", "ncp"],
+]
+src = ["b22"]
+
+[[ferry]]
+id = "edenhouse"
+name = "Edenton to Edenhouse"
+kind = "river"
+water = "Chowan River"
+k = ["Chowan", "Bertie"]
+line = [[-76.6740, 36.0470], [-76.7000, 36.0475]]
+about = true
+from = 1833
+to = 1927
+when = "To 1927"
+go = [[1921, 20]]
+lead = "Over the mouth of the Chowan. The map of 1833 has Webb's Ferry here."
+end = "bridge"
+after = "A toll bridge a mile and a half long opened in the fall of 1927, where US 17 is now."
+src = ["rep28", "m1833"]
+
+[[ferry]]
+id = "sneads"
+name = "Sneads Ferry"
+kind = "river"
+water = "New River"
+k = ["Onslow"]
+at = [-77.4000, 34.5785]
+from = 1833
+by = 1949
+go = [[1921, 8]]
+lead = "The ferry is gone and its name is a town. NC 172 crosses at the narrow spot where it ran."
+end = "bridge"
+after = "A bridge, by the time of the county map of 1949."
+road = "Sneads Ferry Road"
+src = ["m1833", "maps"]
+
+[[ferry]]
+id = "harbortowns"
+name = "Harbor Towns ferry"
+kind = "people"
+water = "Albemarle Sound"
+k = ["Chowan", "Washington", "Tyrrell", "Perquimans", "Pasquotank", "Dare"]
+line = [[-76.7486, 35.8690], [-76.6900, 35.9450], [-76.6080, 36.0540], [-76.4300, 36.0500], [-76.2530, 35.9500], [-76.2530, 35.9200], [-76.2400, 36.0200], [-76.1500, 36.1200], [-76.2170, 36.2950]]
+about = true
+from = 2024
+to = 2024
+when = "May to July 2024"
+lead = "Fast boats for people between the old towns on the Albemarle Sound: Edenton, Plymouth, Columbia, Hertford and Elizabeth City. They were a new kind that lifts up on wings in the water, and engine trouble ended the regular trips after about two months."
+who = "Harbor Towns, a nonprofit paid by the state"
+end = "none"
+after = "Nothing. People had been talking about it for 40 years. In October 2025 the group still had the boats and was thinking about selling them."
+src = ["wtkr", "wunc"]
+
+[[ferry]]
+id = "newbern33"
+name = "New Bern to Bridgeton"
+kind = "spare"
+water = "Neuse River"
+k = ["Craven"]
+line = [[-77.0340, 35.1090], [-77.0165, 35.1180]]
+about = true
+from = 1933
+to = 1933
+when = "September 1933"
+lead = "Most of the Neuse River bridge floated off in a hurricane. A barge and a tugboat carried cars until it was back, because the way around was 40 miles."
+end = "bridge"
+after = "The same bridge. A highway man found most of it in a swamp down the river, and crews floated the pieces home like logs."
+src = ["rd70", "rd53"]
+
+[[ferry]]
+id = "oakisland71"
+name = "Oak Island, after the bridge was hit"
+kind = "spare"
+water = "Intracoastal Waterway"
+k = ["Brunswick"]
+at = [-78.0690, 33.9240]
+from = 1971
+to = 1971
+when = "Fall of 1971"
+lead = "A runaway barge knocked down the only bridge to Oak Island, and ferries were rushed in for about two months."
+end = "bridge"
+after = "A bridge built on barges, and later the tall one that NC 133 uses."
+src = ["rep72", "rd72"]
+
+# --- rivers: ferries with a story --------------------------------------------------------------------------------------------
+
+[[ferry]]
+id = "streets"
+name = "Streets Ferry"
+kind = "river"
+water = "Neuse River"
+k = ["Craven"]
+at = [-77.1211, 35.2110]
+river = "Neuse"
+from = 1730
+to = 1961
+when = "Before 1730 to 1961"
+go = [[1921, 8]]
+lead = "More than 230 years on the Neuse, 8 miles above New Bern. George Washington crossed here on his tour of the South."
+who = "Richard Graves at first. Samuel Street ran it in the early 1800s."
+end = "bridge"
+after = "The NC 43 bridge took its place in 1961."
+road = "Streets Ferry Road"
+facts = [
+  ["Graves died in 1730 and his wife Hannah asked the court to let her off running it.", "c23"],
+  ["On July 22, 1863, Union raiders were pinned here against the river. Gunboats brought pontoons in the night, and by morning they were over, with a column of people escaping slavery.", "c23"],
+  ["It was pulled along a rope or a cable until the 1940s, when it got an outboard motor.", "c23"],
+]
+src = ["c23"]
+
+[[ferry]]
+id = "tarheel"
+name = "Tar Heel ferry"
+kind = "cable"
+water = "Cape Fear River"
+k = ["Bladen"]
+at = [-78.7779, 34.7419]
+river = "Cape Fear"
+from = 1930
+to = 1957
+when = "To about 1957"
+go = [[1921, 8]]
+lead = "Two cars at a time over the Cape Fear at Tar Heel."
+who = "The state"
+end = "bridge"
+after = "A bridge took its place about 1957."
+road = "Tar Heel Ferry Road"
+src = ["rd59", "maps"]
+
+[[ferry]]
+id = "eatons"
+name = "Eaton's Ferry"
+kind = "river"
+water = "Roanoke River"
+k = ["Warren"]
+at = [-77.9401, 36.5200]
+river = "Lk Gaston"
+from = 1930
+by = 1962
+lead = "Over the Roanoke north of Littleton. “Eaton Ferry” is on the county map of 1953."
+end = "lake"
+after = "Lake Gaston covered the spot, and Eaton Ferry Bridge crosses the lake now."
+road = "Eaton Ferry Road"
+src = ["maps"]
+
+[[ferry]]
+id = "winton"
+name = "Winton ferry"
+kind = "river"
+water = "Chowan River"
+k = ["Hertford", "Gates"]
+at = [-76.9300, 36.4010]
+river = "Chowan"
+from = 1822
+to = 1926
+when = "More than 100 years, to 1926"
+toll = "Free at the end, run by the state"
+go = [[1921, 10]]
+lead = "On the road from Winton to Gatesville and Norfolk. In 1923 the state's engineers wrote that it could not begin to handle the traffic."
+end = "bridge"
+after = "The Chowan River bridge took its place in 1925 and 1926."
+src = ["rep26", "hb23a"]
+
+[[ferry]]
+id = "colerain"
+name = "Colerain ferry"
+kind = "river"
+water = "Chowan River"
+k = ["Bertie", "Chowan"]
+at = [-76.7390, 36.2040]
+river = "Chowan"
+about = true
+from = 1923
+by = 1930
+when = "In 1923"
+toll = "A private toll ferry"
+lead = "Over the wide part of the Chowan, when the nearest bridge was a long way off."
+end = "none"
+src = ["hb23b"]
+
+[[ferry]]
+id = "cannons"
+name = "Cannon's Ferry"
+kind = "river"
+water = "Chowan River"
+k = ["Chowan", "Hertford"]
+at = [-76.6786, 36.2704]
+river = "Chowan"
+from = 1833
+by = 1930
+lead = "The ferry is gone. The place on the east bank is still called Cannon Ferry."
+end = "none"
+road = "Cannons Ferry Road"
+src = ["m1833", "gnis"]
+
+[[ferry]]
+id = "tar"
+name = "Tar Ferry"
+kind = "cable"
+water = "Wiccacon River"
+k = ["Hertford"]
+at = [-76.7880, 36.3153]
+river = "Wiccacon"
+from = 1930
+to = 1950
+by = 1962
+when = "To the 1950s"
+go = [[1921, 8]]
+lead = "On the road north out of Harrellsville. The state's maps say “Ferry” here in 1944 and 1949."
+end = "none"
+after = "Nothing. By 1962 the road stops at the river on both sides."
+road = "Ferry Road"
+src = ["maps", "gnis"]
+
+[[ferry]]
+id = "route20"
+name = "The electric ferry"
+kind = "car"
+water = "Pee Dee River"
+k = ["Anson", "Richmond"]
+at = [-79.8687, 34.9440]
+river = "Pee Dee"
+from = 1923
+by = 1926
+when = "In 1923"
+go = [[1923, 10]]
+lead = "State route 20 crossed the Pee Dee here between Wadesboro and Rockingham on an electric ferry, “said to be the only one of its kind.”"
+end = "bridge"
+after = "A concrete bridge, finished by 1926. US 74 crosses here today."
+facts = [["High water shut it for more than a week in March 1923. For part of that time the new bridge at Swift Island was the only place a car could cross the river between Winston-Salem and Cheraw, South Carolina.", "hb23a"]]
+src = ["hb23a", "rep26"]
+
+[[ferry]]
+id = "swiftisland"
+name = "Swift Island Ferry"
+kind = "river"
+water = "Pee Dee River"
+k = ["Stanly", "Montgomery"]
+at = [-80.0720, 35.3190]
+river = "Lk Tillery"
+about = true
+from = 1833
+to = 1921
+when = "By 1833 to 1921"
+go = [[1921, 10]]
+lead = "On the road from Albemarle to Troy. The ferryman pushed it across with a pole. The map of 1833 has Christian's Ferry here."
+end = "bridge"
+after = "A concrete bridge took its place in 1921 and made the way from Raleigh to Charlotte about 35 miles shorter."
+facts = [["That bridge lasted about six years. A power company flooded it under Lake Tillery, and paid for the next one.", "rep28"]]
+src = ["rd56", "hb22", "rep22", "m1833"]
+
+[[ferry]]
+id = "avents"
+name = "Avent's Ferry"
+kind = "river"
+water = "Cape Fear River"
+k = ["Chatham", "Lee"]
+at = [-79.0246, 35.5490]
+river = "Cape Fear"
+from = 1775
+to = 1926
+when = "1775 to the 1920s"
+lead = "A long way from Raleigh, but Avent Ferry Road there is named for it."
+end = "bridge"
+after = "The NC 42 bridge."
+road = "Avent Ferry Road in Raleigh and Holly Springs, and Avents Ferry Road in Lee County"
+src = ["opm", "m1833"]
+
+[[ferry]]
+id = "wilmington"
+name = "Wilmington ferry"
+kind = "car"
+water = "Cape Fear River"
+k = ["New Hanover", "Brunswick"]
+line = [[-77.9500, 34.2356], [-77.9575, 34.2365]]
+from = 1833
+to = 1935
+when = "To February 6, 1935"
+go = [[1921, 10]]
+lead = "From the foot of Market Street to Eagles Island, where another ferry went on over the Brunswick River. The map of 1833 has them both."
+end = "bridge"
+after = "Twin bridges opened around the end of 1929, but they charged a toll. The ferry kept running until the tolls came off, and made its last trip the next day."
+facts = [["Two boats, the John Knox and the Menantic, made 20 round trips a day in the 1920s.", "hud"]]
+src = ["hud", "rep30", "m1833"]
+
+[[ferry]]
+id = "lanes"
+name = "Lane's Ferry"
+kind = "river"
+water = "Northeast Cape Fear River"
+k = ["Pender"]
+at = [-77.8337, 34.4433]
+river = "Northeast Cape Fear"
+from = 1833
+by = 1936
+lead = "East of Rocky Point, where NC 210 crosses now."
+end = "bridge"
+after = "A drawbridge. The county map of 1936 calls it the Lane Ferry Draw Bridge."
+src = ["m1833", "maps"]
+
+[[ferry]]
+id = "blossoms"
+name = "Blossom's Ferry"
+kind = "river"
+water = "Northeast Cape Fear River"
+k = ["Pender", "New Hanover"]
+at = [-77.8932, 34.3631]
+river = "Northeast Cape Fear"
+about = true
+by = 1930
+lead = "On the old road north from Wilmington, near Castle Hayne."
+end = "bridge"
+after = "A drawbridge for the road that became US 117."
+road = "Blossom Ferry Road"
+src = ["ncp", "maps"]
+
+[[ferry]]
+id = "corbetts"
+name = "Corbett's Ferry"
+kind = "river"
+water = "Black River"
+k = ["Sampson", "Pender"]
+at = [-78.2540, 34.6330]
+river = "Black"
+about = true
+from = 1776
+by = 1930
+lead = "In February 1776 Colonel Richard Caswell was sent to hold this ferry against a Loyalist army on its way to the coast."
+end = "none"
+facts = [["The Loyalists went 4 miles up the river, built a bridge of their own and marched on. They lost the battle at Moores Creek, a few days later.", "i42"]]
+src = ["i42", "m1833"]
+
+[[ferry]]
+id = "edwards"
+name = "Edwards Ferry"
+kind = "river"
+water = "Roanoke River"
+k = ["Halifax", "Northampton"]
+at = [-77.3567, 36.1948]
+river = "Roanoke"
+about = true
+from = 1833
+by = 1930
+lead = "In 1863 a 19-year-old built the ironclad Albemarle in a cornfield here."
+end = "none"
+facts = [["Gilbert Elliott made her of old railroad iron, broken boilers and buckets of bolts. Blacksmiths were still at work on deck when she went down the river to fight at Plymouth in April 1864.", "eee1"]]
+src = ["eee1", "m1833"]
+
+[[ferry]]
+id = "hillsroanoke"
+name = "Hill's Ferry"
+kind = "river"
+water = "Roanoke River"
+k = ["Halifax", "Bertie"]
+at = [-77.3280, 36.0749]
+river = "Roanoke"
+from = 1797
+by = 1930
+lead = "At Palmyra. Whitmel Hill, who served in the Continental Congress, died here in 1797."
+end = "none"
+src = ["e48", "m1833", "gnis"]
+
+[[ferry]]
+id = "idols"
+name = "Idol's Ferry"
+kind = "river"
+water = "Yadkin River"
+k = ["Forsyth", "Davie"]
+at = [-80.3900, 35.9680]
+river = "Yadkin"
+about = true
+from = 1833
+to = 1897
+when = "To about 1897"
+lead = "The spot was picked for a power dam in 1897, and Idol's became the name of the power station. Thomas Edison put money into it."
+end = "none"
+after = "The dam."
+src = ["j70"]
+
+[[ferry]]
+id = "colsons"
+name = "Colson's Ferry"
+kind = "river"
+water = "Pee Dee River"
+k = ["Montgomery", "Stanly"]
+at = [-80.0930, 35.1560]
+river = "Pee Dee"
+about = true
+from = 1780
+by = 1930
+lead = "The Colsons ran a tavern, a mill and this ferry where the Rocky River comes in. They stayed loyal to the king, and fled in July 1780."
+end = "none"
+src = ["k39"]
+
+[[ferry]]
+id = "haileys"
+name = "Hailey's Ferry"
+kind = "river"
+water = "Pee Dee River"
+k = ["Anson", "Richmond"]
+at = [-79.8740, 34.9150]
+river = "Pee Dee"
+from = 1755
+by = 1930
+when = "From the 1750s"
+lead = "William Hailey, a Quaker, ran it in the 1750s, and his son Isham after him."
+end = "none"
+road = "Haileys Ferry Road"
+src = ["k58", "m1833"]
+
+# --- more old river ferries: name, river, counties, spot, what is known ----------------------------------------------------------
+# m = on the state map of 1833; g = on the federal list of place names; a = the spot is only good to a mile or two; r = a road still named for it
+# Most were gone by the survey of 1930. The ones that were not have their own year in by.
+
+[old]
+list = """
+Moody's Ferry | Roanoke | Warren | -78.0017 36.5299 | m g |
+Robinson's Ferry | Lk Gaston | Warren | -78.0130 36.5209 | a | Robinson Ferry Road
+Wilkins's Ferry | Roanoke | Halifax, Northampton | -77.8004 36.5088 | m a |
+Moore's Ferry | Roanoke | Halifax, Northampton | -77.6255 36.4726 | m a |
+Weldon ferry | Roanoke | Halifax, Northampton | -77.5931 36.4325 | m a |
+Halifax ferry | Roanoke | Halifax, Northampton | -77.5799 36.3330 | m a |
+Bridgers's Ferry | Roanoke | Halifax, Northampton | -77.4914 36.3103 | m a | Bridgers Ferry Road
+Pollock's Ferry | Roanoke | Halifax, Northampton | -77.3903 36.2551 | m a |
+Devereux's Ferry | Roanoke | Northampton, Halifax | -77.3819 36.2518 | g |
+Norfleet's Ferry | Roanoke | Bertie, Halifax | -77.2775 36.1602 | m g | Norfleets Ferry Road
+Taylor's Ferry | Roanoke | Bertie, Martin | -77.2152 35.9901 | m a |
+Speller's Ferry | Roanoke | Bertie, Martin | -77.0250 35.9149 | m g | Spellers Ferry Road
+Hyman's Ferry | Roanoke | Bertie, Martin | -76.8352 35.8852 | g | Hyman's Ferry Road
+Rhodes's Ferry | Roanoke | Bertie, Martin | -76.8057 35.9084 | m a |
+Manning's Ferry | Chowan | Gates, Hertford | -76.9122 36.5288 | m g |
+Brittle's Ferry | Chowan | Gates, Hertford | -76.9450 36.4100 | g |
+Barfield's Ferry | Chowan | Hertford, Gates | -76.9072 36.3927 | g |
+Littledale's Ferry | Chowan | Bertie, Chowan | -76.7430 36.1235 | g |
+Hill's Ferry | Meherrin | Hertford | -77.0436 36.4557 | m g | Hill Ferry Road
+Boone Harrell Ferry | Wiccacon | Hertford | -76.8250 36.3182 | g |
+Sawyer's Ferry | Pasquotank | Pasquotank, Camden | -76.2300 36.3700 | m a | Sawyers Ferry Road
+Boyd's Ferry | Tar | Pitt | -77.1783 35.5754 | m g |
+Brown's Ferry | Tar | Pitt | -77.4205 35.6465 | g |
+Jones's Ferry | Contentnea | Greene, Pitt | -77.5495 35.4560 | m a |
+King's Ferry | Contentnea | Greene, Pitt | -77.5203 35.4063 | m a |
+Washington's Ferry | Contentnea | Lenoir, Pitt | -77.4570 35.3649 | m a |
+Whealton Ferry | Goose | Beaufort | -76.6235 35.3202 | g |
+Pierce's Ferry | Neuse | Johnston | -78.2522 35.3907 | g |
+Bass's Ferry | Neuse | Wayne | -78.1364 35.3571 | m | Ferry Bridge Road
+Whitehall ferry | Neuse | Wayne | -77.8470 35.2290 | m a |
+Northington's Ferry | Cape Fear | Harnett | -78.9103 35.5264 | m a |
+Atkins's Ferry | Cape Fear | Harnett | -78.8300 35.4100 | m a | Atkins Ferry Court in Lillington
+McNeill's Ferry | Cape Fear | Harnett | -78.7244 35.3544 | m a |
+Averasboro ferry | Cape Fear | Harnett | -78.6937 35.2800 | m a |
+Waddell's Ferry | Cape Fear | Bladen | -78.5195 34.6210 | m a |
+Cromartie's Ferry | South | Bladen, Sampson | -78.4336 34.7640 | m a |
+Horn's Ferry | South | Cumberland, Sampson | -78.6404 34.9623 | m a |
+New Britain Ferry | Waccamaw | Columbus, Brunswick | -78.5481 34.0952 | m g |
+Reaves Ferry | Waccamaw | Columbus, Brunswick | -78.5792 34.0521 | a | Reaves Ferry Road
+Pireway Ferry | Waccamaw | Columbus, Brunswick | -78.6316 34.0152 | m a |
+Russ's Ferry | Waccamaw | Columbus, Brunswick | -78.6331 33.9704 | m g |
+Harper's Ferry | Lumber | Robeson | -79.2362 34.6794 | a | Harpers Ferry Road
+Tyson's Ferry | Deep | Moore, Chatham | -79.3586 35.5322 | m a |
+Gulf ferry | Deep | Chatham | -79.3065 35.5540 | m a |
+McQueen's Ferry | Deep | Chatham, Lee | -79.1968 35.5989 | m a |
+Boylan's Ferry | Deep | Chatham, Lee | -79.1360 35.5934 | m a |
+Waddell's Ferry | Deep | Moore, Randolph | -79.5957 35.5257 | m a | Waddells Ferry Road
+Jones Ferry | Haw | Chatham, Orange | -79.1856 35.8177 | a | Jones Ferry Road in Carrboro
+Woody's Ferry | Haw | Alamance | -79.2778 35.9170 | m a |
+Thompson's Ferry | Haw | Alamance | -79.3430 35.9752 | m a |
+Redfield Ferry | Haw | Chatham | -79.1197 35.7470 | m a |
+Dumas's Ferry | Pee Dee | Anson, Richmond | -80.0142 35.0882 | m g |
+Leak's Ferry | Pee Dee | Anson, Richmond | -80.0681 35.1124 | g | Leak Ferry Road
+Smith's Ferry | Pee Dee | Richmond, Anson | -79.9789 35.0993 | g | Smith Ferry Road
+Stanback's Ferry | Pee Dee | Anson, Richmond | -79.9228 35.1060 | m g 1944 | Stanback Ferry Road
+Wall's Ferry | Pee Dee | Anson, Richmond | -79.8640 34.9650 | m a | Wall Ferry Road
+Randall's Ferry | Lk Tillery | Stanly, Montgomery | -80.1084 35.2623 | a | Randalls Ferry Road
+Allenton Ferry | Badin Lk | Montgomery, Stanly | -80.0996 35.4778 | a | Allenton Ferry Drive
+Henderson ferry | Pee Dee | Montgomery, Stanly | -80.0650 35.3800 | m a |
+Stokes Ferry | Yadkin | Rowan, Davidson | -80.1826 35.5074 | m g | Stokes Ferry Road
+Skeen's Ferry | Yadkin | Davidson, Rowan | -80.2250 35.5900 | m a |
+Bringle Ferry | Yadkin | Rowan, Davidson | -80.2331 35.5963 | g 1944 | Bringle Ferry Road
+Hicks Ferry | Yadkin | Davidson, Rowan | -80.2951 35.6549 | g |
+Long Ferry | Yadkin | Rowan, Davidson | -80.3147 35.6669 | a | Long Ferry Road
+Brown's Ferry | Yadkin | Davidson | -80.4403 35.7335 | g |
+Hannah's Ferry | Yadkin | Davie, Rowan | -80.4589 35.7463 | g | Hannah Ferry Road
+Sowers Ferry | Yadkin | Davie, Davidson | -80.4767 35.7921 | g | Sowers Ferry Road
+Ives Ferry | Yadkin | Davidson, Davie | -80.4684 35.8001 | g |
+Trump's Ferry | Yadkin | Davidson, Davie | -80.4645 35.8096 | m g |
+Hartley's Ferry | Yadkin | Davie, Davidson | -80.4714 35.8260 | g |
+Click's Ferry | Yadkin | Davidson, Davie | -80.4837 35.8393 | g |
+Hairston's Ferry | Yadkin | Davie, Davidson | -80.4101 35.8482 | m g |
+Oak's Ferry | Yadkin | Davie, Davidson | -80.3887 35.8657 | g |
+Peebles Ferry | Yadkin | Davie, Davidson | -80.4134 35.8865 | g |
+Fulton Ferry | Yadkin | Davie, Davidson | -80.3801 35.8860 | g |
+March Ferry | Yadkin | Davie, Forsyth | -80.3748 35.9376 | a | March Ferry Road
+Bailey's Ferry | Yadkin | Davie, Forsyth | -80.3753 35.9460 | g |
+Hall's Ferry | Yadkin | Davie, Forsyth | -80.4170 36.0132 | g |
+Styers Ferry | Yadkin | Forsyth, Yadkin | -80.4581 36.0571 | a | Styers Ferry Road
+Nading Ferry | Yadkin | Forsyth, Yadkin | -80.5080 36.1026 | a | Nading Ferry Road
+Glenn Ferry | Yadkin | Forsyth, Yadkin | -80.4414 36.1453 | a | Glenn Ferry Road
+Shelton's Ferry | Yadkin | Forsyth, Yadkin | -80.4211 36.1555 | m a |
+Speas Ferry | Yadkin | Yadkin, Forsyth | -80.4428 36.1769 | a | Speas Ferry Road
+Sprinkle Ferry | Yadkin | Yadkin, Forsyth | -80.4324 36.1997 | a | Sprinkle Ferry Road
+Martin's Ferry | Yadkin | Yadkin, Forsyth | -80.4405 36.2327 | a | Martin Ferry Road
+Hauser's Ferry | Yadkin | Surry, Yadkin | -80.5378 36.2810 | g |
+Hall's Ferry | Yadkin | Surry, Yadkin | -80.5623 36.2824 | g |
+Rockford Ferry | Yadkin | Surry, Yadkin | -80.6476 36.2601 | m g |
+Burch Ferry | Yadkin | Yadkin, Surry | -80.7453 36.2691 | a | Burch Ferry Road
+Ronda ferry | Yadkin | Wilkes | -80.9414 36.2176 | a | Ferry Street in Ronda
+Lewis Ferry | Catawba | Iredell, Catawba | -80.9939 35.7083 | a | Lewis Ferry Road
+Foster's Ferry | Catawba | Iredell, Catawba | -81.0032 35.7303 | a | Foster Ferry Road
+Turbyfill's Ferry | Catawba | Iredell, Catawba | -80.9800 35.5494 | m a |
+Hager's Ferry | Lk Norman | Mecklenburg, Lincoln | -80.9605 35.4562 | a | Hagers Ferry Road
+Allison's Ferry | Catawba | Mecklenburg, Gaston | -80.9650 35.3887 | g | Allison Ferry Road
+Rozzelle's Ferry | Catawba | Mecklenburg, Gaston | -80.9638 35.3422 | a | Rozzelles Ferry Road in Charlotte
+Abernathy's Ferry | Catawba | Gaston, Mecklenburg | -81.0000 35.3100 | m a |
+Scott's Ferry | Catawba | Mecklenburg, Gaston | -81.0100 35.2800 | m a |
+Walker's Ferry | Catawba | Mecklenburg, Gaston | -80.9959 35.2164 | a | Walkers Ferry Road
+Martin's Ferry | Catawba | Gaston, Mecklenburg | -81.0120 35.1800 | m a |
+Ellis Ferry | Broad | Cleveland | -81.6201 35.1812 | g | Ellis Ferry Road
+Jones Ferry | Broad | Cleveland | -81.7129 35.2143 | g |
+Champion's Ferry | Broad | Cleveland | -81.7241 35.1900 | a | Champion Ferry Road
+Camp's Ferry | Broad | Rutherford | -81.8010 35.2093 | a | Camp Ferry Road
+Quinn's Ferry | Broad | Cleveland | -81.6431 35.1700 | m a |
+Alexander's Ferry | French Broad | Buncombe | -82.6151 35.6977 | m a |
+Asheville ferry | French Broad | Buncombe | -82.5700 35.5900 | m a |
+"""

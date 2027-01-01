@@ -11,7 +11,7 @@ export const FIRST = 1665, TAKEOVER = 1931, END = 2027, LAST = 2036; // END is t
 export const COUNTIES = 'Alamance,Alexander,Alleghany,Anson,Ashe,Avery,Beaufort,Bertie,Bladen,Brunswick,Buncombe,Burke,Cabarrus,Caldwell,Camden,Carteret,Caswell,Catawba,Chatham,Cherokee,Chowan,Clay,Cleveland,Columbus,Craven,Cumberland,Currituck,Dare,Davidson,Davie,Duplin,Durham,Edgecombe,Forsyth,Franklin,Gaston,Gates,Graham,Granville,Greene,Guilford,Halifax,Harnett,Haywood,Henderson,Hertford,Hoke,Hyde,Iredell,Jackson,Johnston,Jones,Lee,Lenoir,Lincoln,Macon,Madison,Martin,McDowell,Mecklenburg,Mitchell,Montgomery,Moore,Nash,New Hanover,Northampton,Onslow,Orange,Pamlico,Pasquotank,Pender,Perquimans,Person,Pitt,Polk,Randolph,Richmond,Robeson,Rockingham,Rowan,Rutherford,Sampson,Scotland,Stanly,Stokes,Surry,Swain,Transylvania,Tyrrell,Union,Vance,Wake,Warren,Washington,Watauga,Wayne,Wilkes,Wilson,Yadkin,Yancey'.split(',');
 
 // `time` runs on past the slider's whole years: 1958 on the slider is the end of 1958, or 1959.0 here
-export const S = { time: END, end: END, playing: false, speed: 1, compare: false, split: .5, pick: null, focus: null, on: { i: true, us: true, nc: true, sr: true, undated: true, plan: false, rail: true, bridges: false, towns: true, homes: false, people: false, counties: true, relief: true, trails: false, plans: true, loose: true, gone: true, former: false } };
+export const S = { time: END, end: END, playing: false, speed: 1, compare: false, split: .5, pick: null, focus: null, on: { i: true, us: true, nc: true, sr: true, undated: true, plan: false, rail: true, bridges: false, towns: true, homes: false, people: false, counties: true, relief: true, trails: false, plans: true, loose: true, gone: true, former: false, ferries: true } };
 export const D = {};  // the data, as it arrives
 export const app = {}; // what main.js hands to the other parts: map, set, play, panel, link, tell
 export const year = () => Math.min(LAST - 1, Math.max(FIRST, Math.ceil(S.time - 1.0001)));
@@ -64,6 +64,15 @@ export const showBridges = () => bridges().then(d => { if (!app.map.painter.dots
 export const back = () => once('back', () => made('roads2.json', 'back').then(d => { D.back = { net: new Net(d.net), y: d.net.year, h: d.h, m: d.m }; app.map.painter.addNet('back', D.back.net); app.map.ask(); return D.back; })); // the secondary roads in full, for looking closely or tapping one
 export const names = () => once('names.json', () => Promise.all([made('names.json', 'names'), back()]).then(([d, b]) => { d.s = d.s.split('\n'); d.m = b.m; return d; })); // number, county, name and miles (x 100) of each piece of roads2.json
 export const trails = () => later('trails.json', d => { for (const t of d.trails) t.xy = t.g.map(g => points(g, t.rough ? 100 : 20)); d.on = d.on.map(o => new Map(Object.entries(o).map(([i, n]) => [+i, d.trails[n]]))); D.trails = d.trails; app.map.ask(); return d; }); // old trails and wagon roads, and the pieces of road that still run on them
+export const rivers = () => later('rivers.json', d => { d.list.forEach(r => { r.xy = points(r[2], 20); }); d.wide = d.wide.map(g => points(g, 20)); D.rivers = d; app.map.land({}, 20); app.map.ask(); return d; }); // for looking closely: what the old ferries crossed
+export const ferries = () => later('ferries.json', d => { // every ferry, running and gone: f.live at a time t on the slider, and f.seen from so many feet to a pixel
+  d.list.forEach((f, i) => {
+    f.i = i; f.xy = points(f.g, 20); const a = f.xy, run = [0]; for (let j = 2; j < a.length; j += 2) run.push(run.at(-1) + Math.hypot(a[j] - a[j - 2], a[j + 1] - a[j - 1])); f.run = run; f.at = along(f, run.at(-1) / 2);
+    f.live = t => f.a < t && (!f.z || t <= f.z + 1.001); f.seen = (t, ft) => f.a < t && (f.live(t) || ft < 1900);
+  });
+  d.by = new Map(d.list.map(f => [f.id, f])); D.ferries = d; app.map.ask(); return d;
+});
+export function along(f, s) { const { xy: a, run } = f; let j = 1; while (j < run.length - 1 && run[j] < s) j++; const u = Math.max(0, Math.min(1, (s - run[j - 1]) / (run[j] - run[j - 1] || 1))), i = j * 2; return [a[i - 2] + (a[i] - a[i - 2]) * u, a[i - 1] + (a[i + 1] - a[i - 1]) * u]; } // the spot s feet along a line
 export const CHEROKEE = new Set([19, 21, 37, 55]); // Cherokee, Clay, Graham and Macon, where roads still run on the ones the Army surveyed in 1837
 export const places = () => later('places.json', d => { d.n = d.n.split('\n'); d.xy = points(d.g, 100); return d; });
 export const rings = () => later('counties.json', d => { D.counties.units.forEach((u, i) => { u.g = d.units[i].g; }); D.counties.pop = d.pop; app.map.land({ arcs: d.arcs }, 20); return D.counties; }); // the counties' own shapes and people, and the older county lines
